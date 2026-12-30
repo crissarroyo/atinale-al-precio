@@ -176,6 +176,6 @@ window.FICHAS={
 {
 /* lee: todos los datos en pares. corta: los que más ayudan a adivinar, para la tele y las tarjetas */
 const lee=id=>(FICHAS[id]||'').split('|').filter(Boolean).map(t=>{const i=t.indexOf(': ');return[t.slice(0,i),t.slice(i+2)]});
-const DEJA=/^(Marca|Modelo|Set|Línea|Edad|Color|Diseño|Personaje|Presentación|Versión|Tipo|Personas|Extras?)$/;
-window.Ficha={lee,uno:id=>{const x=Ficha.corta(id,1)[0];return x?x[0]+': '+x[1]:''},habla:(id,n=3)=>Ficha.corta(id,n).map(x=>x[0]+': '+x[1]+'.').join(' '),corta:(id,n=3)=>{const L=lee(id),a=L.filter(x=>!DEJA.test(x[0]));return[...a,...L.filter(x=>DEJA.test(x[0])&&!/^(Marca|Personas)$/.test(x[0]))].slice(0,n)}};
+const DEJA=/^(Marca|Compañía|Modelo|Set|Línea|Edad|Color|Diseño|Personaje|Presentación|Versión|Tipo|Personas|Extras?)$/;
+window.Ficha={lee,uno:id=>{const x=id.startsWith('auto-')?lee(id).find(x=>x[0]==='Versión'):Ficha.corta(id,1)[0];return x?x[0]+': '+x[1]:''},habla:(id,n=3)=>Ficha.corta(id,n).map(x=>x[0]+': '+x[1]+'.').join(' '),corta:(id,n=3)=>{const L=lee(id),a=L.filter(x=>!DEJA.test(x[0]));return[...a,...L.filter(x=>DEJA.test(x[0])&&!/^(Marca|Personas)$/.test(x[0]))].slice(0,n)}};
 }
