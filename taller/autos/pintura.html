@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Pliego de otra pintura</title>
+<style>html,body{margin:0;overflow:hidden;background:#000}.h{position:absolute;left:0;top:0;width:1520px;height:786px;background:#000}.c{position:absolute;overflow:hidden;isolation:isolate;background:#000}.q{position:absolute;inset:0;overflow:hidden;background:#000}img{position:absolute;display:block;max-width:none}</style>
+<svg width="0" height="0" style="position:absolute" color-interpolation-filters="sRGB" id="s"></svg>
+<div id="g" aria-hidden="true"></div>
+<script>
+/* El mismo auto con otra pintura. La transparencia ya se conoce del primer pliego, así que caben seis vistas por hoja:
+   dos renglones de brillo (tres vistas cada uno, en rojo, verde y azul) y a la derecha sus colores a un tercio.
+   #auto:codigo/ancho de la imagen/subir/vistas   la hoja cambia cada 3 segundos según el reloj */
+const Z=[1120,390],M={y:[.299,.587,.114,0,0],b:[-.168736,-.331264,.5,0,.50196],r:[.5,-.418688,-.081312,0,.50196]};
+const BASE={corolla:'1k3',cross:'089',tacoma:'m73',supra:'d12',sentra:'CBH',kicks:'RAY',frontier:'SAA',z:'YCU',corvette:'gkz'};
+let sv='';for(const k in M)for(let c=0;c<3;c++){const f=[0,1,2].map(i=>i==c?M[k].join(' '):'0 0 0 0 0').join(' ');sv+=`<filter id="${k}${c}" x="0" y="0" width="1" height="1"><feColorMatrix values="${f} 0 0 0 0 1"/></filter>`}
+document.getElementById('s').innerHTML=sv;
+(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),[ac,w,y,v]=location.hash.slice(1).split('/'),[a,k0]=ac.split(':'),W=+w,g=document.getElementById('g');
+let u=F[a];u=a==='corvette'?u.replaceAll(BASE[a],k0):u.includes('paint=')?u.replace('paint='+BASE[a],'paint='+k0):u.replace('/'+BASE[a]+'/','/'+k0+'/');
+const L=[];v.split(',').forEach(q=>{const[x,z]=q.split('-').map(Number);for(let i=x;i<=(z||x);i++)L.push(i)});let ok=0;
+const dir=i=>u.replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{c}',String(i).padStart(3,'0')).replace('{w}',W).replace('{h}',W/2),im={};
+await Promise.all(L.map(i=>new Promise(r=>{const m=new Image();m.referrerPolicy='no-referrer';m.alt='';let k=0;m.onload=()=>{ok++;document.title=ok+' de '+L.length;r()};m.onerror=()=>{if(k++<6)setTimeout(()=>{m.src=dir(i)+'&r='+k},800*k);else document.title='falta '+i};m.src=dir(i);im[i]=m})));
+const E=[],hojas=[];
+const capa=(c,i,f,e)=>{const q=document.createElement('div'),m=im[i].cloneNode(),h=W*im[i].naturalHeight/im[i].naturalWidth;q.className='q';q.style.cssText=`filter:url(#${f});mix-blend-mode:plus-lighter`;m.style.cssText=`width:${W*e}px;left:${(Z[0]-W)/2*e}px;top:${((Z[1]-h)/2-(+y||0))*e}px`;q.append(m);c.append(q);E.push(m.decode())};
+for(let k=0;k<L.length;k+=6){const o=document.createElement('div');o.className='h';
+ for(let s=0;s<2;s++){const t=L.slice(k+3*s,k+3*s+3);if(!t.length)break;const caja=(x,yy,e,p)=>{const c=document.createElement('div');c.className='c';c.style.cssText=`left:${x}px;top:${yy}px;width:${Z[0]*e}px;height:${Z[1]*e}px`;t.forEach((i,j)=>capa(c,i,p+j,e));o.append(c)};
+  caja(0,392*s,1,'y');caja(1132,s*272,1/3,'b');caja(1132,s*272+134,1/3,'r')}
+ g.append(o);hojas.push(o)}
+await Promise.all(E);const H=hojas.length;let h=-1;const va=k=>{if(k==h)return;h=k;hojas.forEach((o,j)=>o.style.zIndex=j==h?2:1)};
+document.title='listo';const f=()=>va(Math.floor(Date.now()/3000)%H);f();setInterval(f,50)})();
+</script></html>
