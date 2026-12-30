@@ -110,7 +110,7 @@ const G=(()=>{
   if(m.k==='montana')return f==='juega'?{t:'¡Que suba!',no:!num(r),e:'precio'}:f==='sube'?{t:m.cae||m.i>1?'Ver si ganó':'Siguiente artículo',no:d<sube(m)}:null;
   if(m.k==='plinko')return f==='precios'?{t:'Revelar los precios',no:!/^[01]{4}$/.test(r||''),e:'precios'}:f==='fichas'?{t:'A soltar las fichas',no:d<JT.tablero*4+.6}:f==='tira'&&!m.fi?{t:'Ver cuánto ganó',no:d<JT.cae+.8}:null;
   if(m.k==='zona')return f==='alto'?{t:'Revelar el precio',no:d<1}:null;
-  if(m.k==='golf')return f==='ordena'?{t:'Revelar los precios',no:!fila(r),e:'respuesta'}:f==='revisa'?{t:'¡A tirar!',no:d<JT.fila*(Math.min(4,m.li)+1)+1.2}:f==='rueda'&&(m.den||m.ti>1)?{t:'Ver si ganó',no:d<JT.rueda+.6}:null;
+  if(m.k==='golf')return f==='ordena'?{t:'Revelar los precios',no:!fila(r),e:'respuesta'}:f==='revisa'?{t:'¡A tirar!',no:d<JT.fila*(Math.min(4,m.li)+1)+1.2}:f==='rueda'&&(m.den||m.ti>1)?{t:'Seguir',no:d<JT.rueda+.6}:null;
   if(m.k==='melon')return f==='elige'?{t:'Revelar el precio',no:r!=='m'&&r!=='s',e:'respuesta'}:null;
   return null}
  const sube=m=>1+(m.pos-m.de)*JT.paso+(m.cae?2.2:.6);
