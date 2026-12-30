@@ -30,12 +30,20 @@ def fondo(col1='#8a3dff',col2='#ff2f86',piso=1.05):
     area('clave',(-6,-15,13),(0,0,4.6),2600,3.2,'#fff6ea');area('relleno',(8,-16,7),(0,0,5),620,6,'#cfdcff')
     area('techo',(0,-3.5,14.5),(0,0,5),900,7,'#fff0dc',tamy=1.5)
     S.world=bpy.data.worlds.new('w');S.world.use_nodes=True;q=S.world.node_tree.nodes['Background'];q.inputs[0].default_value=(.10,.12,.30,1);q.inputs[1].default_value=.4
-def letrero(t,x,z,w,h,tam,col='rosa',base='blanco',y=-.35,paso=.3):
-    placa('l0',[caja(x,z,w+.42,h+.42,.32)],mat('tinta'),g=.22,bis=.05,pos=(0,y+.16,0))
-    placa('l1',[caja(x,z,w,h,.2)],mat(base),g=.16,bis=.035,pos=(0,y,0))
-    L=t if isinstance(t,list) else [(t,0,tam,col)]
-    for i,(s,dz,ta,c) in enumerate(L):letra('lt%d'%i,s,mat('l_'+c,col=COL[c],rug=.75),ta,g=.18,bis=.02,pos=(x,y-.15,z+dz),esp=1.03)
-    bul(caja(x,z,w+.21,h+.21,.26),paso,y+.04,.05,'let')
+def letrero(P,x,z=9.72,y=-.35,tam=.86,h=1.24,dos=None):
+    """Todos los letreros miden lo mismo de alto y de letra. P: [(palabras, color)] en un renglón; dos: segundo renglón"""
+    R=[P]+([dos] if dos else []);H_=h+(.80 if dos else 0);w=0;F=[]
+    for r in R:
+        L=[]
+        for s_,c in r:o=letra('lt%d%s'%(len(OB),s_[:2]),s_,mat('l_'+c,col=COL[c],rug=.75),tam,g=.18,bis=.02,esp=1.03);L.append((o,o.dimensions.x))
+        F.append((L,sum(q[1] for q in L)+.30*(len(L)-1)));w=max(w,F[-1][1])
+    w+=1.0
+    placa('l0',[caja(x,z,w+.42,H_+.42,.36)],mat('tinta'),g=.22,bis=.05,pos=(0,y+.16,0))
+    placa('l1',[caja(x,z,w,H_,.22)],mat('blanco'),g=.16,bis=.035,pos=(0,y,0))
+    for i,(L,t) in enumerate(F):
+        e=x-t/2
+        for o,d in L:o.location=(e+d/2,y-.15,z+((.40,-.40)[i] if dos else 0)-.0);e+=d+.30
+    bul(caja(x,z,w+.21,H_+.21,.29),.3,y+.04,.05,'let')
 def pedestal(x,z,r,col='rosa',y=0.,s=1):
     """Pedestal redondo. z: altura de la tapa"""
     b=1.05;h=z-b
@@ -45,13 +53,11 @@ def pedestal(x,z,r,col='rosa',y=0.,s=1):
     n=max(14,round(r*2*pi/.30))
     for i in range(n):
         a=2*pi*i/n;FOCOS.append((x+r*1.09*math.sin(a),y-r*1.09*math.cos(a),b+h-.16,.045,'ped%s'%x,i))
-def diana(x,z,r,y,cs=('rosa','blanco','rosa','oro'),g=.05):
-    for i,c in enumerate(cs):placa('di%s%s%d'%(x,z,i),[circ(r*(1-i/len(cs)),x,z,72)],mat(c),g=g+.03*i,bis=.012,pos=(0,y-.02*i,0))
 def girado(o,x,y,z,rx=pi/2,rz=0):o.rotation_euler=(rx,0,rz);o.location=(x,y,z);return o
 
 def montana():
     fondo('#7a35ff','#ff5a2a')
-    diana(6.9,7.6,2.35,3.2,('oro','naranja','oro','blanco'),.08)
+    placa('mo0',[circ(2.2,7.42,7.72,96)],mat('oroo',rug=.35),g=.5,bis=.12,pos=(0,3.3,0),res=4);placa('mo1',[circ(1.88,7.42,7.72,96),circ(1.75,7.42,7.72,96)],mat('oro',rug=.3),g=.2,bis=.05,pos=(0,3.0,0));dolar('mo2',3.5,7.42,2.95,7.72,orilla=False)
     X0,Z0,DX,DZ=-7.4,2.5,.50,.212;P=lambda k:(X0+DX*k,Z0+DZ*k);x1,z1=P(25)
     # cerros de atrás
     placa('c1',[[(-10.5,0),(-10.5,2.6),(-7.5,3.9),(-5.2,3.2),(-1.2,6.2),(.6,5.6),(3.6,8.6),(4.6,7.9),(7.2,3.2),(10.5,2.2),(10.5,0)]],mat('c1',col='#41209c',rug=.7),g=.3,bis=.06,pos=(0,2.4,0))
@@ -70,7 +76,7 @@ def montana():
         letra('bn%d'%k,str(k),mat('blanco',rug=.35),.52,g=.10,bis=.014,pos=(x,-1.03,z-.93))
     # nieve en la punta
     placa('nieve',[[(x1-1.9,z1-.80),(x1-1.45,z1-1.25),(x1-1.0,z1-.95),(x1-.55,z1-1.55),(x1-.1,z1-1.1),(x1+.35,z1-1.7),(x1+.72,z1-1.2),(x1+.60,z1-.12),(x1-.1,z1-.30)]],mat('nieve',rug=.6),g=.16,bis=.06,pos=(0,-.47,0))
-    letrero([('LA MONTAÑA',.36,.72,'rosa'),('SINIESTRA',-.38,.72,'violeta')],-5.55,9.35,6.2,1.75,.7)
+    letrero([('LA MONTAÑA','rosa'),('SINIESTRA','violeta')],-3.85)
 
 def plinko():
     fondo('#0fb9b4','#8a3dff')
@@ -94,7 +100,7 @@ def plinko():
             letra('sn%d'%c,V[c][:-4],m,.60,g=.08,bis=.008,pos=(x,-.0,1.76));letra('sm%d'%c,'MIL',m,.36,g=.04,bis=.006,pos=(x,-.0,1.30))
         else:letra('sn%d'%c,V[c],m,{3:.40,1:.78}[len(V[c])],g=.08,bis=.008,pos=(x,-.0,1.50))
     for c in range(10):placa('d%d'%c,[caja((c-4.5)*PX if 0<c<9 else (c-4.5)*PX*.99,1.75,.09,1.7,.03)],mat('blanco',rug=.35),g=.42,bis=.02,pos=(0,.0,0))
-    letrero('PLINKO',7.35,9.35,3.7,1.35,1.0)
+    letrero([('PLINKO','rosa')],7.32)
 
 def tiempo():
     fondo('#ff8a1f','#e8175d')
@@ -112,10 +118,14 @@ def tiempo():
     for i in range(48):
         a=2*pi*i/48;FOCOS.append((cx+(r+.20)*math.sin(a),-.27,cz+(r+.20)*math.cos(a),.06,'rel',i))
     pedestal(2.0,2.45,1.75,'violeta')
-    fl=lambda z,s:red([(7.2,z+s*1.30),(7.2+1.55,z+s*.05),(7.2+.72,z+s*.05),(7.2+.72,z-s*1.15),(7.2-.72,z-s*1.15),(7.2-.72,z+s*.05),(7.2-1.55,z+s*.05)],.10)
-    for z,s,c in((7.05,1,'turq'),(3.55,-1,'rosa')):
-        e=fl(z,s);placa('f0%s'%s,[red([(7.2+(q[0]-7.2)*1.16,z+(q[1]-z)*1.14) for q in e],.02)],mat('tinta'),g=.3,bis=.05,pos=(0,.2,0));placa('f%s'%s,[e],mat(c,rug=.4),g=.4,bis=.06,pos=(0,-.05,0),res=3)
-    letrero('EL TIEMPO ES ORO',2.0,9.65,7.6,1.15,.78,'violeta')
+    fx=7.25;fl=lambda z,s:red([(fx,z+s*1.62),(fx+1.95,z+s*.02),(fx+1.22,z+s*.02),(fx+1.22,z-s*1.30),(fx-1.22,z-s*1.30),(fx-1.22,z+s*.02),(fx-1.95,z+s*.02)],.12)
+    for z,s,c,t in((6.72,1,'turq','MÁS'),(3.30,-1,'rosa','MENOS')):
+        e=fl(z,s);ce=z+s*.16;lz=float(os.environ.get('LUZ','0'))
+        placa('f0%s'%s,[red([(fx+(q[0]-fx)*1.10,ce+(q[1]-ce)*1.12) for q in e],.02)],mat('tinta'),g=.3,bis=.05,pos=(0,.16,0))
+        placa('f%s'%s,[e],mat(c,rug=.4) if lz else mat(c+'a',col={'turq':'#0a5f6b','rosa':'#7a1240'}[c],rug=.5),g=.4,bis=.06,pos=(0,-.05,0),res=3)
+        if lz:m=M[c].node_tree.nodes['Principled BSDF'];m.inputs['Emission Color'].default_value=(*lin(COL[c]),1);m.inputs['Emission Strength'].default_value=.55
+        letra('ft%s'%s,t,mat('blanco',rug=.35) if lz else mat('gris',col='#a79ccb',rug=.5),.76,g=.10,bis=.014,pos=(fx,-.32,z-s*.55))
+    letrero([('EL TIEMPO','rosa'),('ES ORO','violeta')],3.7)
 
 def reloj():
     fondo('#e8175d','#6a35e0')
@@ -131,8 +141,8 @@ def reloj():
     placa('pb',[caja(8.35,2.3,1.6,2.5,.2)],mat('rosa',rug=.4),g=1.2,bis=.08,pos=(0,.0,0));placa('pr',[caja(8.35,2.45,.42,1.5,.18)],mat('negro'),g=.1,bis=.02,pos=(0,-.62,0))
     bpy.ops.mesh.primitive_cylinder_add(radius=.13,depth=3.2,location=(8.35,-1.0,4.2),rotation=(.22,0,0));reg(C.object,'pv',mat('blanco',rug=.25,met=.2));bpy.ops.object.shade_smooth()
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.46,segments=48,ring_count=24,location=(8.35,-1.35,5.85));reg(C.object,'pe',mat('oro',rug=.2));bpy.ops.object.shade_smooth()
-    letrero('CONTRA RELOJ',-3.6,9.65,8.2,1.15,.92,'rosa')
-    placa('ca0',[caja(3.55,9.65,4.0,1.57,.3)],mat('oro',rug=.3),g=.4,bis=.06,pos=(0,-.2,0));placa('ca1',[caja(3.55,9.65,3.6,1.19,.2)],mat('tinta',rug=.3),g=.1,bis=.02,pos=(0,-.40,0))
+    letrero([('CONTRA','rosa'),('RELOJ','violeta')],-3.6)
+    placa('ca0',[caja(3.55,9.72,4.0,1.66,.36)],mat('oro',rug=.3),g=.4,bis=.06,pos=(0,-.2,0));placa('ca1',[caja(3.55,9.72,3.6,1.24,.22)],mat('tinta',rug=.3),g=.1,bis=.02,pos=(0,-.40,0))
 
 def zona():
     fondo('#0fb9b4','#ff6b1a')
@@ -144,10 +154,10 @@ def zona():
     for i in range(n):
         t=i/(n-1);c=[(.06,.72,.70),(1,.71,.08),(.91,.09,.36)];k=t*2;a,b=(c[0],c[1]) if k<1 else (c[1],c[2]);k=k%1 if t<1 else 1
         h='#%02x%02x%02x'%tuple(int(255*(a[j]*(1-k)+b[j]*k)) for j in range(3));placa('es%d'%i,[caja(x+.95,1.6+7.2*(i+.5)/n,1.7,7.2/n-.05,.03)],mat('es%d'%i,col=h,rug=.45),g=.10,bis=.015,pos=(0,.26,0))
-    letrero([('EN LA ZONA',.36,.72,'violeta'),('GANADORA',-.38,.72,'rosa')],-4.1,9.35,6.0,1.75,.7)
+    letrero([('EN LA ZONA','rosa'),('GANADORA','violeta')],-4.05)
 
 def fruta(x,z,r,tipo):
-    lado=1 if x<0 else -1;ry=.32*lado;cas='piel' if tipo=='melon' else 'verdeo'
+    lado=1 if x<0 else -1;ry=.10*lado;cas='piel' if tipo=='melon' else 'verdeo'
     n=60;v=[];f=[]  # media esfera con la cara hacia el público
     perf=[(r*math.cos(a),-r*math.sin(a)*1.0) for a in [pi/2*i/24 for i in range(25)]]
     def gira(o,y=0):o.rotation_euler=(pi/2,0,-ry);o.location=(x,y,z);return o
@@ -170,10 +180,10 @@ import mathutils
 def melon():
     fondo('#ff9a4a','#e8175d')
     for x,t,c in((-6.55,'melon','naranja'),(6.55,'sandia','verde')):
-        torno('ba'+t,[(1.9,0),(1.9,.25),(1.6,.45),(1.35,.55)],mat(c,rug=.4),pos=(x,.5,1.05));fruta(x,5.2,2.55,t)
-        placa('eq'+t,[[(q[0]+x,q[1]+1.12) for q in etiq(3.9,1.62,.40,.1)]],mat('tinta'),g=.16,bis=.03,pos=(0,-1.45,0));placa('er'+t,[[(q[0]+x,q[1]+1.20) for q in etiq(3.64,1.44,.36,.1)]],mat('oro' if t=='melon' else 'blanco',rug=.4),g=.16,bis=.03,pos=(0,-1.55,0))
+        torno('ba'+t,[(1.5,0),(1.5,.25),(1.4,.45),(1.35,.55)],mat(c,rug=.4),pos=(x,.3,1.05));fruta(x,5.2,2.55,t)
+        placa('eq'+t,[[(q[0]+x,q[1]+1.12) for q in etiq(3.9,1.62,.40,.1)]],mat('tinta'),g=.16,bis=.03,pos=(0,-1.45,0));placa('er'+t,[[(q[0]+x,q[1]+1.20) for q in etiq(3.64,1.44,.36,.1)]],mat('blanco',rug=.4),g=.16,bis=.03,pos=(0,-1.55,0))
     pedestal(0,2.45,1.85,'rosa')
-    letrero([('CON MELÓN',.36,.72,'naranja'),('O CON SANDÍA',-.38,.72,'rosa')],0,9.35,7.0,1.75,.7)
+    letrero([('CON MELÓN','rosa'),('O CON SANDÍA','violeta')],0)
 
 def ruleta():
     fondo('#ffb515','#e8175d')
@@ -187,7 +197,7 @@ def ruleta():
         placa('fl%d'%s,[red([(s*3.05,5.45),(s*3.95,5.95),(s*3.95,4.95)],.05)],mat('blanco',rug=.3),g=.3,bis=.05,pos=(0,-1.35,0))
     placa('tra',[caja(0,5.45,6.9,9.6,.1)],mat('negro'),g=.1,bis=.02,pos=(0,1.6,0))
     torno('bas',[(5.9,0),(5.9,.2),(5.6,.35),(.001,.35)],mat('oro',rug=.35),pos=(0,1.6,1.05));torno('bas2',[(5.3,.3),(5.3,.5),(5.1,.6),(.001,.6)],mat('blanco',rug=.3),pos=(0,1.6,1.05))
-    letrero('LA RULETA',0,9.86,5.4,.90,.76,'rosa',y=-1.0)
+    letrero([('LA','rosa'),('RULETA','violeta')],0,9.5,y=-1.0)
 
 def paquete():
     fondo('#ffb515','#8a3dff')
@@ -198,7 +208,7 @@ def paquete():
         placa('li%d'%s,[[(s*.3,6.8),(s*1.5,6.8),(s*3.6,1.0),(s*2.6,1.7),(s*1.7,1.0)]],mat('telon',rug=.4),g=.3,bis=.08,pos=(0,3.6,0))
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0,segments=48,ring_count=24,location=(0,2.6,7.0),scale=(1,.6,1.05));reg(C.object,'nudo',mat('rosa',rug=.35));bpy.ops.object.shade_smooth()
     for x,z,r,c in((-6.1,2.05,2.35,'turq'),(0,2.75,2.45,'rosa'),(6.1,2.05,2.35,'naranja')):pedestal(x,z,r,c,y=.4)
-    letrero('EL GRAN PAQUETE',0,9.75,8.6,1.2,.92,'rosa')
+    letrero([('EL GRAN','rosa'),('PAQUETE','violeta')],0)
 
 def golf():
     """Rampa de mini golf: s va de 0 (enfrente) a 1 (atrás) y u es el ancho. En la página: y=-.6+5.4*s, z=1.35+3.7*s"""
@@ -237,9 +247,7 @@ def golf():
     # tablero para los cinco artículos y tarima del premio
     placa('t0',[caja(-2.85,8.72,12.9,3.4,.4)],mat('tinta'),g=.3,bis=.06,pos=(0,.4,0));placa('t1',[caja(-2.85,8.72,12.5,3.0,.3)],mat('noche2',col='#2a1a86',rug=.6),g=.1,bis=.03,pos=(0,.22,0));bul(caja(-2.85,8.72,12.7,3.2,.35),.36,.14,.05,'ta')
     pedestal(6.55,3.05,2.35,'naranja',y=.6)
-    placa('n0',[caja(6.75,9.55,5.4,1.9,.35)],mat('tinta'),g=.22,bis=.05,pos=(0,-.2,0));placa('n1',[caja(6.75,9.55,5.0,1.5,.25)],mat('blanco'),g=.16,bis=.035,pos=(0,-.35,0))
-    for i,(s,dz) in enumerate((('EL HOYO',.34),('GANADOR',-.36))):letra('nn%d'%i,s,mat('l_'+('verde','rosa')[i],col=('#0d8a44',COL['rosa'])[i],rug=.7),.74,g=.18,bis=.02,pos=(6.75,-.5,9.55+dz),esp=1.03)
-    bul(caja(6.75,9.55,5.2,1.7,.3),.3,-.32,.05,'nb')
+    letrero([('EL HOYO','rosa')],6.75,9.32,y=-.2,dos=[('GANADOR','violeta')])
 
 def telon():
     nx,nz=700,10;v=[];f=[]
@@ -253,7 +261,20 @@ def telon():
     reg(o,'telon',mat('telon',rug=.5));area('clave',(-4,-15,15),(0,0,4.6),2600,3,'#fff6ea');area('r',(6,-14,2),(0,0,6),700,6,'#ff9ac0')
     S.world=bpy.data.worlds.new('w');S.world.use_nodes=True;S.world.node_tree.nodes['Background'].inputs[1].default_value=.3
 
-globals()[CUAL]();pon_focos()
+globals()[CUAL]()
+def pon_focos():
+    for x,y,z,r,g,i in FOCOS:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=r,location=(x,y,z));C.object.data.materials.append(mat('foquito',.9,'#ffb84d'))
+pon_focos()
+import json
+J=[]
+for x,y,z,r,g,i in FOCOS:
+    a=D/(D+y)
+    if g[:3]=='ped':
+        cx=float(g[3:]);
+        if y>min(q[1] for q in FOCOS if q[4]==g)+abs(max(q[0] for q in FOCOS if q[4]==g)-cx)*.92:continue   # los de atrás no se ven
+    J.append([round(96+10*x*a,2),round(108-10*(5.4+(z-5.4)*a),2),round(10*r*a,2),i])
+json.dump(J,open(os.path.splitext(SALE)[0]+'.json','w'),separators=(',',':'))
 S.render.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.max_bounces=6;cy.diffuse_bounces=3;cy.sample_clamp_indirect=6;cy.use_denoising=True;cy.samples=MU
 S.view_settings.view_transform='Khronos PBR Neutral'
 camara((0,-22,5.4),(0,0,5.4),math.degrees(2*math.atan(5.4/22)));S.camera.data.clip_end=200

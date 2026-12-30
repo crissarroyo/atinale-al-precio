@@ -13,7 +13,7 @@ const JR={
  rul:'Una o dos vueltas para acercarse a 100 sin pasarse. Si sumas 100 exactos, te llevas mil pesos.',
  paq:'Cada finalista le pone precio a un paquete. Gana quien se acerque más sin pasarse. Si fallas por mil pesos o menos, te llevas los dos.'};
 const RUEDA=[100,15,80,35,60,20,40,75,55,95,50,85,30,65,10,45,70,25,90,5],CASILLAS=[100,500,1000,0,10000,0,1000,500,100],FILAS=12;
-const JT={abre:2.3,paso:.42,tablero:1.1,cae:6.4,gira:7.4,rev:2.2,auto:6.4,fila:.95,rueda:2.7};
+const JT={abre:2.3,paso:.42,tablero:1.1,cae:6.4,gira:7.4,rev:2.2,auto:7.2,fila:.95,rueda:2.7};
 /* El Hoyo Ganador: qué tan cerca se tira según los aciertos seguidos y qué tan derecho hay que pegarle */
 const LINEA=[.02,.10,.23,.36,.49,.62],TINO=[.08,.12,.17,.24,.33,.45];
 const G=(()=>{
@@ -86,11 +86,13 @@ const G=(()=>{
    if(ult&&m.ord.length>1&&t<mejor)return{m:{...m,f:'tira'}};return{m:{...m,f:'otra'}}}
   return null}
  function armaRuleta(v){const s=v.r<=3?1:2;let L=[...new Set(v.fu.filter(f=>(f.r<=3?1:2)===s).map(f=>f.p))];if(!L.length)L=[...new Set(v.fu.map(f=>f.p))].slice(-3);
+  /* si una misma persona ganó varias veces, se completa con quienes están en los atriles y más llevan */
+  const mas=[...new Set([...v.fu.map(f=>f.p),...v.a])].filter(p=>p&&v.n?.[p]&&!L.includes(p)).sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));while(L.length<2&&mas.length)L.push(mas.shift());
   L.sort((a,b)=>(v.tot?.[a]||0)-(v.tot?.[b]||0));return{k:'rul',f:'exp',ord:L,todos:L,i:0,ti:{},idx:0,des:0,mil:[]}}
 
  /* El Gran Paquete: quienes ganaron las dos ruletas. Si es la misma persona, entra quien más lleve ganado */
  function armaPaquete(v,P){
-  const R=v.rl||[],c=[...R.map(q=>q.w),...R.flatMap(q=>q.o)],T=[...new Set(v.fu.map(f=>f.p))].sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0)),fi=[...new Set([...(R.length>1?[...R.map(q=>q.w)]:c),...T])].slice(0,2);
+  const R=v.rl||[],c=[...R.map(q=>q.w),...R.flatMap(q=>q.o)],T=[...new Set([...v.fu.map(f=>f.p),...v.a])].filter(p=>p&&v.n?.[p]).sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0)),fi=[...new Set([...(R.length>1?[...R.map(q=>q.w)]:c),...T])].slice(0,2);
   fi.sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));const AU=escoge(P,v.u,9,auto_).sort((a,b)=>a.precio-b.precio),i0=azar(Math.max(1,AU.length-1)),L=[...AU.slice(i0,i0+2),...escoge(P,v.u,2,p=>p.tipo==='viaje')];L.push(...escoge(P,v.u,6-L.length,p=>grande(p)&&!p.tipo,L.map(p=>p.id)));if(L.length<6)return null;
   /* reparte para que los dos paquetes valgan parecido */
   let me=null;for(let i=1;i<6;i++)for(let j=i+1;j<6;j++){const A=[0,i,j];if(['auto','viaje'].some(t=>A.filter(q=>L[q].tipo===t).length*2!==L.filter(q=>q.tipo===t).length))continue;const s=A.reduce((a,q)=>a+L[q].precio,0),t=L.reduce((a,q)=>a+q.precio,0),d=Math.abs(t-2*s);if(!me||d<me[0])me=[d,A]}
@@ -103,7 +105,7 @@ const G=(()=>{
  /* El botón grande de quien dirige: {t: lo que dice, no: todavía no se puede, e: qué falta} */
  function boton(S,v,now){
   const m=v.m;if(!m)return null;const d=(now-v.t)/1000,r=resp(S,v),f=m.f;
-  if(f==='pres')return{t:'Ir al juego',no:d<(m.pz.tipo?JT.auto:JT.abre+1)};
+  if(f==='pres')return{t:'Ir al juego',no:d<(m.pz.tipo?JT.auto:JT.abre+1)+TMP.cierra};
   if(f==='exp')return{t:v.e==='rul'?'Empezar la ruleta':v.e==='paq'?'Enseñar el primer paquete':'Empezar',no:d<2};
   if(v.e==='rul')return null;
   if(v.e==='paq'){const L=m.fi.length;if(f==='of1')return{t:L>1?'Ver el segundo paquete':'Cerrar la oferta',no:!num(r),e:'precio'};if(f==='of2')return{t:'Cerrar las ofertas',no:!num(r),e:'precio'};if(f==='cierre')return{t:'Revelar el primer paquete',no:d<1};if(f==='r1')return{t:L>1?'Revelar el segundo paquete':'Ver si ganó',no:d<JT.rev};if(f==='r2')return{t:'Ver quién ganó',no:d<JT.rev};return null}

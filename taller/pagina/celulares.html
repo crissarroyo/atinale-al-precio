@@ -1,14 +1,4 @@
-<!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8"><title>Revisar los celulares</title><meta name="robots" content="noindex"><base href="../../">
-<link rel="stylesheet" href="estilo.css?v=19"><style>#mira{display:flex;gap:10px;align-items:flex-start;padding:8px;width:max-content}#mira main{width:390px;margin:0;min-height:0;background:#0006;border-radius:20px}#mira h6{margin:0 0 6px;font-size:13px;opacity:.6}.acc{position:static!important}</style></head><body>
-<!-- Página de taller: lo que se ve en los celulares en cada momento. #j es quien juega, #o es quien dirige y #m es quien mira; luego el número del primer momento -->
-<div id="mira"></div>
-<script>window.VERF='19'</script><script src="datos.js?v=19"></script><script src="juegos.js?v=19"></script><script src="productos.js?v=19"></script><script src="mesa.js?v=19"></script><script src="taller/pagina/momentos.js?v=19"></script>
-<script>
-const N=p=>S.gente[p]?.n||'',tecl=(p,mia,y)=>y!==undefined?`<div class="tag ya"><small>Mandaste</small><b>${pesos(y)}</b></div>`:`<div class="tag"><small>${mia?'Tu precio':'Precio de '+N(p)}</small><b class="va">$0</b></div><div class="tecl">${[1,2,3,4,5,6,7,8,9,'x',0,'ok'].map(k=>k==='x'?'<button class="bo">⌫</button>':k==='ok'?'<button class="ok">Enviar</button>':`<button>${k}</button>`).join('')}</div>`;
-Object.values(S.gente).forEach((g,i)=>g.u='p'+i);
-function ve(){const[,q='j',n='0']=location.hash.match(/#(\w)(\d*)/)||[],K=Object.keys(M).slice(+n,+n+3);
- document.getElementById('mira').innerHTML=K.map(k=>{const[v,d]=M[k](),t=G.turno(v),A=q==='o',Y=q==='j'?t:q==='m'?'p2':'',now=v.m.hasta?v.m.hasta-60000+d*1000:v.m.ini?v.m.ini+d*1000:d*1000,B=(id,tx,c='',no)=>`<button class="${c}" ${no?'disabled':''}>${tx}</button>`;v.x=1+Math.random()*1e6|0;
-  const r=Mesa.pinta({S,v,A,Y,P:A?P:null,now,d,N,B,org:A,teclado:tecl});
-  return`<main><h6>${k}</h6><div id="ju" class="${A?'dir ':''}e-${v.e}${r.t?' tec':''} mesa j-${v.e==='j'?v.m.k:v.e}"><div id="ju-r"></div><div id="ju-x">${r.c}</div><div id="ju-t">${r.t}</div><div id="ju-a" class="acc">${r.a}</div><div id="ju-o">${r.o}</div></div></main>`}).join('')}
-ve();addEventListener('hashchange',ve);
+<!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8"><title>Revisar los celulares</title><meta name="robots" content="noindex"><style>body{margin:0;background:#fff;display:flex;gap:10px;padding:8px;width:max-content}iframe{width:390px;height:var(--h,800px);border:0;border-radius:14px}figure{margin:0;font:13px sans-serif}</style></head><body><script>
+/* Varios celulares lado a lado: #u=org&m=prod|u=p0&m=prod|… ; al final @alto cambia el alto */
+function ve(){const[l,h]=decodeURIComponent(location.hash.slice(1)).split('@');if(h)document.body.style.setProperty('--h',h+'px');document.body.innerHTML=l.split('|').map(x=>`<figure>${x}<br><iframe src="celular.html?${x}"></iframe></figure>`).join('')}ve();addEventListener('hashchange',ve)
 </script></body></html>

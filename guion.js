@@ -1,0 +1,58 @@
+/* La chuleta de quien dirige: qué decir en voz alta en cada momento, y los precios que solo esa persona ve.
+   di(h) regresa los renglones para leer; secreto(h), la tarjeta con los precios. h trae lo mismo que Mesa */
+const Guion=(()=>{
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),y=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' y '+L.at(-1);
+ /* Explicación completa de cada juego, en pasos cortos */
+ const EXP={
+  montana:n=>[`${n}, tu monito va a subir La Montaña Siniestra. Tiene 25 escalones.`,'Te enseño tres artículos, uno por uno, y me dices cuánto cuesta cada uno.','Por cada peso que te equivoques, sube un escalón. Si pasa del 25, se cae. Si aguanta los tres, te llevas el premio.'],
+  plinko:n=>[`${n}, vas a jugar Plinko. Ya tienes una ficha segura.`,'Hay cuatro artículos. Cada uno trae dos precios: uno es el bueno y el otro es inventado. Escoge el bueno.','Por cada uno que le atines ganas otra ficha. Luego las sueltas desde arriba, y el centro vale diez mil pesos.'],
+  tiempo:n=>[`${n}, hay dos premios y tienes un minuto.`,'Di un precio. Yo te contesto «más» si cuesta más, o «menos» si cuesta menos.','Sigue diciendo precios hasta que le atines exacto. Los que saques, te los llevas.'],
+  reloj:n=>[`${n}, son cuatro premios y cuatro precios revueltos.`,'Acomoda cada precio con su premio y jala la palanca.','La máquina solo te dice cuántos están bien, no cuáles. Tienes 45 segundos.'],
+  zona:n=>[`${n}, una ventana va subiendo por la escala de precios.`,'Cuando creas que el precio del premio quedó adentro, grita «¡alto!» y toca el botón.','Solo hay una oportunidad.'],
+  melon:n=>[`${n}, el premio tiene dos precios: uno en el melón y otro en la sandía.`,'Uno es el precio de verdad y el otro es inventado.','Si escoges el de verdad, te llevas el premio.'],
+  golf:n=>[`${n}, si la metes en el hoyo, te llevas el auto.`,'Primero acomoda cinco artículos, del más barato al más caro.','Mientras más seguidos aciertes, más cerquita tiras. Tienes dos tiros.'],
+  rul:(n,L)=>[`Van a girar ${y(L)}. Quien se acerque más a 100 sin pasarse va al Gran Paquete.`,'Cada quien puede girar una o dos veces. Si gira dos, se suman.','Con 100 exactos te llevas mil pesos más.'],
+  paq:(n,L)=>L.length>1?[`¡Llegamos al Gran Paquete! Juegan ${y(L)}.`,`Sale el primer paquete y ${L[0]} decide: lo juega o lo pasa.`,'Cada quien dice cuánto suma su paquete. Gana quien se acerque más sin pasarse. Si falla por mil pesos o menos, se lleva los dos.']:[`¡Llegamos al Gran Paquete! Juega ${L[0]}.`,'Salen tres premios. Di cuánto suman, sin pasarte.','Si te acercas lo suficiente, te llevas todo.']};
+ function di(h){
+  const{S,v,d,N,mismos,rondas}=h,e=v.e,m=v.m,R=Q.gente(S).length,nom=v.p&&esc(v.p.nombre);
+  if(!e)return R?['¡Bienvenidos a Atínale al Precio! ¿Ya están todos?','Voy a llamar a cuatro personas, una por una. Quien escuche su nombre, ¡que pase a su atril!'].map((x,i)=>i&&R<4?'Voy a llamarlos uno por uno. Quien escuche su nombre, ¡que pase a su atril!':x):['¡Bienvenidos a Atínale al Precio!','Saquen su celular, escaneen el código de la tele y escriban su nombre.'];
+  if(e==='fin')return['¡Y eso fue todo! Un aplauso para todos.','¿Quién quiere la revancha?'];
+  if(e==='sube'){const en=Q.en(v),F=Q.faltan(S,v),lleno=Q.libre(v)<0||!F.length;if(v.i!=null&&!lleno)return[`¡${N(v.a[v.i])}, pásale al atril ${v.i+1}!`];if(lleno)return v.r<2?[`¡Ya están ${en.length>1?'todos en su atril':'listos'}! Va a salir un producto y cada quien dice cuánto cuesta en la tienda.`,'Gana quien se acerque más <b>sin pasarse</b>. Quien gane pasa a jugar por algo más grande.']:['¡Ya están completos! Vamos con otro producto.'];return['¿Quién sigue? ¡Que suene ese nombre!']}
+  if(e==='prod')return v.vu>1?[`Todos se pasaron. Cuesta menos de ${pesos(v.tope)}.`,'Escriban otro precio, más bajito.']:[`¡${nom}! ${esc(v.p.det)}.`,'¿Cuánto cuesta? Escriban su precio en el celular. Cerquita, pero sin pasarse.'];
+  if(e==='ofre'){const L=Q.en(v).filter(p=>v.o[p]).map(p=>`${N(p)} dijo ${pesos(v.o[p][0])}`);return[`${y(L)}.`,'¿Quién le atinó? El precio es…']}
+  if(e==='pasados')return[`¡Todos se pasaron! Cuesta menos de ${pesos(v.min)}.`,'Van a escribir otra vez.'];
+  if(e==='gana')return d<TMP.gana-1?['Y el precio es…']:[`¡Cuesta ${pesos(v.pr.precio)}! ${N(v.w)} dijo ${pesos(v.o[v.w][0])}${v.o[v.w][0]===v.pr.precio?', ¡exacto! Se lleva mil pesos más':''}.`,`${N(v.w)}, ¡pásale al foro!`];
+  if(!m)return[];const n=N(m.p),f=m.f,L=(e==='rul'?m.todos:e==='paq'?m.fi:[]).map(N);
+  if(e==='rul'){if(f==='exp')return EXP.rul('',L);const q=N(m.ord[m.i]),t=G.tot100(m.ti[m.ord[m.i]]);if(f==='fin')return[`¡${N(m.w)} va al Gran Paquete!`,h.luego==='ronda'?mismos?'Vamos con otra ronda.':'Ahora sube alguien más a ocupar el atril libre.':'¡Llegó la hora del Gran Paquete!'];return f==='tira'?[m.des?`Hay empate. ${q}, gira una vez.`:t?`${q}, llevas ${t}. ¡Gira otra vez!`:`${q}, ¡gira la rueda!`]:f==='otra'?[`${q}, llevas ${t}. ¿Giras otra vez o te quedas?`]:['¿En cuánto va a caer?']}
+  if(e==='paq'){const[a,b]=(m.du||m.fi).map(N);return{exp:()=>EXP.paq('',m.fi.map(N)),ve1:()=>[`Estos son los premios: ${y(m.pq[0].map(p=>esc(p.nombre)))}.`,`${N(m.fi[0])}, ¿lo juegas o lo pasas?`],of1:()=>[`${a}, ¿cuánto suman estos tres premios?`],of2:()=>[`Segundo paquete: ${y(m.pq[1].map(p=>esc(p.nombre)))}.`,`${b}, ¿cuánto suman?`],cierre:()=>['Ya están las ofertas. Vamos a ver los precios.'],r1:()=>[m.prs[0]<m.of[0]?`¡Se pasó! Cuesta ${pesos(m.prs[0])}.`:`Cuesta ${pesos(m.prs[0])}. Le faltaron ${pesos(m.prs[0]-m.of[0])}.`],r2:()=>[m.prs[1]<m.of[1]?`¡Se pasó! Cuesta ${pesos(m.prs[1])}.`:`Cuesta ${pesos(m.prs[1])}. Le faltaron ${pesos(m.prs[1]-m.of[1])}.`],fin:()=>m.w?[`¡${N(m.w)} se lleva ${m.doble?'los dos paquetes':'el Gran Paquete'}!`,'¡Un aplauso!']:['Esta vez nadie se lo llevó. ¡Un aplauso de todos modos!']}[f]?.()||[]}
+  if(f==='pres')return m.pz.tipo==='auto'?[`${n}, vas a jugar por…`,'¡Un autooooo!']:[`${n}, vas a jugar por esto: ¡${esc(m.pz.nombre)}!`,esc(m.pz.det)+'.'];
+  if(f==='exp')return EXP[m.k](n);
+  if(f==='fin'){const s=h.luego==='rul'?'Ya se jugaron tres juegos. ¡Vamos a la ruleta!':mismos?'Regresa a su atril y vamos con otra ronda.':'Ahora sube alguien más a ocupar el atril libre.';return[m.va?`¡${n} ganó ${pesos(m.va)}! ¡Un aplauso!`:`¡Casi, ${n}! Un aplauso.`,s]}
+  const it=m.it?.[m.i];return({
+   montana:{juega:()=>[`${n}, ¿cuánto cuesta ${esc(it?.nombre)}?`,m.i?`Llevas ${m.pos} escalones de 25.`:'Acuérdate: cada peso de diferencia es un escalón.'],sube:()=>[`Dijo ${pesos(m.of.at(-1))}. ¡A ver hasta dónde sube!`]},
+   plinko:{precios:()=>['Cada artículo trae dos precios. ¿Cuál es el bueno?','La gente puede ayudar.'],fichas:()=>['Vamos a ver cuántas fichas ganó.'],tira:()=>[m.fi?`Te ${m.fi>1?`quedan ${m.fi} fichas`:'queda una ficha'}. ¿Desde dónde la sueltas?`:'¡Se acabaron las fichas!']},
+   tiempo:{juega:()=>[`¿Cuánto cuesta ${esc(it?.nombre)}? ¡Rápido!`,'Lee en voz alta lo que salga: «¡más!» o «¡menos!».']},
+   reloj:{juega:()=>['¡Corre! Acomoda los precios y jala la palanca.',m.ac===null?'':`Tiene ${m.ac} bien. ¡Cambia otros!`]},
+   zona:{sube:()=>['La ventana va subiendo… ¿Ya? ¿Ya?','¡Tú dices «alto»!'],alto:()=>['¡Alto! ¿Habrá quedado adentro?']},
+   melon:{elige:()=>[`¿Cuánto cuesta: ${pesos(m.op?.m)} o ${pesos(m.op?.s)}?`,'¿Con melón o con sandía?']},
+   golf:{ordena:()=>['Del más barato al más caro. ¿Cuál va primero?'],revisa:()=>[`Vamos a ver cuántos acomodó bien.`],tira:()=>[m.ti?'¡Queda un tiro! Con calma.':'Es tu tiro. ¡Dale cuando pase por lo verde!'],rueda:()=>['¡Ahí va la bolita!']}}[m.k]?.[f]?.()||[]).filter(Boolean)}
+
+ /* Los precios, siempre a la vista de quien dirige */
+ const tj=(p,pr,ex='')=>`<div class="sec1"><img src="${p.foto}?v=${window.VERF}" alt=""><div><span>${esc(p.nombre)}</span><b>${pesos(pr)}</b>${ex}</div></div>`,rg=(p,pr)=>`<li><img src="${p.foto}?v=${window.VERF}" alt=""><span>${esc(p.nombre)}</span><b>${pesos(pr)}</b></li>`;
+ function secreto(h,p0){
+  const{v,P}=h,m=v.m,pr=q=>P.find(z=>z.id===q.id)?.precio;if(!P)return'';
+  const caja=(t,x)=>`<section class="secr"><p>${t} <i>solo lo ves tú</i></p>${x}</section>`;
+  if(p0)return caja('Sigue este producto',tj(p0,p0.precio,'<button class="lig" data-ac="otrop">Cambiar</button>'));
+  if(v.p)return caja('El precio',tj(v.p,pr(v.p)));if(!m)return'';
+  if(v.e==='paq')return m.f==='exp'?'':caja('Lo que suman',m.pq.slice(0,m.fi.length>1?2:1).map((L,i)=>`<ul class="sec3"><li class="t"><span>Paquete ${i+1}</span><b>${pesos(Math.round(L.reduce((a,q)=>a+pr(q),0)*100)/100)}</b></li>${i===(m.f==='of2'||m.f==='r2'?1:0)?L.map(q=>rg(q,pr(q))).join(''):''}</ul>`).join(''));
+  if(v.e!=='j')return'';const pz=m.pz?rg(m.pz,pr(m.pz)):'';
+  if(m.k==='montana'&&m.f!=='pres'&&m.f!=='exp'&&m.f!=='fin')return caja('El precio',tj(m.it[m.i],pr(m.it[m.i])));
+  if(m.k==='tiempo')return caja(m.f==='juega'?'El precio':'Los precios',m.f==='juega'?tj(m.it[m.i],pr(m.it[m.i])):`<ul class="sec3">${m.it.map(q=>rg(q,pr(q))).join('')}</ul>`);
+  if(m.k==='plinko')return m.f==='tira'||m.f==='fin'?'':caja('Los precios buenos',`<ul class="sec3">${m.it.map(q=>rg(q,pr(q))).join('')}</ul>`);
+  if(m.k==='reloj')return caja('Los precios buenos',`<ul class="sec3">${m.it.map(q=>rg(q,pr(q))).join('')}</ul>`);
+  if(m.k==='melon'&&m.f!=='pres')return caja(`El bueno es <b>${m.op.m===pr(m.pz)?'el melón':'la sandía'}</b>`,tj(m.pz,pr(m.pz)));
+  if(m.k==='golf'&&m.f==='ordena')return caja('El orden bueno',`<ul class="sec3">${[...m.it].sort((a,b)=>pr(a)-pr(b)).map(q=>rg(q,pr(q))).join('')}</ul>`);
+  return caja('El premio',tj(m.pz,pr(m.pz)))}
+ return{di,secreto}
+})();
+if(typeof module!=='undefined')module.exports={Guion};

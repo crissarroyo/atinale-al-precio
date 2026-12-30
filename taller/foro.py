@@ -9,7 +9,7 @@ pi=math.pi
 def lin(h):
     h=h.lstrip('#');v=[int(h[i:i+2],16)/255 for i in(0,2,4)]
     return[(c/12.92 if c<=.04045 else((c+.055)/1.055)**2.4)for c in v]
-COL=dict(noche='#1b1a5e',piso='#17165a',oro='#ffb515',blanco='#fffaf2',rosa='#e8175d',telon='#c40d4a',turq='#0fb9b4',naranja='#ff6b1a',violeta='#6a35e0',ciclo='#1f6fe0',tinta='#1d1456',negro='#0b0a22')
+COL=dict(noche='#1b1a5e',piso='#17165a',oro='#ffb515',blanco='#fffaf2',rosa='#e8175d',telon='#c40d4a',turq='#0fb9b4',naranja='#ff6b1a',violeta='#6a35e0',ciclo='#1f6fe0',tinta='#1d1456',negro='#0b0a22',canto='#c25a00')
 M={}
 def mat(n,luz=0,col=None,rug=.55,met=0):
     k=n+(str(luz) if luz else '')
@@ -35,11 +35,16 @@ def placa(n,tr,m,g=.1,bis=.02,pos=(0,0,0),rz=0,horno=True,cierra=True,res=2):
         s.use_cyclic_u=True
     o=bpy.data.objects.new(n,cu);S.collection.objects.link(o);o.rotation_euler=(pi/2,0,rz);o.location=pos
     return reg(malla(o),n,m,horno)
-def letra(n,t,m,tam,g=.08,bis=.012,pos=(0,0,0),rz=0,ry=0,esp=1,horno=True):
+def letra(n,t,m,tam,g=.08,bis=.012,pos=(0,0,0),rz=0,ry=0,esp=1,horno=True,gordo=0,res=2,al='CENTER'):
     f=bpy.data.fonts.get('M') or bpy.data.fonts.load(FTE);f.name='M'
-    cu=bpy.data.curves.new(n,'FONT');cu.body=t;cu.font=f;cu.size=tam;cu.align_x='CENTER';cu.align_y='CENTER';cu.extrude=max(.001,g/2-bis);cu.bevel_depth=bis;cu.bevel_resolution=2;cu.space_character=esp;cu.resolution_u=6
+    cu=bpy.data.curves.new(n,'FONT');cu.body=t;cu.font=f;cu.size=tam;cu.align_x=al;cu.align_y='CENTER';cu.extrude=max(.001,g/2-bis);cu.bevel_depth=bis;cu.bevel_resolution=res;cu.offset=gordo;cu.space_character=esp;cu.resolution_u=6
     o=bpy.data.objects.new(n,cu);S.collection.objects.link(o);o.rotation_euler=(pi/2,ry,rz);o.location=pos
     return reg(malla(o),n,m,horno)
+def dolar(n,tam,x,y,z,ry=0,orilla=True):
+    """El signo de pesos del logo, con volumen: cara dorada, canto oscuro y orilla. y: el frente del respaldo; ry: qué tanto se ladea"""
+    if orilla:letra(n+'0','$',mat('tinta'),tam,g=.12,bis=.03,pos=(x,y+.02,z),ry=ry,gordo=tam*.050,res=3)
+    letra(n+'1','$',mat('canto',col='#c25a00',rug=.4),tam,g=tam*.17,bis=.02,pos=(x,y-tam*.085,z),ry=ry,gordo=tam*.012)
+    return letra(n+'2','$',mat('oro',rug=.26),tam,g=tam*.075,bis=tam*.030,pos=(x,y-tam*.185,z),ry=ry,res=5)
 TORNOS={}
 def torno(n,perf,m,seg=144,pos=(0,0,0),horno=True,liso=True):
     v=[];f=[];k=len(perf);TORNOS[n]=perf
@@ -81,7 +86,7 @@ torno('piso',[(16,0),(11,0),(8,0),(5.5,0),(3.9,0),(.001,0)],mat('piso',rug=.3),s
 torno('escalon1',[(4.28,0),(4.28,.12),(4.24,.16),(3.5,.16)],mat('oro'),seg=128,pos=(0,PY,0))
 torno('escalon2',[(3.66,.15),(3.66,.28),(3.62,.32),(.001,.32)],mat('blanco'),seg=128,pos=(0,PY,0))
 TZ=.32
-for i,(a,b,c) in enumerate([(3.0,3.3,'rosa'),(2.2,2.6,'turq'),(1.35,1.75,'rosa')]):torno('anillo%d'%i,[(b,TZ+.004),(a,TZ+.004)],mat(c,rug=.3),seg=128,pos=(0,PY,0))
+for i,(a,b,c) in enumerate([(3.14,3.34,'rosa'),(2.94,3.02,'oro')]):torno('anillo%d'%i,[(b,TZ+.004),(a,TZ+.004)],mat(c,rug=.3),seg=128,pos=(0,PY,0))
 # --- pedestal
 torno('pie',[(.80,TZ),(.80,TZ+.05),(.76,TZ+.09),(.66,TZ+.12),(.60,TZ+.20),(.57,TZ+.45),(.60,TZ+.60),(.70,TZ+.68)],mat('rosa',rug=.35),pos=(0,PY,0))
 torno('aro',[(.70,TZ+.66),(.80,TZ+.68),(.83,TZ+.71),(.83,TZ+.84),(.80,TZ+.87),(.74,TZ+.88)],mat('oro',rug=.3),pos=(0,PY,0))
@@ -107,16 +112,17 @@ placa('respaldo',[rb(.16)+dentro],mat('violeta',rug=.5),g=.12,bis=.03,pos=(0,.31
 placa('respaldo2',[rb(.36)+dentro],mat('tinta',rug=.6),g=.10,bis=.03,pos=(0,.43,0))
 # --- letrero
 def cartel():
-    L=[(-2.02,0),(-1.52,.70),(1.95,.70),(1.95,-.70),(-1.52,-.70)];y=-.62;z=4.72;ry=math.radians(0)
-    e=lambda s:[(x*(1+s/2)+0,zz*(1+s))for x,zz in L]
-    ag=circ(.13,-1.56,0,32)
-    placa('letrero0',[red(e(.17),.16)],mat('tinta'),g=.16,bis=.03,pos=(0,y+.16,z))
-    placa('letrero1',[red(e(0),.13)],mat('blanco'),g=.12,bis=.025,pos=(0,y,z))
-    for i,(r,c) in enumerate([(.30,'rosa'),(.215,'blanco'),(.13,'rosa'),(.06,'oro')]):
-        placa('diana%d'%i,[circ(r,-1.42,0)],mat(c),g=.03+.02*i,bis=.006,pos=(0,y-.07-.012*i,z))
-    letra('atinale','ATÍNALE',mat('rosa',rug=.35),.85,g=.17,bis=.022,pos=(.40,y-.11,z+.20),esp=1.035)
-    letra('alprecio','AL PRECIO',mat('violeta',rug=.35),.56,g=.13,bis=.016,pos=(.40,y-.10,z-.42),esp=1.07)
-    for i,q in enumerate(camino(red(e(.105),.15),.196)):FOCOS.append((q.x,y+.055,z+q.y,.036,'letrero',i))
+    """Tablero blanco con el nombre y, a la izquierda, el signo de pesos con volumen, más alto que el tablero"""
+    y=-.62;z=4.64;X0,X1,A=-2.20,2.40,.68
+    L=lambda e:red([(X0-e,-A-e),(X1+e,-A-e),(X1+e,A+e),(X0-e,A+e)],.24+e)
+    placa('letrero0',[L(.15)],mat('tinta'),g=.16,bis=.03,pos=(0,y+.16,z))
+    placa('letrero1',[L(0)],mat('blanco'),g=.12,bis=.025,pos=(0,y,z))
+    letra('atinale','ATÍNALE',mat('rosa',rug=.35),.80,g=.17,bis=.022,pos=(.80,y-.11,z+.17),esp=1.03)
+    letra('alprecio','AL PRECIO',mat('violeta',rug=.35),.56,g=.13,bis=.016,pos=(.80,y-.10,z-.40),esp=1.05)
+    dolar('dolar',2.62,-1.60,y-.09,z+.03,ry=math.radians(8))
+    for i,q in enumerate(camino(L(.082),.196)):
+        if -2.6<q.x<-.70:continue   # ahí va el signo de pesos
+        FOCOS.append((q.x,y+.055,z+q.y,.036,'letrero',i))
 cartel()
 # --- alas: etiquetas con números en relieve
 ALAS=[(3.72,.05,4.15,1.30,'turq','9',14),(4.98,-.42,3.45,1.24,'naranja','$',24),(6.10,-1.12,2.75,1.16,'violeta','5',34)]
@@ -154,15 +160,16 @@ CIC=reg(o,'ciclo',mat('ciclo',rug=.9))
 placa('techo',[[(-2.74,0),(2.74,0),(2.74,2.8),(-2.74,2.8)]],mat('negro'),g=.05,bis=.01,pos=(0,.45,4.7));bpy.data.objects['techo'].rotation_euler=(0,0,0)
 # --- telón
 def telon(lado):
-    nx,nz=150,26;v=[];f=[];an=W/2+.10;y0=.66
+    nx,nz=240,30;v=[];f=[];an=W/2+.10;y0=.66
     for i in range(nx+1):
         u=i/nx;x=-.10+u*(an+.10)
         for j in range(nz+1):
-            t=j/nz;z=TZ+.015+t*(H+.18-TZ);ab=(1-t)
-            fase=u*2*pi*9.5+.55*math.sin(u*9+1.3)+.10*math.sin(t*5+u*17)
-            am=.075+.055*ab+.018*math.sin(u*23+.7)
-            y=y0+am*math.sin(fase)+.022*math.sin(fase*2+1.1)*ab
-            v.append((lado*(x+.028*math.cos(fase)*ab),y,z))
+            t=j/nz;z=TZ+.012+t*(H+.18-TZ);ab=(1-t)
+            fase=u*2*pi*8+.95*math.sin(u*7+1.3)+.45*math.sin(u*17+.4)+.12*math.sin(t*4+u*13)*ab
+            c=math.sin(fase);c=math.copysign(abs(c)**.72,c)   # lomo ancho y valle angosto
+            am=.085+.060*ab+.026*math.sin(u*21+.7)
+            y=y0+am*c+.020*math.sin(fase*3+1.1)*ab+.012*math.sin(t*9+u*31)*ab
+            v.append((lado*(x+.045*math.cos(fase)*(.35+ab)),y,z))
     k=nz+1
     for i in range(nx):
         for j in range(nz):
@@ -274,7 +281,7 @@ if MODO=='hornea':
     import bmesh
     GR=[o for o in OB if o.name not in('piso','muro','ciclo')]
     for o in GR:
-        if o.name.split('_')[0] in('marco','canal','filo','respaldo','respaldo2','ala','borde','ojal','num') or o.name[:5] in('letre','diana','atina','alpre'):
+        if o.name.split('_')[0] in('marco','canal','filo','respaldo','respaldo2','ala','borde','ojal','num') or o.name[:5] in('letre','dolar','atina','alpre'):
             b=bmesh.new();b.from_mesh(o.data);R=o.matrix_world.to_3x3();b.normal_update()
             bmesh.ops.delete(b,geom=[f for f in b.faces if (R@f.normal).y>.75],context='FACES');b.to_mesh(o.data);b.free()
     for o in GR:
@@ -302,7 +309,7 @@ if MODO=='hornea':
     solo(GR);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.average_islands_scale();bpy.ops.object.mode_set(mode='OBJECT')
     # más detalle donde la cámara se acerca
     for o in GR:
-        k=dict(pie=1.8,aro=2.2,plato=2,atinale=1.7,alprecio=1.7,letrero1=1.7,letrero0=1.4,cenefa=1.3,respaldo=.7,respaldo2=.6,techo=.2,anillo2=1.3).get(o.name,1)
+        k=dict(pie=1.8,aro=2.2,plato=2,atinale=1.7,alprecio=1.7,letrero1=1.7,letrero0=1.4,dolar2=1.7,dolar1=1.4,cenefa=1.3,respaldo=.7,respaldo2=.6,techo=.2).get(o.name,1)
         if k!=1:
             for q in o.data.uv_layers['luz'].data:q.uv=(q.uv[0]*k,q.uv[1]*k)
     solo(GR);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(margin=.0016,rotate=True);bpy.ops.object.mode_set(mode='OBJECT')

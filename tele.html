@@ -6,34 +6,39 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0826">
+<link rel="icon" href="foro/icono.png?v=20">
 <link rel="preload" href="fuentes/montserrat-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tele.css?v=19">
-<link rel="stylesheet" href="salas.css?v=19">
+<link rel="stylesheet" href="tele.css?v=20">
+<link rel="stylesheet" href="salas.css?v=20">
 </head>
 <body>
 <canvas id="f3" aria-hidden="true"></canvas><div id="pl" hidden></div>
 <div id="nombres" aria-hidden="true"></div>
 <div id="sala" aria-hidden="true"></div>
-<section id="entra"><h2>Entra a jugar</h2><div id="en-q"></div><p id="en-t">Escanea con tu celular</p><p id="en-c"></p></section>
+<section id="entra" class="pan"><h2>Entra a jugar</h2><div class="qr" id="en-q"></div><p>Escanea con tu celular</p><p class="pan-c" id="en-c"></p></section>
+<section id="dirig" class="pan"><h2>¿Quién va a dirigir?</h2><p class="pan-s">Organiza, presenta y ve los precios</p><div class="qr" id="di-q"></div><p>Esa persona escanea este código</p><div class="di-cc"><p>Código<b id="di-j"></b></p><p>Clave<b id="di-c"></b></p></div><button id="di-a">O dirigir desde esta computadora</button></section>
 <p id="cuantos"></p>
 <div id="ficha"></div>
 <div id="van"></div>
 <div id="grande" role="status"></div>
-<div id="espera" class="tapa" hidden><h1>Atínale<br>al precio</h1><p>Armando el foro…</p><i class="car"><u id="ba"></u></i></div>
-<div id="fin" class="tapa" hidden><h1>Este juego ya terminó</h1><p>Gracias por jugar</p><button>Hacer un juego nuevo</button></div>
-<div id="inicio" class="tapa"><h1>Atínale<br>al precio</h1><button id="in-b">Encender la tele</button><button id="in-n" class="lig" hidden>Hacer un juego nuevo</button>
- <form id="in-f"><label for="in-c">¿Ya hiciste el juego en tu celular? Escribe su código</label><div><input id="in-c" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button type="submit">Ver ese juego</button></div></form><p id="in-m" role="status"></p></div>
+<canvas id="fiesta" aria-hidden="true"></canvas>
+<div id="corte" aria-hidden="true" hidden></div>
+<div id="espera" class="tapa"><img src="foro/logo.webp?v=20" alt="Atínale al precio"><p>Armando el foro…</p><i class="car"><u id="ba"></u></i></div>
+<div id="fin" class="tapa" hidden><img src="foro/logo.webp?v=20" alt="Atínale al precio"><h1>Este juego ya terminó</h1><button>Hacer un juego nuevo</button></div>
+<div id="inicio" hidden><div class="in-m"><button id="in-b" class="xl">Empezar</button><button id="in-n" hidden>Hacer un juego nuevo</button><button id="in-y">Ya tengo un código</button></div>
+ <form id="in-f" hidden><label for="in-c">Código del juego</label><div><input id="in-c" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button type="submit">Ver ese juego</button></div></form><p id="in-m" role="status"></p></div>
 <div id="mando"></div>
 <button id="toca" hidden>Toca aquí para que suene</button>
 <p id="pasa" hidden>Se está viendo en la tele. Deja abierta esta pestaña.</p>
 <p id="red" hidden>Sin internet. Se actualiza sola cuando regrese.</p>
-<script src="config.js?v=19"></script>
-<script src="datos.js?v=19"></script>
-<script src="juegos.js?v=19"></script>
-<script src="qr.js?v=19"></script>
-<script src="sonido.js?v=19"></script>
-<script src="salas.js?v=19"></script>
-<script src="escena.js?v=19"></script>
-<script src="tele.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="datos.js?v=20"></script>
+<script src="juegos.js?v=20"></script>
+<script src="qr.js?v=20"></script>
+<script src="sonido.js?v=20"></script>
+<script src="fiesta.js?v=20"></script>
+<script src="salas.js?v=20"></script>
+<script src="escena.js?v=20"></script>
+<script src="tele.js?v=20"></script>
 </body>
 </html>

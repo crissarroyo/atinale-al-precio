@@ -8,16 +8,20 @@ Juego de adivinar precios para jugar en grupo y en persona: una pantalla para la
 
 ## Cómo se juega
 
-1. **Lobby.** En la tele sale un código QR para entrar a la partida. Es el único QR: no va el del Wi-Fi. Cada quien escribe su nombre y espera ahí.
-2. **Atriles.** Puede entrar mucha gente al lobby, y de ahí suben de una en una, por sorteo o escogidas, hasta completar 4. Aparece un producto y cada una anota en su celular cuánto cree que cuesta. Pasa al foro quien se acerque más sin pasarse. Si las cuatro se pasan, vuelven a anotar.
-3. **Juego de precios.** Quien ganó juega en el foro uno de los siete juegos, al azar. El del auto sale seguro en las primeras tres rondas. Mientras, otra persona del lobby toma su atril.
+1. **Lobby.** En la tele primero sale quién va a dirigir y, en cuanto alguien toma el control, el QR para que entren los demás. Cada quien escribe su nombre, escoge personaje y espera ahí.
+2. **Atriles.** Puede entrar mucha gente al lobby, y de ahí suben de una en una, por sorteo o escogidas, hasta completar 4. Si son menos de 4 personas, juegan las que haya. Aparece un producto y cada una anota en su celular cuánto cree que cuesta. Pasa al foro quien se acerque más sin pasarse. Si las cuatro se pasan, vuelven a anotar.
+3. **Juego de precios.** Quien ganó juega en el foro uno de los siete juegos, al azar. El del auto sale seguro en las primeras tres rondas. Cuando termina, otra persona del lobby toma su atril; si no queda nadie esperando, sigue la misma. Así los atriles siempre están llenos.
 4. **Ruleta.** Después de tres rondas, los tres que pasaron al foro giran una o dos veces para acercarse a 100 sin pasarse. Gana uno.
 5. Se repiten otras tres rondas y otra ruleta.
 6. **Gran Paquete.** Los dos ganadores de la ruleta le ponen precio a un paquete de tres premios cada quien. Gana quien se acerque más sin pasarse. Con $1,000 de error o menos se lleva también el paquete del otro.
 
 Los siete juegos: La Montaña Siniestra, Plinko, El Tiempo Es Oro, Contra Reloj, En la Zona Ganadora, Con Melón o con Sandía y El Hoyo Ganador.
 
-**Con celular o con alguien que presente solo.** Con celular, cada quien anota su precio. Si alguien presenta solo, los demás le dicen el precio en voz alta y él los escribe. También se puede mezclar: el presentador agrega a quien no trae celular y anota por esa persona.
+**Dos maneras de entrar.** Quien juega entra con el código de 4 letras. Quien dirige organiza y también presenta: ve los precios, lee la chuleta y lleva la partida con un solo botón grande. Para dirigir hace falta la **clave** de 4 números que enseña la tele; cambia cada vez que se usa o que alguien falla cuatro veces. También se puede dirigir desde la misma computadora de la tele. Quien dirige puede pasarle el control a alguien más y recuperarlo.
+
+**Sin celular.** Quien dirige agrega a la persona con su nombre y contesta por ella. Si alguien con celular no puede contestar, también toca su pantalla en chiquito y contesta.
+
+**Contra el programa de la tele.** El orden es el mismo: cuatro en los atriles, gana quien se acerca más sin pasarse, tres juegos por ruleta, dos ruletas y dos finalistas en el Gran Paquete. La opción corta son tres juegos, una ruleta y el final.
 
 ## Productos
 
@@ -38,41 +42,43 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `database.rules.json`: reglas de la base, ya publicadas en el proyecto `atinale-al-precio`. Realtime Database en Estados Unidos, plan gratuito.
 - Entrada anónima encendida: nadie necesita cuenta.
 - `qr.js`: dibuja códigos QR.
-- `sonido.js` y `sonidos/`: efectos y música de fondo.
+- `sonido.js` y `sonidos/`: efectos, fanfarrias, seis pistas de música y el grito de «¡un auto!». La música es original; se compone y se graba con `taller/sonido/musica.py`. El grito parte de una grabación de Criss y `taller/sonido/grito.py` lo limpia, lo alarga y le sube la entonación.
 - `fuentes/`: Montserrat 700 y 900.
 - El juego completo: lobby, atriles, los siete juegos del foro, las dos ruletas y el Gran Paquete.
 - `tele.html`: la pantalla de la tele. Hace la partida, enseña el QR y dibuja el foro, los atriles y a los participantes. `pantalla.html` es la misma para un Chromecast.
-- `index.html`: los celulares. Se entra como organizador, presentador o participante.
+- `index.html`: los celulares. Se entra a jugar o a dirigir.
 - `bot.html?n=4#CÓDIGO`: mete de 1 a 4 bots al lobby de una partida, para probar sin gente o para completar los atriles. Contestan solos en todos los juegos mientras esa página siga abierta. `bots.js` es lo que piensan: parten del precio de la tienda y le ponen un error al azar.
 - `premios.html`: la presentación de cada auto y cada viaje, para verlas sin jugar. No usa la base.
-- `muestra.html`: el foro con un solo producto, para aprobar cómo se ve. Se abre el telón, entra el producto y se revela el precio. No usa la base.
 
 ## El foro
 
 - `foro3d.js`: el escenario, el telón, el producto, la etiqueta del precio y los papelitos. Se usa con `creaForo(lienzo)`, luego `pone(producto, imagen)`, `tamano(...)` y `pinta(estado, segundos)` en cada cuadro.
-- `foro/`: las figuras y su luz ya calculada. El aparato no calcula luces, solo las muestra. Los `plano-*.webp` son para los aparatos sin 3D.
+- `foro/`: las figuras y su luz ya calculada. El aparato no calcula luces, solo las muestra. Los `tele-*.webp` son para los aparatos sin 3D.
 - `productos.js`: la lista de productos. Son 100: 88 de Chedraui con su precio normal de diciembre de 2026, cinco autos y siete viajes. `liga` dice de dónde salió cada precio.
 - `foro/auto-*.bin.gz`: los autos en 3D. Cada uno se baja solo cuando va a salir. En un aparato sin 3D sale su foto.
 - `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
   - `recorta.py` quita el fondo de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
+  - `fotos.py` agranda y enfoca las fotos ya recortadas, y empareja su luz.
+  - `logo.py` dibuja el logo: el signo de pesos con volumen, el letrero (`foro/logo.webp`), el ícono y las monedas que giran.
   - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.
-  - `juegos.py` dibuja en Blender los escenarios de los juegos, la ruleta y el Gran Paquete (`foro/sala-*.webp`).
+  - `juegos.py` dibuja en Blender los escenarios de los juegos, la ruleta y el Gran Paquete (`foro/sala-*.webp`) y anota dónde va cada foquito (`foro/sala-*.json`); la página los prende y los hace correr.
   - `autos/` esculpe los autos: `modelos.py` los describe, `esculpe.py` los forma, `exporta.py` los aligera para la página y `foto.py` hace su foto. `viajes.py` dibuja las postales.
   - `pagina/autos.src.js` es la presentación de autos y viajes en el foro.
   - `pagina/salas.html` enseña cada momento de esos escenarios con personas inventadas, para revisarlos sin jugar una partida.
-  - `pagina/celulares.html` hace lo mismo con lo que se ve en los celulares.
+  - `pagina/celular.html` abre la página real del celular con una base de mentira, en el momento que se le pida, y `pagina/celulares.html` pone varios lado a lado.
   - `pagina/foro3d.src.js` es el código del escenario antes de empaquetarse (three.js 0.188 y esbuild).
 
 ## El lobby y los atriles
 
 - `datos.js`: lo que comparten la tele y los celulares: la conexión, las reglas del juego (`Q` lee el estado y `W` calcula el siguiente paso) y los tiempos de cada paso (`TMP`).
 - `tele.js` maneja la partida, los botones y la transmisión. `escena.js` convierte el estado en cámara, telón, atriles, personas, letreros y sonido.
-- `app.js`: el celular. `productos.js` se carga solo en el aparato que dirige.
-- `monitos.src.js` (en `taller/pagina/`) dibuja a los participantes: 10 colores por 10 caras, según el avatar de 0 a 99. `foro/monitos.webp` trae los mismos cien para los celulares.
+- `app.js`: el celular. `productos.js` se carga solo en el aparato que dirige. `guion.js` es la chuleta: qué decir en voz alta en cada momento y la tarjeta con el precio que solo ve quien dirige.
+- `fiesta.js`: papelitos y monedas. Nivel 1 para un premio chico, 2 para uno grande y 3 para el mayor.
+- `monitos.src.js` (en `taller/pagina/`) dibuja a los participantes: 10 personajes por 10 colores de playera, según el avatar de 0 a 99. `foro/monitos.webp` trae los mismos cien para los celulares.
 - Los pasos: lobby, `sube` (una persona a la vez al primer atril libre), `prod` (el producto y los precios), `ofre` (se enseñan los precios), `gana` o `pasados`, `j` (el juego del foro), `rul` (la ruleta), `paq` (el Gran Paquete) y `fin`.
-- Si dos personas dicen lo mismo, gana quien lo mandó primero. Si todos se pasan, vuelven a escribir por debajo del precio más bajo que dijeron. Quien pasa al foro deja libre su atril.
-- El organizador o el presentador puede escribir el precio de cualquiera, agregar a quien no trae celular, bajar a alguien de su atril y cambiar el producto.
-- Una sola computadora puede ser la tele y dirigir: botón «Dirigir desde esta computadora».
+- Si dos personas dicen lo mismo, gana quien lo mandó primero. Si todos se pasan, vuelven a escribir por debajo del precio más bajo que dijeron. Quien pasa al foro deja libre su atril, y `Q.faltan` dice quién puede ocuparlo.
+- Quien dirige puede escribir el precio de cualquiera, agregar a quien no trae celular, bajar a alguien de su atril y cambiar el producto.
+- La clave: la tele hace la partida y se queda como organizador. Quien quiere dirigir escribe `#1234` como nombre en su lugar de `gente`; la tele lo compara con su clave, borra ese renglón y, si coincide, le pasa `org`. Nadie más puede tomarlo, porque las reglas solo dejan cambiar `org` a quien ya lo tiene. `cfg/s` lleva `aqui: 1` cuando se dirige desde la computadora de la tele.
 
 ## Los juegos, la ruleta y el Gran Paquete
 
@@ -89,7 +95,8 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - **Con Melón o con Sandía.** Un premio y dos precios.
 - **Ruleta.** Cada tres juegos. Gira primero quien lleva menos ganado. Si empatan, un giro más cada quien. Sumar 100 exactos da $1,000.
 - **Gran Paquete.** Escoge primero quien lleva más ganado. Si la misma persona gana las dos ruletas, entra también quien más lleve. Con un solo finalista, gana si no se pasa y queda a menos de 20%.
-- En Ajustes, la partida completa son seis juegos y la corta son tres con una sola ruleta. Atinarle exacto al precio en el atril da $1,000 más.
+- Quien dirige ve en chiquito la pantalla de quien está jugando (`celu` en `mesa.js`) y las de los cuatro atriles.
+- La partida completa son seis juegos y la corta son tres con una sola ruleta. Atinarle exacto al precio en el atril da $1,000 más.
 
 ## La base de datos
 
@@ -99,11 +106,11 @@ Cada partida vive en `juegos/CÓDIGO`, con un código de 4 letras mayúsculas (s
 | --- | --- | --- |
 | `t` | Hora del último movimiento, siempre `{'.sv':'timestamp'}` | Cualquiera que entró |
 | `tv` | Identificador de la pantalla que hizo la partida | La tele, al crearla |
-| `org` | Identificador del organizador | El primero que toma el lugar; la tele puede liberarlo |
+| `org` | Identificador del organizador | La tele, al crearla, y luego quien dio la clave |
 | `pres` | Identificador del presentador | El organizador |
 | `cfg/s` | Ajustes, en texto JSON de hasta 4,000 letras | El organizador |
 | `cfg/cer` | `true` si la entrada está cerrada | El organizador |
-| `gente/ID` | `n` nombre (hasta 18 letras), `u` su identificador, `t` hora, `a` avatar de 0 a 99, `r: 'pres'` si pide presentar | Cada quien el suyo |
+| `gente/ID` | `n` nombre (hasta 18 letras), `u` su identificador, `t` hora, `a` avatar de 0 a 99 | Cada quien el suyo |
 | `gente/_XXXXXXXX` | Alguien sin celular: `n` y `t` | Organizador o presentador |
 | `juego` | `x` paso, `t` hora, `s` estado en texto JSON de hasta 20,000 letras | Organizador o presentador |
 | `resp/ID` | Lo que contesta cada quien: `x` paso, `v` número o texto de hasta 200 letras, `t` hora | Cada quien el suyo; por alguien sin celular, el organizador o el presentador |
@@ -113,7 +120,6 @@ Cada partida vive en `juegos/CÓDIGO`, con un código de 4 letras mayúsculas (s
 - Para avanzar se manda un solo cambio con `juego/x`, `juego/t`, `juego/s` y `resp: null`.
 - Una respuesta solo entra si su `x` es el del paso actual.
 - El organizador puede escribir en toda su partida.
-- Para presentar solo, la misma computadora puede quedar en `tv` y en `org`.
 - El estado del juego es libre dentro de `juego/s`, así que casi ningún cambio al juego necesita tocar las reglas. Si cambian, hay que publicarlas en la consola de Firebase.
 
 ## Cuidados

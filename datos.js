@@ -3,8 +3,8 @@
    juego/s guarda el estado completo en texto; juego/x avanza de uno en uno, así que un toque repetido nunca cumple dos pasos */
 const pesos=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0});
 /* Segundos desde que se confirma un paso. La tele y los celulares usan los mismos */
-const TMP={sorteo:3.7,llama:.9,sube:1.5,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2};
-const ATRILES=4,RONDAS=6,LARGO=18,VIDA=3*864e5,TOPE=999999;
+const TMP={sorteo:3.7,llama:.9,sube:1.5,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2,cierra:1};
+const ATRILES=4,RONDAS=6,LARGO=18,VIDA=3*864e5,TOPE=9999999;
 const azar=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,TS={'.sv':'timestamp'};
 /* Códigos sin vocales, para que no formen palabras */
 const LETRAS='BCDFGHJKLMNPQRSTVWXZ',codigo=(n=4)=>Array.from({length:n},()=>LETRAS[azar(LETRAS.length)]).join(''),limpia=c=>String(c||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
@@ -14,11 +14,14 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 
 let _s,_j;
 const Q={
- gente:S=>Object.entries(S?.gente||{}).filter(x=>x[1]?.n).map(([p,x])=>({p,...x,a:x.a??suerte(p)})).sort((a,b)=>(a.t||0)-(b.t||0)||(a.p<b.p?-1:1)),
- /* Quién presenta: la persona que aceptó el organizador, mientras siga en el juego. Si no hay, dirige el organizador */
+ gente:S=>Object.entries(S?.gente||{}).filter(x=>x[1]?.n&&x[1].n[0]!=='#').map(([p,x])=>({p,...x,a:x.a??suerte(p)})).sort((a,b)=>(a.t||0)-(b.t||0)||(a.p<b.p?-1:1)),
+ /* Quien pide dirigir manda la clave de la tele en su renglón: «#1234». No es un jugador, así que no sale en ninguna lista */
+ llaves:S=>Object.entries(S?.gente||{}).filter(x=>/^#\d{4}$/.test(x[1]?.n||'')).map(([p,x])=>({p,c:x.n.slice(1),t:x.t||0})),
+ /* La tele hace el juego y lo cuida hasta que alguien da la clave. Mientras tanto nadie dirige */
+ sinDir:S=>!!S&&(!S.org||S.org===S.tv&&!Q.cfg(S).aqui),
+ /* Quién presenta: si quien organiza le pasó el control a alguien, esa persona. Si no, dirige quien organiza */
  pres:S=>S?.pres&&S.gente?.[S.pres]?S.pres:'',
- piden:S=>Q.gente(S).filter(x=>x.r==='pres'&&x.p!==S.pres),
- cfg(S){let c={};try{c=JSON.parse(S?.cfg?.s||'{}')||{}}catch(e){}return{r:c.r>=1&&c.r<=3?3:RONDAS}},
+ cfg(S){let c={};try{c=JSON.parse(S?.cfg?.s||'{}')||{}}catch(e){}return{r:c.r>=1&&c.r<=3?3:RONDAS,aqui:!!c.aqui}},
  /* El paso en el que va. a: quién está en cada atril; n: nombre y monito de los que han subido; fu: los que ya pasaron al foro */
  j(S){const g=S?.juego,t=g?.s||'';if(t!==_s){_s=t;try{_j=JSON.parse(t)}catch(e){_j=null}}const v=_j||{};return{e:'',r:0,a:[],n:{},o:{},fu:[],u:[],tot:{},js:[],rl:[],m:null,...v,x:g?.x||0,t:g?.t||0}},
  nom:(S,v,p)=>S?.gente?.[p]?.n||v.n?.[p]?.[0]||'?',
@@ -28,9 +31,13 @@ const Q={
  /* Los que ya están en un atril. El que acaba de ganar deja libre el suyo */
  en:v=>v.e==='fin'?[]:v.a.filter(Boolean),
  libre:v=>{if(v.e==='fin')return 0;const i=Array.from({length:ATRILES},(_,i)=>v.a[i]||null).findIndex(p=>!p||Q.entre(v)&&p===v.w);return i},
- /* A quién se puede subir: los que están en el lobby y no han pasado al foro. Si ya pasaron todos, vuelven a contar */
- lobby(S,v){const P=Q.pres(S),en=new Set(Q.en(v));if(Q.entre(v)&&en.size<2)en.delete(v.w);return Q.gente(S).filter(x=>x.p!==P&&x.r!=='pres'&&!en.has(x.p))},
- faltan(S,v){const L=Q.lobby(S,v),ya=new Set(v.e==='fin'?[]:v.fu.map(f=>f.p)),F=L.filter(x=>!ya.has(x.p));return F.length?F:L},
+ /* Los que están abajo: ni en un atril ni presentando. Quien acaba de jugar ya bajó del suyo */
+ lobby(S,v){const P=Q.pres(S),en=new Set(Q.en(v));if(Q.entre(v))en.delete(v.w);return Q.gente(S).filter(x=>x.p!==P&&!en.has(x.p))},
+ /* A quién le toca subir: primero quienes no han pasado al foro; si ya pasaron todos, cualquiera menos quien acaba de jugar.
+    Si no hay nadie más, esa misma persona regresa a su atril. Así siempre hay cuatro, o todos los que sean si son menos */
+ faltan(S,v){const L=Q.lobby(S,v),E=Q.entre(v),ya=new Set(v.e==='fin'?[]:v.fu.map(f=>f.p)),F=L.filter(x=>!ya.has(x.p));if(F.length)return F;const O=E?L.filter(x=>x.p!==v.w):L;return O.length?O:L},
+ /* Entre rondas y sin nadie más abajo: siguen los mismos */
+ mismos(S,v){if(!Q.entre(v))return false;const L=Q.lobby(S,v);return L.every(x=>x.p===v.w)},
  /* Respuestas de este paso, solo de quienes están en un atril */
  resp(S,v){const o={};for(const p of Q.en(v)){const r=S?.resp?.[p];if(r&&r.x===v.x&&Number.isFinite(r.v)&&r.v>=1&&!(v.tope&&r.v>=v.tope))o[p]=[r.v,r.t||0]}return o},
  /* El sorteo pasa los nombres cada vez más despacio y se detiene en quien salió. d: segundos desde que empezó */
@@ -50,7 +57,7 @@ const W=(S,k,d={})=>{
   const n={};for(const p of[...a.filter(Boolean),...b.fu.map(f=>f.p)])n[p]=[Q.nom(S,v,p),Q.mono(S,v,p)];
   return pon({e:'sube',...b,a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null})}
  if(k==='baja'&&v.e==='sube'){const a=[...v.a];if(!a[d.i])return null;a[d.i]=null;return pon({a,i:null,az:0,lis:null})}
- if(k==='prod'&&(v.e==='sube'||Q.entre(v))){const E=Q.entre(v);const{id,nombre,det,foto,cm,base,eje}=d.p,a=E?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:E?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:[...v.u.filter(q=>q!==id),id].slice(-60),i:null,lis:null,m:null})}
+ if(k==='prod'&&(v.e==='sube'||Q.entre(v))){const E=Q.entre(v);const{id,nombre,det,foto,cm,base,eje}=d.p,a=E&&!Q.mismos(S,v)?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:E?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:[...v.u.filter(q=>q!==id),id].slice(-60),i:null,lis:null,m:null})}
  if(k==='salta'&&v.e==='prod')return pon({e:'sube',p:null,vu:0,tope:null,i:null});
  if(k==='ofre'&&v.e==='prod'){const o=Q.resp(S,v);return Object.keys(o).length?pon({e:'ofre',o}):null}
  if(k==='ver'&&v.e==='ofre'){ /* gana el más cercano sin pasarse; si empatan, quien lo mandó primero */
@@ -81,6 +88,9 @@ async function abreBase(conf){
   async lee(j){try{return(await D.get(r(j))).val()}catch(e){if(/permission/i.test(e?.code||e?.message||''))return null;throw e}},
   update:(j,u)=>D.update(r(j),u),crea:(j,x)=>D.set(r(j),x),borra:j=>D.set(r(j),null)};
 }
+/* Quien quiere dirigir desde su celular da la clave que enseña la tele. La tele la revisa y le pasa el control: nadie más puede tomarlo */
+const pideLlave=(db,j,c)=>db.update(j,{['gente/'+db.uid()]:{n:'#'+c,u:db.uid(),t:TS}});
+const revisaLlaves=(S,yo,clave)=>{if(!S||S.org!==yo||S.tv!==yo)return null;const L=Q.llaves(S);if(!L.length)return null;const u={},ok=L.filter(x=>x.c===clave).sort((a,b)=>a.t-b.t)[0];for(const x of L)u['gente/'+x.p]=null;if(ok){u.org=ok.p;u.pres=null;u['cfg/s']=JSON.stringify({r:Q.cfg(S).r})}return{u,ok:!!ok,mal:ok?0:L.length}};
 /* Hace un juego nuevo con un código que nadie esté usando */
 async function juegoNuevo(db,quien){let mal;for(let i=0;i<6;i++){const j=codigo();try{if(await db.lee(j))continue;await db.crea(j,{t:TS,...quien});return j}catch(e){mal=e}}throw mal||Error('sin código')}
 /* Dibujo de un código QR como un solo trazo */
@@ -88,4 +98,4 @@ function trazoQR(texto){const q=qrcode(0,'M');q.addData(texto);q.make();const n=
 const svgQR=(q,t)=>`<svg viewBox="-3 -3 ${q.n+6} ${q.n+6}" role="img" aria-label="${t}" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${q.n+6}" height="${q.n+6}" fill="#fff"/><path fill="#1d1456" d="${q.d}"/></svg>`;
 const LIGA=j=>new URL('./',location.href).href+'#'+j;
 const monito=(a,c='')=>`<i class="mono ${c}" style="background-position:${a%10/9*100}% ${(a/10|0)/9*100}%"></i>`;
-if(typeof module!=='undefined')module.exports={Q,W,TMP,pesos,azar,suerte};
+if(typeof module!=='undefined')module.exports={Q,W,TMP,pesos,azar,suerte,revisaLlaves};

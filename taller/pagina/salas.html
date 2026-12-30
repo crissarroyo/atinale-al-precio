@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8"><title>Revisar los escenarios</title><meta name="robots" content="noindex"><base href="../../">
-<link rel="stylesheet" href="tele.css?v=19"><link rel="stylesheet" href="salas.css?v=19"><style>#mira{position:fixed;z-index:9;left:0;bottom:0;display:flex;flex-wrap:wrap;gap:.4rem;opacity:.12}#mira:hover{opacity:1}#mira button{font-size:1.6rem;padding:.4rem 1rem;box-shadow:none}</style></head><body class="mueve">
+<link rel="stylesheet" href="tele.css?v=20"><link rel="stylesheet" href="salas.css?v=20"><style>#mira{position:fixed;z-index:9;left:0;bottom:0;display:flex;flex-wrap:wrap;gap:.4rem;opacity:.12}#mira:hover{opacity:1}#mira button{font-size:1.6rem;padding:.4rem 1rem;box-shadow:none}</style></head><body class="mueve">
 <!-- Página de taller: enseña un momento congelado de cada escenario con personas inventadas -->
-<div id="sala"></div><div id="grande"></div><div id="mira"></div>
-<script src="datos.js?v=19"></script><script src="juegos.js?v=19"></script><script src="productos.js?v=19"></script><script src="salas.js?v=19"></script><script src="taller/pagina/momentos.js?v=19"></script>
+<div id="sala"></div><canvas id="fiesta"></canvas><div id="grande"></div><div id="mira"></div>
+<script src="datos.js?v=20"></script><script src="juegos.js?v=20"></script><script src="productos.js?v=20"></script><script src="fiesta.js?v=20"></script><script src="salas.js?v=20"></script><script src="taller/pagina/momentos.js?v=20"></script>
 <script>
-Salas.inicia(document.getElementById('sala'),()=>{});
+Salas.inicia(document.getElementById('sala'),()=>{});Fiesta.inicia(document.getElementById('fiesta'));
 let v,d;const g=document.getElementById('grande'),ir=k=>{[v,d]=M[k]();v.x=1+Math.random()*1e6|0;location.hash=k.replace(' ','-')};
 document.getElementById('mira').innerHTML=Object.keys(M).map(k=>`<button>${k}</button>`).join('');document.getElementById('mira').onclick=e=>{if(e.target.tagName==='BUTTON')ir(e.target.textContent)};
 ir(M[location.hash.slice(1).replace('-',' ')]?location.hash.slice(1).replace('-',' '):'montana juega');addEventListener('hashchange',()=>{const k=location.hash.slice(1).replace('-',' ');if(M[k])ir(k)});
-(function c(){const ini=v.m.hasta?v.m.hasta-61500:0;let now=v.m.hasta?v.m.hasta-60000+d*1000:v.m.ini?v.m.ini+d*1000:d*1000;Salas.pinta(S,v,d,now);const l=Salas.letrero();if(l){if(g._h!==l[0])g.innerHTML=g._h=l[0];g.className=l[1]+' ve'}else g.className='';requestAnimationFrame(c)})();
+(function c(){const ini=v.m.hasta?v.m.hasta-61500:0;let now=v.m.hasta?v.m.hasta-60000+d*1000:v.m.ini?v.m.ini+d*1000:d*1000;Salas.pinta(S,v,d,now);const l=Salas.letrero();if(l){if(g._h!==l[0])g.innerHTML=g._h=l[0];g.className=l[1]+' ve'}else g.className='';Fiesta.cuadro();requestAnimationFrame(c)})();
 </script></body></html>
