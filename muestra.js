@@ -36,7 +36,7 @@ let ut=0,lentos=0,n=0;function mideFluidez(t){const d=t-ut;ut=t;if(d>.3||ahora()
   F.pinta({luz:1,telon:1,cerca:1,etiqueta:5,precio:3,brillo:.5},0);await F.calienta();barra(1);
   t0=ahora();const v=q.get('ver');if(v){t0-=9;t1=ahora()-9;paso=1;if(v==='precio'){t2=ahora()-9;paso=2}if(v==='foro'){t1=-1;paso=0}}
   boton('');$('mando').classList.add('ve');$('tapa').classList.add('va');cuadro();window.FORO=F;
- }catch(e){console.warn(e);$('tp').textContent='Este aparato no pudo mostrar el foro en 3D. Prueba con otro navegador o actualiza este.';$('ba').parentNode.hidden=true}
+ }catch(e){console.warn(e);$('tp').textContent='Este aparato no pudo mostrar el foro en 3D. Prueba con otro navegador o actualiza este.';$('ba').parentNode.hidden=true;if(q.has('ver'))$('tp').textContent+=' ['+(e?.message||e)+']'}
 })();
 addEventListener('resize',()=>F&&mide());
 $('sig').onclick=sigue;addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter'||e.key==='ArrowRight')&&document.activeElement===document.body){e.preventDefault();sigue()}});
