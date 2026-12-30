@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Autos y viajes · Atínale al precio</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0826">
+<link rel="stylesheet" href="tele.css?v=18">
+<link rel="stylesheet" href="salas.css?v=18">
+<style>#elige{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;gap:8px;overflow-x:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0a082600,#0a0826e0 45%);opacity:0;transition:opacity .4s}#elige.ve{opacity:1}#elige:before,#elige:after{content:'';margin:auto}#elige button{flex:none;font-size:16px;min-height:46px;padding:0 18px;border-radius:23px;box-shadow:none}#elige button[aria-pressed=true]{background:#e8175d;color:#fff}
+#ficha{bottom:84px!important}@media(orientation:portrait){#grande{font-size:20px;padding:14px 26px 18px;max-width:96vw;border-width:6px}#grande b{font-size:44px}#ficha{font-size:17px}#ficha b{font-size:26px}#ficha small{font-size:15px}}</style>
+</head>
+<body>
+<!-- Para ver la presentación de cada auto y viaje sin jugar una partida. No usa la base -->
+<canvas id="f3" aria-hidden="true"></canvas><div id="pl" hidden></div>
+<div id="nombres" aria-hidden="true"></div><div id="sala" aria-hidden="true"></div><section id="entra" hidden></section><p id="cuantos" hidden></p>
+<div id="ficha"></div><div id="van"></div><div id="grande" role="status"></div>
+<div id="espera" class="tapa" hidden><h1>Atínale<br>al precio</h1><p>Armando el foro…</p><i class="car"><u id="ba"></u></i></div>
+<div id="inicio" class="tapa"><h1>Atínale<br>al precio</h1><button id="in-b">Ver los autos</button></div>
+<div id="elige"></div>
+<script src="datos.js?v=18"></script>
+<script src="juegos.js?v=18"></script>
+<script src="qr.js?v=18"></script>
+<script src="sonido.js?v=18"></script>
+<script src="salas.js?v=18"></script>
+<script src="escena.js?v=18"></script>
+<script src="productos.js?v=18"></script>
+<script>
+{const $=i=>document.getElementById(i),L=window.PRODUCTOS.filter(p=>p.tipo),S={org:'x',gente:{p:{n:'Tú',a:34,t:1}},juego:{x:0,t:0,s:''}};let son=null;
+function sale(p){const{precio,tienda,mes,liga,...pz}=p;S.juego={x:S.juego.x+1,t:Date.now()+250,s:JSON.stringify({e:'j',r:1,a:['p'],n:{},fu:[],u:[],tot:{},rl:[],js:[],m:{k:'golf',p:'p',f:'pres',pz,it:[],li:0,ti:0}})};Escena.pinta(S,'');for(const b of $('elige').children)b.setAttribute('aria-pressed',b.dataset.i===p.id)}
+$('elige').innerHTML=L.map(p=>`<button data-i="${p.id}">${p.nombre}</button>`).join('');$('elige').onclick=e=>{const p=L.find(p=>p.id===e.target.dataset?.i);if(p)sale(p)};
+Escena.inicia({now:()=>Date.now(),suena:(k,...a)=>{if(son&&typeof son[k]==='function')son[k](...a)},cama:v=>son?.cama('cama',v)});
+$('in-b').onclick=async()=>{const A=window.AudioContext||window.webkitAudioContext;if(A){son=hazSonido(new A());son.foroTrae();son.ac.resume()}$('inicio').hidden=true;$('espera').hidden=false;const p=L.find(p=>p.id===new URLSearchParams(location.search).get('p'))||L[4];await Escena.carga();await Escena.F.traeAuto?.(p.m3||'deportivo').catch(()=>{});$('espera').hidden=true;Escena.prende();$('elige').className='ve';sale(p)};
+(function cuadro(){try{Escena.cuadro()}catch(e){console.warn(e)}requestAnimationFrame(cuadro)})()}
+</script>
+</body>
+</html>
