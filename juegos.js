@@ -20,7 +20,9 @@ const G=(()=>{
  const alea=()=>azar(1e6)/1e6,revuelve=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  const sinP=q=>{const o={};for(const k of['id','nombre','det','foto','cm','base','eje','tipo','m3'])if(q[k]!==undefined)o[k]=q[k];return o};
  /* Escoge artículos al azar: primero los que no han salido, después los que salieron hace más tiempo */
- const escoge=(P,u,n,cumple,ya=[])=>{const L=revuelve(P.filter(p=>cumple(p)&&!ya.includes(p.id))).map(p=>[u.lastIndexOf(p.id),p]).sort((a,b)=>a[0]-b[0]);return L.slice(0,n).map(q=>q[1])};
+ /* De los autos cuenta el modelo: no sale otra pintura del mismo hasta que salieron los demás, ni dos del mismo a la vez */
+ const mode=p=>p.tipo==='auto'?p.m3.split('-')[0]:p.id;
+ const escoge=(P,u,n,cumple,ya=[])=>{const ul=p=>p.tipo==='auto'?u.map(i=>i.startsWith('auto-'+mode(p)+'-')).lastIndexOf(true):u.lastIndexOf(p.id),vi=new Set(),L=revuelve(P.filter(p=>cumple(p)&&!ya.includes(p.id))).map(p=>[ul(p),u.lastIndexOf(p.id),p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).filter(q=>!vi.has(mode(q[2]))&&vi.add(mode(q[2])));return L.slice(0,n).map(q=>q[2])};
  const super_=p=>p.precio<260,casa=p=>p.precio>=260&&p.precio<4000,auto_=p=>p.tipo==='auto',grande=p=>p.precio>=2700&&!auto_(p),entero=p=>p.precio%1===0;
  /* Para los atriles: cosas de la casa, y del súper si ya no hay */
  const atril=(P,u)=>{const nu=new Set(u),A=P.filter(p=>p.precio>=140&&p.precio<3500),F=A.filter(p=>!nu.has(p.id));if(F.length)return F;const v=[...A].sort((a,b)=>u.lastIndexOf(a.id)-u.lastIndexOf(b.id));return v.slice(0,Math.max(1,Math.ceil(v.length/3)))};
@@ -93,7 +95,7 @@ const G=(()=>{
  /* El Gran Paquete: quienes ganaron las dos ruletas. Si es la misma persona, entra quien más lleve ganado */
  function armaPaquete(v,P){
   const R=v.rl||[],c=[...R.map(q=>q.w),...R.flatMap(q=>q.o)],T=[...new Set([...v.fu.map(f=>f.p),...v.a])].filter(p=>p&&v.n?.[p]).sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0)),fi=[...new Set([...(R.length>1?[...R.map(q=>q.w)]:c),...T])].slice(0,2);
-  fi.sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));const AU=escoge(P,v.u,9,auto_).sort((a,b)=>a.precio-b.precio),i0=azar(Math.max(1,AU.length-1)),L=[...AU.slice(i0,i0+2),...escoge(P,v.u,2,p=>p.tipo==='viaje')];L.push(...escoge(P,v.u,6-L.length,p=>grande(p)&&!p.tipo,L.map(p=>p.id)));if(L.length<6)return null;
+  fi.sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));const AU=escoge(P,v.u,9,auto_).sort((a,b)=>a.precio-b.precio),pa=AU.slice(1).map((q,i)=>[AU[i],q]).filter(([a,b])=>b.precio<a.precio*1.6),/* un auto por paquete, de precios parecidos */L=[...(pa.length?pa[azar(pa.length)]:AU.slice(0,2)),...escoge(P,v.u,2,p=>p.tipo==='viaje')];L.push(...escoge(P,v.u,6-L.length,p=>grande(p)&&!p.tipo,L.map(p=>p.id)));if(L.length<6)return null;
   /* reparte para que los dos paquetes valgan parecido */
   let me=null;for(let i=1;i<6;i++)for(let j=i+1;j<6;j++){const A=[0,i,j];if(['auto','viaje'].some(t=>A.filter(q=>L[q].tipo===t).length*2!==L.filter(q=>q.tipo===t).length))continue;const s=A.reduce((a,q)=>a+L[q].precio,0),t=L.reduce((a,q)=>a+q.precio,0),d=Math.abs(t-2*s);if(!me||d<me[0])me=[d,A]}
   const mas=a=>{const o=[...a].sort((x,y)=>y.precio-x.precio);return[o[1],o[0],o[2]].map(sinP)};

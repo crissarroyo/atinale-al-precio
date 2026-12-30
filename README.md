@@ -27,12 +27,13 @@ Los siete juegos: La Montaña Siniestra, Plinko, El Tiempo Es Oro, Contra Reloj,
 
 Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y la ruleta se hacen una sola vez; ningún producto necesita render.
 
-- Unos 100 para empezar, que dan para 3 o 4 partidas sin repetir: 52 de súper, 24 de casa y electrónica, y 24 premios grandes. Cada partida usa 6 en los atriles, unos 15 en los juegos y 6 en el Gran Paquete.
+- Son 171: 58 de menos de $260 para los juegos de súper, 48 de casa y regalos hasta $4,000, y los demás premios grandes, autos y viajes. Dan para unas cinco partidas largas casi sin repetir artículos. Cada partida usa 6 en los atriles, unos 15 en los juegos y 6 en el Gran Paquete.
 - Cada uno lleva foto, nombre, presentación, precio, tienda y mes. El precio es el normal, no el de oferta. Al revelarlo salen también la tienda y el mes.
 - Cada uno lleva su tamaño aproximado, para que un refrigerador no salga igual de grande que una botella.
-- Los viajes no se recortan: van en la pantalla grande del foro. En vez de fotos llevan postales propias, hechas en 3D. El precio publicado es por persona; en el juego van dos.
-- Los autos son modelos 3D de diseño propio, sin marca. Su precio es el de lista de un auto real de esa categoría, y la presentación dice cuál.
-- Las fotos de Chedraui ya vienen con fondo blanco. Se toman a 1096 píxeles y se recortan reconociendo el objeto, no por color; las que el programa no entiende se corrigen a mano.
+- Los viajes no se recortan: van en la pantalla grande del foro. Son fotos reales de Unsplash, de uso libre, con el nombre del lugar; autores en `taller/viajes/fotos.txt` y se arman con `taller/viajes/postal.py`. El precio publicado es por persona; en el juego van dos.
+- Los autos son diez modelos reales en foto, con 26 combinaciones de color, versión y precio de lista. Cada uno gira con la vuelta completa de fotos que publica la marca. La foto es la de la versión más equipada: entre versiones no cambian rines ni molduras. En March, Corolla y Tacoma, los colores que no publica la marca se hicieron cambiando solo la pintura.
+- Las fotos de los autos son de Nissan, Toyota y Chevrolet (de sus páginas para armar el auto) y las de los artículos son de la tienda. Este juego es para la familia, sin ganar dinero; para otra cosa habría que pedir permiso.
+- Las fotos de tienda ya vienen con fondo liso. Se toman en grande y se recortan reconociendo el objeto, no por color; las que el programa no entiende se corrigen a mano.
 - La tele y quien presenta cargan los precios. El celular de los participantes no, para que nadie los vea antes.
 - Cada cierto tiempo se revisan los precios en la misma tienda. Las fotos se quedan y los cambios se aprueban antes de publicarse.
 
@@ -55,17 +56,17 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 
 - `foro3d.js`: el escenario, el telón, el producto, la etiqueta del precio y los papelitos. Se usa con `creaForo(lienzo)`, luego `pone(producto, imagen)`, `tamano(...)` y `pinta(estado, segundos)` en cada cuadro.
 - `foro/`: las figuras y su luz ya calculada. El aparato no calcula luces, solo las muestra. Los `tele-*.webp` son para los aparatos sin 3D.
-- `productos.js`: la lista de productos. Son 100: 88 de Chedraui con su precio normal de diciembre de 2026, cinco autos y siete viajes. `liga` dice de dónde salió cada precio.
-- `foro/auto-*.bin.gz`: los autos en 3D. Cada uno se baja solo cuando va a salir. En un aparato sin 3D sale su foto.
+- `productos.js`: la lista de productos. Son 171: 138 artículos con su precio normal de diciembre de 2026 (88 de Chedraui, 44 de El Palacio de Hierro y 6 de farmacias y Del Sol), 26 autos (diez modelos en varias pinturas y versiones) y siete viajes. `liga` dice de dónde salió cada precio; en los de El Palacio de Hierro, `cod` es la clave del producto con la que se encuentra en su buscador.
+- `foro/autos/`: la vuelta de cada auto. Por pintura, tres hojas de doce vistas (`modelo-color-0..2.webp`); por modelo, una hoja con el movimiento entre vista y vista (`modelo.webp`), que la tarjeta de video usa para que el giro no brinque; `autos.json` trae las medidas. Cada auto pesa unos 2 MB y se baja solo cuando va a salir. En un aparato sin 3D sale su foto.
 - `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
   - `recorta.py` quitaba el fondo (método anterior) de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
   - `ensayo.html` junta en una página la tele, quien dirige, una persona que juega y los bots, para ensayar una partida completa con la base real.
-  - `recorte/` es el recorte actual de las 88 fotos: `seg.py` reconoce el objeto, `arregla.py` guarda las correcciones a mano, `final.py` afina la orilla, `hoja.py` las enseña en fondo oscuro, rojo y claro, y `exporta.py` las deja listas con su apoyo en el pedestal.
+  - `recorte/` es el recorte actual de las fotos: `seg.py` reconoce el objeto, `arregla.py` guarda las correcciones a mano, `final.py` afina la orilla, `hoja.py` las enseña en fondo oscuro, rojo y claro, y `exporta.py` las deja listas con su apoyo en el pedestal. Los 50 artículos nuevos tienen lo suyo en `recorte/nuevos/`: `tabla.py` es la lista con precios, `arregla2.py` y `post.py` las correcciones a mano y `mete.py` los pone en `productos.js`.
   - `fotos.py` agranda y enfoca las fotos ya recortadas, y empareja su luz.
   - `logo.py` dibuja el logo: el signo de pesos con volumen, el letrero (`foro/logo.webp`), el ícono y las monedas que giran.
   - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.
   - `juegos.py` dibuja en Blender los escenarios de los juegos, la ruleta y el Gran Paquete (`foro/sala-*.webp`) y anota dónde va cada foquito (`foro/sala-*.json`); la página los prende y los hace correr.
-  - `autos/` esculpe los autos: `modelos.py` los describe, `esculpe.py` los forma, `exporta.py` los aligera para la página y `foto.py` hace su foto. `viajes.py` dibuja las postales.
+  - `autos/` arma las vueltas: `fuentes.json` dice de dónde sale cada foto, `pliego.html` y `pintura.html` las ponen en hojas para capturarlas, `arma_vistas.py` las separa, `march.py` recorta el March, `hace.py` centra y calcula el movimiento (con RIFE 4.6), `pinta.py` cambia la pintura y `empaca.py` deja todo en `foro/autos/`.
   - `pagina/autos.src.js` es la presentación de autos y viajes en el foro.
   - `pagina/salas.html` enseña cada momento de esos escenarios con personas inventadas, para revisarlos sin jugar una partida.
   - `pagina/celular.html` abre la página real del celular con una base de mentira, en el momento que se le pida, y `pagina/celulares.html` pone varios lado a lado.
