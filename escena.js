@@ -13,7 +13,7 @@ const Escena=(()=>{
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
  /* Lo que se ve en la mesa de juegos: solo el premio sale en el foro; lo demás, en su propio escenario */
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=23'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=24'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
  const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.12:-.4),[3.0,4.05,2.1][r]??3,r]};
@@ -57,7 +57,7 @@ const Escena=(()=>{
    F.pantalla(i,paso?{tipo:'paso',arriba:n,abajo:P(o[0]),pie:'SE PASÓ'}:ya&&p===v.w&&d>TMP.gana-1?{tipo:'gana',arriba:n,abajo:P(o[0])}:{tipo:'precio',arriba:n,abajo:P(o[0])})}}
 
  function letreros(v,d,G){
-  const sin=!S||Q.sinDir(S),lob=!v.e&&!sin,g=$('grande'),nG=S?Q.gente(S).filter(x=>x.p!==Q.pres(S)).length:0;ve($('entra'),lob);ve($('dirig'),!!S&&sin);ve($('cuantos'),lob);
+  const sin=!S||Q.sinDir(S),lob=!v.e&&!sin,g=$('grande'),nG=S?Q.gente(S).filter(x=>x.p!==Q.pres(S)).length:0;ve($('entra'),lob,'pan');ve($('dirig'),!!S&&sin,'pan');ve($('cuantos'),lob);
   if(lob)set($('cuantos'),nG?`<b>${nG}</b><span>${nG>1?'ya entraron':'ya entró'}</span>`:'<span>Todavía no entra nadie</span>');if(S&&sin)set($('di-c'),clave);if(sin){for(const k of['ficha','van','grande'])ve($(k),false);$('nombres').innerHTML='';$('nombres')._k='';return}
   if(v.p&&['prod','ofre','pasados','gana'].includes(v.e)){set($('ficha'),`<small>Ronda ${v.r} de ${Math.max(v.r,Q.cfg(S).r)}</small><b>${esc(v.p.nombre)}</b><span>${esc(v.p.det)}</span>`);ve($('ficha'),v.e!=='prod'||v.vu>1||d>2.6)}else ve($('ficha'),false);
   if(v.e==='prod'){const n=Object.keys(Q.resp(S,v)).length,m=Q.en(v).length;set($('van'),`<b>${n} de ${m}</b>${n===m?'¡ya están!':'ya mandaron'}`);ve($('van'),d>(v.vu>1?TMP.otra:TMP.abre+1.4))}else ve($('van'),false);
