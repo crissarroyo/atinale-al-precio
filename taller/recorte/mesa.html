@@ -4,5 +4,5 @@
 /* Una foto grande por hoja, para capturarla en una ventana de 1000x992. #a,b,c abre solo esas de fuentes.json; la hoja cambia sola y abajo a la izquierda lleva su número en cuadritos negros */
 (async()=>{const F=Object.values(await(await fetch('fuentes.json?'+Date.now())).json()),c=location.hash.slice(1),L=c?c.split(',').map(Number):F.map((_,i)=>i),g=document.getElementById('g'),H=[];let ok=0;
 for(const n of L){const h=document.createElement('div'),m=new Image();h.className='h';m.alt='';m.referrerPolicy='no-referrer';m.onload=()=>{document.title=++ok+'/'+L.length+' listas'};m.src=F[n];h.append(m);for(let b=0;b<6;b++){const i=document.createElement('i');i.style.cssText=`left:${b*6}px;background:#${n>>b&1?'000':'fff'}`;h.append(i)}g.append(h);H.push(h)}
-let k=0;const va=()=>{H.forEach((h,j)=>h.classList.toggle('v',j==k%H.length));k++};va();setInterval(va,310)})();
+let k=0;const va=()=>{H.forEach((h,j)=>h.classList.toggle('v',j==k%H.length));k++};va();setInterval(va,180)})();
 </script></html>
