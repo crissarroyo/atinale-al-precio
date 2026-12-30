@@ -37,6 +37,9 @@ const Bot=(()=>{
    return{r:(L[0]||PERM[azar(24)]).join(''),at:m.in?en(4,6.5):en(6,9)}}
   if(m.k==='zona'&&f==='sube'){const a=(cree(v,p,m.pz.id,.55)-m.an/2-m.lo)/(m.es-m.an);return{r:now=>Math.round(Math.min(1,Math.max(0,(now-m.ini)/m.dur/1000))*1000),at:m.ini+Math.min(.97,Math.max(.03,a))*m.dur*1000}}
   if(m.k==='melon'&&f==='elige')return{r:cerca(v,p,m.pz.id,m.op.m,m.op.s,1.2)?'m':'s',at:en(4,7)};
+  if(m.k==='golf'){
+   if(f==='ordena')return{r:m.it.map((q,i)=>[cree(v,p,q.id,1.3),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(''),at:en(7,12)};
+   if(f==='tira'){const pe=m.ti?1750:1950;return{r:now=>Math.round(1000*G.apunta(v,now)),at:t+pe/2*(3+azar(4))+campana()*95}}} /* le pega cuando la marca va pasando por en medio, con mal pulso */
   return null}
  return{piensa}
 })();
