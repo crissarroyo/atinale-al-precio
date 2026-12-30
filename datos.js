@@ -1,0 +1,86 @@
+/* Lo que sabe el juego: quién está, en qué paso va y cómo se avanza. También la conexión a la base.
+   Un juego es un renglón de la base: juegos/CÓDIGO. Las reglas (database.rules.json) revisan otra vez quién puede hacer cada cosa.
+   juego/s guarda el estado completo en texto; juego/x avanza de uno en uno, así que un toque repetido nunca cumple dos pasos */
+const pesos=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0});
+/* Segundos desde que se confirma un paso. La tele y los celulares usan los mismos */
+const TMP={sorteo:3.7,llama:.9,sube:1.5,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2};
+const ATRILES=4,RONDAS=6,LARGO=18,VIDA=3*864e5,TOPE=999999;
+const azar=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,TS={'.sv':'timestamp'};
+/* Códigos sin vocales, para que no formen palabras */
+const LETRAS='BCDFGHJKLMNPQRSTVWXZ',codigo=(n=4)=>Array.from({length:n},()=>LETRAS[azar(LETRAS.length)]).join(''),limpia=c=>String(c||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+/* Monito de quien no escogió: siempre el mismo para la misma persona */
+const suerte=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h%100};
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],fecha=m=>{const[a,b]=String(m||'').split('-');return b?MES[b-1]+' de '+a:''};
+
+let _s,_j;
+const Q={
+ gente:S=>Object.entries(S?.gente||{}).filter(x=>x[1]?.n).map(([p,x])=>({p,...x,a:x.a??suerte(p)})).sort((a,b)=>(a.t||0)-(b.t||0)||(a.p<b.p?-1:1)),
+ /* Quién presenta: la persona que aceptó el organizador, mientras siga en el juego. Si no hay, dirige el organizador */
+ pres:S=>S?.pres&&S.gente?.[S.pres]?S.pres:'',
+ piden:S=>Q.gente(S).filter(x=>x.r==='pres'&&x.p!==S.pres),
+ cfg(S){let c={};try{c=JSON.parse(S?.cfg?.s||'{}')||{}}catch(e){}return{r:c.r>=1&&c.r<=12?c.r:RONDAS}},
+ /* El paso en el que va. a: quién está en cada atril; n: nombre y monito de los que han subido; fu: los que ya pasaron al foro */
+ j(S){const g=S?.juego,t=g?.s||'';if(t!==_s){_s=t;try{_j=JSON.parse(t)}catch(e){_j=null}}const v=_j||{};return{e:'',r:0,a:[],n:{},o:{},fu:[],u:[],...v,x:g?.x||0,t:g?.t||0}},
+ nom:(S,v,p)=>S?.gente?.[p]?.n||v.n?.[p]?.[0]||'?',
+ mono:(S,v,p)=>S?.gente?.[p]?.a??v.n?.[p]?.[1]??suerte(p),
+ /* Los que ya están en un atril. El que acaba de ganar deja libre el suyo */
+ en:v=>v.e==='fin'?[]:v.a.filter(Boolean),
+ libre:v=>{const i=Array.from({length:ATRILES},(_,i)=>v.a[i]||null).findIndex(p=>!p||v.e==='gana'&&p===v.w);return i},
+ /* A quién se puede subir: los que están en el lobby y no han pasado al foro. Si ya pasaron todos, vuelven a contar */
+ lobby(S,v){const P=Q.pres(S),en=new Set(Q.en(v));return Q.gente(S).filter(x=>x.p!==P&&x.r!=='pres'&&!en.has(x.p))},
+ faltan(S,v){const L=Q.lobby(S,v),ya=new Set(v.e==='fin'?[]:v.fu.map(f=>f.p)),F=L.filter(x=>!ya.has(x.p));return F.length?F:L},
+ /* Respuestas de este paso, solo de quienes están en un atril */
+ resp(S,v){const o={};for(const p of Q.en(v)){const r=S?.resp?.[p];if(r&&r.x===v.x&&Number.isFinite(r.v)&&r.v>=1&&!(v.tope&&r.v>=v.tope))o[p]=[r.v,r.t||0]}return o},
+ /* El sorteo pasa los nombres cada vez más despacio y se detiene en quien salió. d: segundos desde que empezó */
+ reel(L,sale,d){const N=26,k=Math.min(N,Math.floor(N*(1-Math.pow(1-Math.min(1,d/(TMP.sorteo-.5)),2.1))+.0001)),i=Math.max(0,L.indexOf(sale));return{k,N,p:L[((i-(N-k))%L.length+L.length)%L.length]}},
+ /* Cuándo se ve la oferta de cada atril y cuándo terminan todas */
+ sale:(v,p)=>TMP.ofre+Q.en(v).indexOf(p)*TMP.cada,
+ finofre:v=>TMP.ofre+(Q.en(v).length-1)*TMP.cada+.8,
+};
+
+/* Cada paso arma un solo paquete de cambios que la base acepta completo o rechaza completo */
+const W=(S,k,d={})=>{
+ const v=Q.j(S),{x,t,...s}=v,pon=(n,f={})=>({'juego/x':x+1,'juego/t':TS,'juego/s':JSON.stringify({...s,...n}),resp:null,...f}),en=Q.en(v);
+ if(k==='sube'){ /* sube una sola persona al primer atril libre */
+  if(!['','sube','gana','fin'].includes(v.e))return null;const g=S.gente?.[d.p];if(!g||en.includes(d.p)&&!(v.e==='gana'&&d.p===v.w))return null;
+  const nueva=!v.e||v.e==='fin',b=nueva?{r:1,fu:[],a:[],n:{},g:codigo(8)}:{r:v.e==='gana'?v.r+1:v.r,fu:v.fu,a:v.a,n:v.n},a=Array.from({length:ATRILES},(_,i)=>b.a[i]||null);
+  if(v.e==='gana')a[a.indexOf(v.w)]=null;const i=a.indexOf(null);if(i<0)return null;a[i]=d.p;
+  const n={};for(const p of[...a.filter(Boolean),...b.fu.map(f=>f.p)])n[p]=[Q.nom(S,v,p),Q.mono(S,v,p)];
+  return pon({e:'sube',...b,a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null})}
+ if(k==='baja'&&v.e==='sube'){const a=[...v.a];if(!a[d.i])return null;a[d.i]=null;return pon({a,i:null,az:0,lis:null})}
+ if(k==='prod'&&['sube','gana'].includes(v.e)){const{id,nombre,det,foto,cm,base,eje}=d.p,a=v.e==='gana'?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:v.e==='gana'?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:[...v.u.filter(q=>q!==id),id].slice(-60),i:null,lis:null})}
+ if(k==='salta'&&v.e==='prod')return pon({e:'sube',p:null,vu:0,tope:null,i:null});
+ if(k==='ofre'&&v.e==='prod'){const o=Q.resp(S,v);return Object.keys(o).length?pon({e:'ofre',o}):null}
+ if(k==='ver'&&v.e==='ofre'){ /* gana el más cercano sin pasarse; si empatan, quien lo mandó primero */
+  const p=d.p;if(p?.id!==v.p.id)return null;const L=Object.entries(v.o).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1]),w=L.find(q=>q[1][0]<=p.precio);
+  if(!w)return pon({e:'pasados',min:Math.min(...L.map(q=>q[1][0]))});
+  const f={p:w[0],n:Q.nom(S,v,w[0]),v:w[1][0],pr:p.precio,q:p.nombre,r:v.r};
+  return pon({e:'gana',w:w[0],pr:{precio:p.precio,tienda:p.tienda,mes:p.mes},fu:[...v.fu.filter(z=>z.p!==w[0]),f]},{['hist/'+Date.now().toString(36)+codigo(2)]:JSON.stringify({g:v.g,...f}).slice(0,1000)})}
+ if(k==='otra'&&v.e==='pasados')return pon({e:'prod',vu:(v.vu||1)+1,tope:v.min,min:null,o:{}});
+ if(k==='fin'&&['gana','sube'].includes(v.e))return pon({e:'fin'});
+ if(k==='cero')return{'juego/x':x+1,'juego/t':TS,'juego/s':JSON.stringify({e:'',u:v.u}),resp:null};
+ return null};
+
+const guarda=(caja,pre)=>({get(k,d=null){try{const v=caja().getItem(pre+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v===null?caja().removeItem(pre+k):caja().setItem(pre+k,JSON.stringify(v))}catch(e){}}});
+const LS=guarda(()=>localStorage,'atinale-'),SS=guarda(()=>sessionStorage,'atinale-');
+
+/* Base de datos (Firebase Realtime Database). Se entra sin cuenta: cada aparato recibe su propia clave anónima */
+async function abreBase(conf){
+ const v='https://www.gstatic.com/firebasejs/12.7.0/',[A,U,D]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js'),import(v+'firebase-database.js')]);
+ const app=A.initializeApp(conf),au=U.getAuth(app),db=D.getDatabase(app),r=j=>D.ref(db,'juegos/'+j);let off=0,net=false,deja=null,vez=0;
+ D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>off=s.val()||0);D.onValue(D.ref(db,'.info/connected'),s=>net=!!s.val());
+ await au.authStateReady();if(!au.currentUser)await U.signInAnonymously(au);
+ return{uid:()=>au.currentUser?.uid,now:()=>Date.now()+off,online:()=>net,
+  /* Sigue un juego en vivo. cb recibe null si no existe, ya se borró o venció. Un rechazo suelto al reconectarse no cuenta: se vuelve a preguntar */
+  sigue(j,cb){const yo=++vez;let mal=0;deja?.();deja=null;if(!j)return;const oye=()=>{if(yo!==vez)return;deja=D.onValue(r(j),s=>{if(yo!==vez)return;mal=0;cb(s.val())},e=>{if(yo!==vez)return;const p=/permission/i.test(e?.code||e?.message||'');if(p&&++mal===3)cb(null);setTimeout(oye,!p?2500:mal<3?900:15000)})};oye()},
+  async lee(j){try{return(await D.get(r(j))).val()}catch(e){if(/permission/i.test(e?.code||e?.message||''))return null;throw e}},
+  update:(j,u)=>D.update(r(j),u),crea:(j,x)=>D.set(r(j),x),borra:j=>D.set(r(j),null)};
+}
+/* Hace un juego nuevo con un código que nadie esté usando */
+async function juegoNuevo(db,quien){let mal;for(let i=0;i<6;i++){const j=codigo();try{if(await db.lee(j))continue;await db.crea(j,{t:TS,...quien});return j}catch(e){mal=e}}throw mal||Error('sin código')}
+/* Dibujo de un código QR como un solo trazo */
+function trazoQR(texto){const q=qrcode(0,'M');q.addData(texto);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let i=0;i<n;i++)if(q.isDark(y,i)){let w=1;while(i+w<n&&q.isDark(y,i+w))w++;d+=`M${i} ${y}h${w}v1h-${w}z`;i+=w}return{n,d}}
+const svgQR=(q,t)=>`<svg viewBox="-3 -3 ${q.n+6} ${q.n+6}" role="img" aria-label="${t}" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${q.n+6}" height="${q.n+6}" fill="#fff"/><path fill="#1d1456" d="${q.d}"/></svg>`;
+const LIGA=j=>new URL('./',location.href).href+'#'+j;
+const monito=(a,c='')=>`<i class="mono ${c}" style="background-position:${a%10/9*100}% ${(a/10|0)/9*100}%"></i>`;
+if(typeof module!=='undefined')module.exports={Q,W,TMP,pesos,azar,suerte};

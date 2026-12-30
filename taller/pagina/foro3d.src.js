@@ -1,7 +1,22 @@
 /* El foro en 3D. La luz ya viene calculada en foro/luz-*.webp; aquí solo se pinta, se mueve el telón y entra el producto.
    Se empaqueta a ../../foro3d.js con: npx esbuild taller/pagina/foro3d.src.js --bundle --minify --format=esm --outfile=foro3d.js */
 import * as T from 'three';
+import{creaMonitos}from'./monitos.src.js';
 const lin=h=>new T.Color(h),V3=T.Vector3,suave=(x,a=0,b=1)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mez=(a,b,t)=>a+(b-a)*t;
+/* Cámara: cada toma dice qué debe caber; el lente se abre o cierra según la pantalla */
+const TOMA={general:{o:[0,2.5,14.2],a:[0,2.62,0],w:10.2,h:6.35,wp:6.7},cerca:{o:[.12,3.75,8.3],a:[.42,2.30,-1.2],w:5.1,h:3.55,wp:3.7,op:[.25,4.0,9.2],ap:[.40,1.88,-1.2]},atriles:{o:[0,2.9,15.6],a:[0,2.26,0],w:8.7,h:6.2,wp:8.3},lobby:{o:[0,3.2,15.2],a:[0,2.36,0],w:9.8,h:6.5,wp:8.6},sube:{o:[0,5.3,17.4],a:[0,1.25,1.2],w:9.6,h:6.7,wp:8.6}};
+function creaCamara(){const cam=new T.PerspectiveCamera(26.5,16/9,.5,60),q={ancho:1920,alto:1080,libre:0},ojo=new V3(),mira=new V3(),va=new V3(),vb=new V3();
+ function camara(k,gx,gy,t,de='general',a='cerca',lado=0){const{ancho,alto:altoP,libre}=q,p=ancho/altoP<1,ut=altoP-libre,v=n=>{const q=TOMA[n],o=va.fromArray(p&&q.op||q.o).clone(),a=vb.fromArray(p&&q.ap||q.a).clone(),d=o.distanceTo(a),w=p?q.wp:q.w,h=Math.max(q.h*altoP/ut,w*altoP/(ancho-lado));return{o,a,f:2*Math.atan(h/2/d)}},A=v(de),C=v(a);ojo.lerpVectors(A.o,C.o,k);mira.lerpVectors(A.a,C.a,k);const f=mez(A.f,C.f,k),d=ojo.distanceTo(mira),an=gx+Math.sin(t*.21)*.012,al=gy+Math.sin(t*.16+1)*.006;
+  ojo.sub(mira);ojo.applyAxisAngle(va.set(0,1,0),an);ojo.y=Math.max(.6-mira.y,ojo.y+al*d);ojo.add(mira);cam.position.copy(ojo);cam.up.set(0,1,0);cam.lookAt(mira);cam.fov=f*180/Math.PI;cam.aspect=ancho/altoP;
+  if(libre||lado)cam.setViewOffset(ancho,altoP,-lado/2,libre/2,ancho,altoP);else cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+ return{cam,mira,camara,q,donde(x,y,z){const v=va.set(x,y,z).project(cam);return[(v.x+1)/2*q.ancho,(1-v.y)/2*q.alto]}}}
+/* Pantalla de un atril. tipo: '' en espera, nom, listo, precio, gana, pasa, paso */
+const TIP={'':['#150f3d','#4a3fa0','#8d83d6'],nom:['#1d1456','#fffdf6','#ffc02a'],listo:['#0b6d6a','#fffdf6','#b9fff6'],precio:['#1d1456','#fffdf6','#ffc02a'],gana:['#ffb515','#1d1456','#1d1456'],paso:['#8c0f33','#ffd9e2','#ffd9e2']};
+function pantalla(P,o){if(!P)return;const k=JSON.stringify(o);if(P.k===k)return;P.k=k;const x=P.c.getContext('2d'),z=P.c.width/640,[f,c1,c2]=TIP[o.tipo]||TIP[''];x.setTransform(z,0,0,z,0,0);x.fillStyle=f;x.fillRect(0,0,640,360);
+  if(o.tipo==='gana'){x.save();x.translate(320,190);for(let j=0;j<20;j++){x.rotate(Math.PI/10);if(j%2){x.fillStyle='#ffc94a';x.beginPath();x.moveTo(0,0);x.lineTo(700,-56);x.lineTo(700,56);x.fill()}}x.restore()}
+  x.textAlign='center';const pon=(s,y,m,co)=>{x.font=`900 ${m}px Montserrat`;const a=x.measureText(s).width;if(a>580)x.font=`900 ${m*580/a}px Montserrat`;x.fillStyle=co;x.fillText(s,320,y)};
+  if(o.abajo){pon(o.arriba||'',92,62,c2);pon(o.abajo,262,o.gde||150,c1);if(o.pie)pon(o.pie,332,46,c2)}else pon(o.arriba||'',208,96,c1);if(P.t)P.t.needsUpdate=true}
+const XA=[-3.1,-1.55,1.55,3.1],ZA=3.5,alturaDe=cm=>mez(1.45,2.65,Math.min(1,Math.max(0,Math.log(cm/10)/Math.log(18))));
 const COMUN=`precision highp float;uniform float luz,foco;
 vec3 tono(vec3 c){float x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<.76)return c;float d=.24,n=1.-d*d/(p+d-.76);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}
 vec3 srgb(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
@@ -12,9 +27,9 @@ const vec3 NOCHE=vec3(10.,8.,38.)/255.;
 vec4 sal(vec3 c){return vec4(srgb(tono(c))+(azar(gl_FragCoord.xy)-.5)/255.,1.);}
 `;
 const VERT=`attribute vec2 luzuv;varying vec2 u;varying vec3 w,n;void main(){u=luzuv;w=position/2000.;n=normal;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-export async function creaForo(lienzo,{base='foro/',ver='1',sencillo=false}={}){
+export async function creaForo(lienzo,{base='foro/',ver='1',sencillo=false,atriles=false}={}){
  const R=new T.WebGLRenderer({canvas:lienzo,antialias:true,powerPreference:'high-performance'});R.setClearColor(new T.Color().setRGB(10/255,8/255,38/255,T.LinearSRGBColorSpace));R.outputColorSpace=T.LinearSRGBColorSpace;R.autoClear=true;
- const E=new T.Scene(),cam=new T.PerspectiveCamera(26.5,16/9,.5,60),camR=cam.clone(),tl=new T.TextureLoader();
+ const E=new T.Scene(),camR=new T.PerspectiveCamera(26.5,16/9,.5,60),tl=new T.TextureLoader();
  const tex=(f,o={})=>tl.loadAsync(f+'?v='+ver).then(t=>{t.colorSpace=T.NoColorSpace;t.generateMipmaps=!!o.mip;t.minFilter=o.mip?T.LinearMipmapLinearFilter:T.LinearFilter;t.anisotropy=o.mip?4:1;return Object.assign(t,o)});
  const [J,B,todo,piso,muro,ciclo,telon,mundo]=await Promise.all([fetch(base+'foro.json?v='+ver).then(r=>r.json()),fetch(base+'foro.bin.gz?v='+ver).then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),tex(base+'luz-todo.webp',{mip:1}),tex(base+'luz-piso.webp'),tex(base+'luz-muro.webp'),tex(base+'luz-ciclo.webp'),tex(base+'luz-telon.webp',{mip:1}),tex(base+'mundo.webp',{wrapS:T.RepeatWrapping})]);
  const K=J._m,tope=J._tope,U={luz:{value:1},foco:{value:0},t:{value:0},mundo:{value:mundo}};
@@ -86,26 +101,52 @@ export async function creaForo(lienzo,{base='foro/',ver='1',sencillo=false}={}){
  const pc=sencillo?70:150,cg=new T.InstancedBufferGeometry();cg.index=new T.PlaneGeometry(.085,.05).index;cg.setAttribute('position',new T.PlaneGeometry(.085,.05).attributes.position);cg.setAttribute('s',new T.InstancedBufferAttribute(Float32Array.from({length:pc*4},Math.random),4));cg.instanceCount=pc;
  const mk=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...U,z:{value:-1}},vertexShader:`attribute vec4 s;uniform float z;varying vec3 c;varying float l;void main(){float t=z-s.x*1.3;vec3 p=position;float a=t*(5.+s.y*7.)+s.z*6.,b=t*(3.+s.w*5.);p.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.yz;p.xy=mat2(cos(b),sin(b),-sin(b),cos(b))*p.xy;l=.55+.6*abs(cos(a));vec3 w=vec3((s.y-.5)*6.4+.35*sin(t*1.7+s.w*20.),6.6-t*(1.35+s.z*.8),.7+s.w*1.9)+p;float k=floor(s.w*5.);c=k<1.?vec3(1.,.48,.01):k<2.?vec3(.82,.01,.11):k<3.?vec3(0.,.5,.45):k<4.?vec3(.16,.04,.75):vec3(1.);gl_Position=(t<0.||z<0.||w.y<.05)?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:COMUN+`varying vec3 c;varying float l;void main(){gl_FragColor=vec4(srgb(c*l),1.);}`});
  const pape=new T.Mesh(cg,mk);pape.frustumCulled=false;E.add(pape);
- /* Cámara: cada toma dice qué debe caber; el lente se abre o cierra según la pantalla */
- const TOMA={general:{o:[0,2.5,14.2],a:[0,2.62,0],w:10.2,h:6.35,wp:6.7},cerca:{o:[.12,3.75,8.3],a:[.42,2.30,-1.2],w:5.1,h:3.55,wp:3.7,op:[.25,4.0,9.2],ap:[.40,1.88,-1.2]}};
- let ancho=1920,altoP=1080,libre=0,prodH=1.9,prodW=1;const ojo=new V3(),mira=new V3(),va=new V3(),vb=new V3();
- function camara(k,gx,gy,t){const p=ancho/altoP<1,ut=altoP-libre,v=n=>{const q=TOMA[n],o=va.fromArray(p&&q.op||q.o).clone(),a=vb.fromArray(p&&q.ap||q.a).clone(),d=o.distanceTo(a),w=p?q.wp:q.w,h=Math.max(q.h*altoP/ut,w*altoP/ancho);return{o,a,f:2*Math.atan(h/2/d)}},A=v('general'),C=v('cerca');ojo.lerpVectors(A.o,C.o,k);mira.lerpVectors(A.a,C.a,k);const f=mez(A.f,C.f,k),d=ojo.distanceTo(mira),an=gx+Math.sin(t*.21)*.012,al=gy+Math.sin(t*.16+1)*.006;
-  ojo.sub(mira);ojo.applyAxisAngle(va.set(0,1,0),an);ojo.y=Math.max(.6-mira.y,ojo.y+al*d);ojo.add(mira);cam.position.copy(ojo);cam.up.set(0,1,0);cam.lookAt(mira);cam.fov=f*180/Math.PI;cam.aspect=ancho/altoP;
-  if(libre)cam.setViewOffset(ancho,altoP,0,libre/2,ancho,altoP);else cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld()}
- const mis={pone(o,img){const t=new T.Texture(img);t.colorSpace=T.NoColorSpace;t.premultiplyAlpha=true;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;uf.foto.value?.dispose();uf.foto.value=t;
+ /* Atriles: uno solo horneado, repetido cuatro veces con su color; la pantalla de cada uno es un lienzo. Suben del piso cuando empieza la partida */
+ const CA=['#e8175d','#0fb9b4','#6a35e0','#ff6b1a'];let pant=[],sube={value:0},monos=null,manchas=null;
+ if(atriles){const[AJ,la]=await Promise.all([fetch(base+'atril.json?v='+ver).then(r=>r.json()),tex(base+'luz-atril.webp',{mip:1})]);
+  for(const n in AJ){const q=AJ[n],g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(q.p),3));g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(q.n,v=>v/100),3));g.setAttribute('luzuv',new T.BufferAttribute(Float32Array.from(q.u,v=>v/4095),2));g.setIndex(q.i);g.instanceCount=4;
+   g.setAttribute('dx',new T.InstancedBufferAttribute(new Float32Array(XA),1));g.setAttribute('col',new T.InstancedBufferAttribute(new Float32Array(CA.flatMap(c=>lin(n==='turq'?c:J._col[n]).toArray())),3));
+   const m=mate(`uniform sampler2D mapa,mundo;uniform float br;varying vec3 vc;void main(){if(w.y<0.)discard;vec3 l=texture2D(mapa,u).rgb;l*=l*2.;vec3 c=vc*l*1.12,N=normalize(n),I=normalize(w-cameraPosition),r=reflect(I,N);float f=pow(1.-max(0.,dot(-I,N)),4.);vec2 q=vec2(atan(r.x,-r.z)/6.28318+.5,acos(clamp(r.y,-1.,1.))/3.14159);vec3 e=lineal(texture2D(mundo,vec2(q.x,1.-q.y)).rgb);c+=e*mix(vec3(1.),vc,.55)*br*(.35+1.6*f)*min(1.,dot(l,vec3(.6))+.25);gl_FragColor=sal(c*luz);}`,{mapa:{value:la},br:{value:BR[n]??.1},sube});
+   m.vertexShader=`attribute vec2 luzuv;attribute float dx;attribute vec3 col;varying vec2 u;varying vec3 w,n,vc;uniform float sube;void main(){u=luzuv;vc=col;w=position/2000.+vec3(dx,-1.5*(1.-sube),${ZA.toFixed(2)});n=normal;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;pon(g,m)}
+  const pg=new T.PlaneGeometry(1.19,.67);
+  pant=XA.map(x=>{const c=document.createElement('canvas');c.width=sencillo?320:640;c.height=sencillo?180:360;const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=4;const m=new T.Mesh(pg,new T.ShaderMaterial({uniforms:{...U,m:{value:t}},vertexShader:`varying vec2 q;varying float y;void main(){q=uv;vec4 p=modelMatrix*vec4(position,1.);y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:COMUN+`uniform sampler2D m;varying vec2 q;varying float y;void main(){if(y<0.)discard;vec3 c=texture2D(m,q).rgb;vec2 b=abs(q-.5)*2.;gl_FragColor=vec4(c*mix(.25,1.,luz)*(1.-.10*b.y*b.y)+.035*smoothstep(.55,1.,q.y-q.x*.18),1.);}`}));m.position.set(x,.665,ZA+.2635);m.frustumCulled=false;E.add(m);return{c,t,m,k:''}});
+ }
+ if(atriles){monos=creaMonitos({U,COMUN,lin,mundo,sencillo});monos.mallas.forEach(m=>E.add(m));
+  const mg=new T.InstancedBufferGeometry(),pl=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2);mg.index=pl.index;mg.setAttribute('position',pl.attributes.position);mg.setAttribute('m',new T.InstancedBufferAttribute(new Float32Array(56*4),4));mg.setAttribute('f',new T.InstancedBufferAttribute(new Float32Array(56),1));mg.instanceCount=0;
+  manchas=new T.Mesh(mg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{},vertexShader:`attribute vec4 m;attribute float f;varying vec2 q;varying float a;void main(){q=position.xz;a=f;gl_Position=projectionMatrix*viewMatrix*vec4(m.x+q.x*m.z,.006,m.y+q.y*m.w,1.);}`,fragmentShader:`precision highp float;varying vec2 q;varying float a;void main(){float r=length(q);gl_FragColor=vec4(.02,.01,.08,a*(1.-smoothstep(.35,1.,r)));}`}));manchas.frustumCulled=false;manchas.renderOrder=1;E.add(manchas)}
+ let prodH=1.9,prodW=1,eje=.5;const va=new V3(),{cam,mira,camara,donde,q:Q}=creaCamara();
+ /* s.atril 0-1: qué tanto han subido. s.gente: [{a, x, y, z, e (tamaño), giro, ap (aplaste)}] */
+ function etapa(s,t){const b=sube.value=s.atril||0;pant.forEach(p=>p.m.position.y=.665-1.5*(1-b));const G=s.gente||[];monos.pinta(G,t);const g=manchas.geometry,A=g.attributes.m.array,F=g.attributes.f.array;let n=0;
+  if(b>.02)for(const x of XA){A.set([x,ZA,.98,.62],n*4);F[n++]=.72*b}for(const q of G){if(n>=56)break;const k=Math.max(.15,1-q.y*.45);A.set([q.x,q.z,.50*q.e*(2-k),.42*q.e*(2-k)],n*4);F[n++]=.62*k*(q.v??1)}g.instanceCount=n;g.attributes.m.needsUpdate=g.attributes.f.needsUpdate=true}
+ const mis={XA,ZA,pantalla:(i,o)=>pantalla(pant[i],o),donde,pone(o,img){const t=new T.Texture(img);t.colorSpace=T.NoColorSpace;t.premultiplyAlpha=true;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;uf.foto.value?.dispose();uf.foto.value=t;
    /* Tamaño en el foro: crece con el tamaño real, pero comprimido para que una lata también se vea */
-   prodH=mez(1.45,2.65,Math.min(1,Math.max(0,Math.log(o.cm/10)/Math.log(18))));prodW=prodH*img.width/img.height;if(prodW>2.1){prodH*=2.1/prodW;prodW=2.1}uf.tam.value.set(prodW,prodH);msom.uniforms.an.value=prodW*(o.base||.46);dibuja(0,o);dibuja(1,o)},
-  tamano(w,h,dpr,l=0){ancho=w;altoP=h;libre=l;R.setPixelRatio(dpr);R.setSize(w,h,false);mf.uniforms.alto.value=h*dpr;RT.setSize(Math.round(Math.min(960,w*dpr*.5)),Math.round(Math.min(960,h*dpr*.5)))},
+   prodH=alturaDe(o.cm);prodW=prodH*img.width/img.height;if(prodW>2.1){prodH*=2.1/prodW;prodW=2.1}uf.tam.value.set(prodW,prodH);eje=o.eje??.5;msom.uniforms.an.value=prodW*(o.base||.46);dibuja(0,o);dibuja(1,o)},
+  tamano(w,h,dpr,l=0){Object.assign(Q,{ancho:w,alto:h,libre:l});R.setPixelRatio(dpr);R.setSize(w,h,false);mf.uniforms.alto.value=h*dpr;RT.setSize(Math.round(Math.min(960,w*dpr*.5)),Math.round(Math.min(960,h*dpr*.5)))},
   /* s: {luz, telon 0-1, cerca 0-1, entra 0-1, etiqueta: segundos desde que cae, precio: segundos desde que se revela, gx, gy} */
-  pinta(s,t){U.t.value=t%3600;U.luz.value=s.luz;U.foco.value=s.cerca*.8;ab.value=s.telon;onda.value=s.onda||0;hz.uniforms.f.value=s.telon;mf.uniforms.fiesta.value=s.precio>=0&&s.precio<4?1:0;
-   camara(s.cerca,s.gx||0,s.gy||0,t);
-   const yaw=Math.atan2(cam.position.x,cam.position.z-K.PY),ve=s.telon>.02;grupo.visible=ve;prod.rotation.y=refl.rotation.y=yaw;prod.scale.set(prodW,prodH,1);refl.scale.set(prodW,-prodH,1);mprod.uniforms.br.value=s.brillo>=0&&s.brillo<1.4?s.brillo/1.4*.9+.001:0;msom.uniforms.f.value=1;mrefl.uniforms.cl.value.copy(cam.position).sub(grupo.position);prod.position.set(0,-.004,.2);refl.position.set(0,.004,.2);
-   const e=s.etiqueta;eti.visible=e>0;if(e>0){const c=Math.min(1,e/.75),y=1-Math.exp(-e*4.2)*Math.cos(e*7.5);eti.position.set(ancho<altoP?1.24:1.36,4.55-y*1.12,-.40);eti.rotation.z=Math.exp(-e*1.1)*.22*Math.sin(e*4.6)+.018*Math.sin(t*1.1);let g=.10*Math.sin(t*.7);const p=s.precio;if(p>=0){const q=p<1.05?suave(p,0,1.05):1;g=q*Math.PI*3+Math.exp(-Math.max(0,p-1.05)*3)*.35*Math.sin(Math.max(0,p-1.05)*9)+.08*Math.sin(t*.7)*q}gira.rotation.y=g;f1.material.uniforms.m.value=cara[g>Math.PI*2?1:0].t;const z=1+(p>1?.10*Math.exp(-(p-1)*3.5)*Math.cos((p-1)*11):0);gira.scale.setScalar(z)}
+  pinta(s,t){U.t.value=t%3600;U.luz.value=s.luz;U.foco.value=(s.foco??s.cerca)*.8;ab.value=s.telon;onda.value=s.onda||0;hz.uniforms.f.value=s.telon;mf.uniforms.fiesta.value=s.precio>=0&&s.precio<4?1:0;
+   camara(s.cerca,s.gx||0,s.gy||0,t,s.de,s.a,s.lado);if(monos)etapa(s,t);
+   const yaw=Math.atan2(cam.position.x,cam.position.z-K.PY),ve=s.telon>.02&&!s.vacio;grupo.visible=ve;prod.rotation.y=refl.rotation.y=yaw;prod.scale.set(prodW,prodH,1);refl.scale.set(prodW,-prodH,1);mprod.uniforms.br.value=s.brillo>=0&&s.brillo<1.4?s.brillo/1.4*.9+.001:0;msom.uniforms.f.value=1;mrefl.uniforms.cl.value.copy(cam.position).sub(grupo.position);{const e=-(eje-.5)*prodW,c=Math.cos(yaw),q=Math.sin(yaw);prod.position.set(e*c,-.004,.2-e*q);refl.position.set(e*c,.004,.2-e*q)}
+   const e=s.etiqueta;eti.visible=e>0;if(e>0){const c=Math.min(1,e/.75),y=1-Math.exp(-e*4.2)*Math.cos(e*7.5);eti.position.set(Q.ancho<Q.alto?1.24:Math.min(1.64,Math.max(1.36,(1-eje)*prodW+.72)),4.55-y*1.12+(s.alza||0),-.40);eti.rotation.z=Math.exp(-e*1.1)*.22*Math.sin(e*4.6)+.018*Math.sin(t*1.1);let g=.10*Math.sin(t*.7);const p=s.precio;if(p>=0){const q=p<1.05?suave(p,0,1.05):1;g=q*Math.PI*3+Math.exp(-Math.max(0,p-1.05)*3)*.35*Math.sin(Math.max(0,p-1.05)*9)+.08*Math.sin(t*.7)*q}gira.rotation.y=g;f1.material.uniforms.m.value=cara[g>Math.PI*2?1:0].t;const z=1+(p>1?.10*Math.exp(-(p-1)*3.5)*Math.cos((p-1)*11):0);gira.scale.setScalar(z)}
    mk.uniforms.z.value=s.precio>1?s.precio-1:-1;pape.visible=s.precio>1&&s.precio<7;
    /* Reflejo del piso: la misma escena vista desde abajo */
    camR.copy(cam);camR.position.set(cam.position.x,-cam.position.y,cam.position.z);camR.up.set(0,-1,0);camR.lookAt(mira.x,-mira.y,mira.z);camR.projectionMatrix.copy(cam.projectionMatrix);camR.projectionMatrixInverse.copy(cam.projectionMatrixInverse);camR.updateMatrixWorld();
    mR.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(camR.projectionMatrix).multiply(camR.matrixWorldInverse);
-   suelo.visible=refl.visible=haz.visible=polvo.visible=false;R.setRenderTarget(RT);R.render(E,camR);R.setRenderTarget(null);suelo.visible=haz.visible=polvo.visible=true;refl.visible=ve;R.render(E,cam)},
+   suelo.visible=refl.visible=haz.visible=polvo.visible=false;if(manchas)manchas.visible=false;R.setRenderTarget(RT);R.render(E,camR);R.setRenderTarget(null);suelo.visible=haz.visible=polvo.visible=true;if(manchas)manchas.visible=true;refl.visible=ve;R.render(E,cam)},
   calienta:()=>R.compileAsync(E,cam).catch(()=>{}),R,cam};
  return mis;
+}
+/* Aparatos sin 3D: las mismas tomas ya dibujadas; producto, monitos y pantallas se ponen encima con la misma cámara */
+export function creaPlano(caja,{base='foro/',ver='1'}={}){
+ const{camara,donde,q:Q}=creaCamara(),el=(t,c,p=caja)=>{const e=document.createElement(t);e.className=c;p.append(e);return e},fondo=el('div','pl-f'),pr=el('img','pl-p'),et=el('div','pl-e'),gen=el('div','pl-g'),IM={},K=new Map();pr.alt='';let P=null,z='',pant=[];
+ pant=XA.map(()=>{const c=el('canvas','pl-a');c.width=640;c.height=360;return{c,k:''}});
+ const toma=n=>IM[n]??=Object.assign(new Image(),{alt:'',src:`${base}tele-${n}.webp?v=${ver}`}),mide=(e,a,b,w,h)=>{e.style.left=Math.min(a[0],b[0])+'px';e.style.top=Math.min(a[1],b[1])+'px';e.style.width=Math.abs(b[0]-a[0])+'px';e.style.height=Math.abs(b[1]-a[1])+'px'};
+ return{XA,ZA,plano:1,donde,calienta(){},pantalla:(i,o)=>pantalla(pant[i],o),pone(o,img){P={...o,r:img.width/img.height};pr.src=img.src},
+  tamano(w,h){Q.ancho=w;Q.alto=h},
+  pinta(s){const cl=s.cerca>.5?s.a||'cerca':s.de||'general',ab=s.telon>.5?1:0,n=cl+(cl==='lobby'||cl==='sube'?0:ab);if(n!==z){z=n;const i=toma(n);(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>z===n&&fondo.replaceChildren(i))}
+   camara(cl===(s.a||'cerca')?1:0,0,0,0,s.de,s.a,cl==='lobby'?s.lado:0);
+   pr.hidden=!(ab&&P);if(!pr.hidden){let h=alturaDe(P.cm),w=h*P.r;if(w>2.1){h*=2.1/w;w=2.1}const x=-((P.eje??.5)-.5)*w;mide(pr,donde(x-w/2,1.24+h,-1.55),donde(x+w/2,1.24,-1.55))}
+   et.hidden=!(ab&&s.etiqueta>0);if(!et.hidden){const y=s.alza||0;mide(et,donde(.72,3.43+y,-.4),donde(2.34,1.81+y,-.4));const v=s.precio>1;et.className='pl-e'+(v?' ve':'');et.textContent=v?P.precio:'?';et.style.fontSize=parseFloat(et.style.width)*(v?.25:.6)+'px'}
+   pant.forEach((p,i)=>{p.c.hidden=!((cl==='atriles'||cl==='sube')&&s.atril>.5);if(!p.c.hidden)mide(p.c,donde(XA[i]-.595,1,ZA+.26),donde(XA[i]+.595,.33,ZA+.26))});
+   const G=cl==='cerca'?[]:s.gente||[],vi=new Set();G.forEach((g,i)=>{const k=g.k??i;vi.add(k);let e=K.get(k);if(!e){e=el('i','pl-m',gen);K.set(k,e)}e.style.backgroundImage=`url(${base}monitos.webp?v=${ver})`;e.style.backgroundPosition=`${g.a%10/9*100}% ${(g.a/10|0)/9*100}%`;mide(e,donde(g.x-.8*g.e,g.y+2.4*g.e,g.z),donde(g.x+.8*g.e,g.y,g.z));e.style.zIndex=Math.round(g.z*10)});for(const[k,e]of K)if(!vi.has(k)){e.remove();K.delete(k)}
+  }};
 }

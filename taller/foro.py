@@ -1,4 +1,4 @@
-"""Arma el foro, calcula su luz y lo exporta. Se corre una sola vez: python foro.py previa|hornea SALIDA FUENTE.ttf [foto.webp]
+"""Arma el foro, calcula su luz y lo exporta. Se corre una sola vez: python foro.py previa|hornea|atril SALIDA FUENTE.ttf [foto.webp]
 Medidas en metros. x a la derecha, y hacia el fondo, z hacia arriba."""
 import bpy,sys,math,json,os
 from mathutils import Vector
@@ -219,20 +219,50 @@ def pon_focos():
         if not me:
             bpy.ops.mesh.primitive_uv_sphere_add(segments=10,ring_count=6,radius=r);o=C.object;me=o.data;me.name='foco'+g;me.materials.append(mat('blanco',7,'#ffe9b0'));o.location=(x,y,z)
         else:o=bpy.data.objects.new('f',me);S.collection.objects.link(o);o.location=(x,y,z)
-if MODO=='previa':
-    pon_focos();abierto='cerrado' not in sys.argv
-    if abierto:
-        for o in TEL:
-            for vv in o.data.vertices:
-                s=1 if o.name=='telon_d' else -1;b=s*(W/2+.1);vv.co.x=b+(vv.co.x-b)*.2;vv.co.y=.66+(vv.co.y-.66)*1.25
-    if FOTO and abierto:
-        im=bpy.data.images.load(FOTO);h=1.95;w=h*im.size[0]/im.size[1]
-        me=bpy.data.meshes.new('p');me.from_pydata([(-w/2,0,0),(w/2,0,0),(w/2,0,h),(-w/2,0,h)],[],[(0,1,2,3)]);u=me.uv_layers.new()
-        for i,q in enumerate([(0,0),(1,0),(1,1),(0,1)]):u.data[i].uv=q
-        o=bpy.data.objects.new('p',me);S.collection.objects.link(o);o.location=(0,PY,PZ-.02);m=bpy.data.materials.new('p');m.use_nodes=True;t=m.node_tree;T=t.nodes.new('ShaderNodeTexImage');T.image=im;b=t.nodes['Principled BSDF'];t.links.new(T.outputs[0],b.inputs['Base Color']);t.links.new(T.outputs[1],b.inputs['Alpha']);me.materials.append(m)
-    camara((0,-14.2,2.5),(0,0,2.66),26.5)
-    if 'cerca' in sys.argv:camara((0,-7.4,2.5),(.35,.6,2.25),26)
-    S.render.resolution_x,S.render.resolution_y=1280,720;cy.samples=24;S.render.filepath=SAL;bpy.ops.render.render(write_still=True)
+# --- atril: uno solo; la página lo repite cuatro veces y le pone color. Se hornea aparte, parado frente al foro
+AY0=-3.5
+def atril():
+    a=len(OB);y=AY0
+    placa('a_base',[red([(-.70,0),(.70,0),(.70,.10),(-.70,.10)],.03)],mat('blanco'),g=.66,bis=.02,pos=(0,y,0))
+    placa('a_cuerpo',[red([(-.64,.09),(.64,.09),(.76,1.0),(.60,1.20),(-.60,1.20),(-.76,1.0)],.05)],mat('turq',rug=.35),g=.50,bis=.035,pos=(0,y,0),res=3)
+    ex=red([(-.655,.27),(.655,.27),(.655,1.06),(-.655,1.06)],.09);inn=red([(-.585,.34),(.585,.34),(.585,.99),(-.585,.99)],.05)
+    placa('a_marco',[ex,inn],mat('oro',rug=.3),g=.07,bis=.018,pos=(0,y-.265,0),res=3)
+    placa('a_fondo',[red([(-.60,.32),(.60,.32),(.60,1.01),(-.60,1.01)],.05)],mat('tinta'),g=.03,bis=.004,pos=(0,y-.245,0))
+    placa('a_tapa',[red([(-.68,1.19),(.68,1.19),(.72,1.27),(-.72,1.27)],.025)],mat('blanco'),g=.64,bis=.02,pos=(0,y,0))
+    L=OB[a:];del OB[a:];return L
+if MODO in('previa','atril') and ('atril' in sys.argv):
+    ATR=atril()
+    if MODO=='previa':
+        for k,x in enumerate((-3.1,-1.55,1.55,3.1)):
+            for o in ATR:
+                q=o.copy();S.collection.objects.link(q);q.location.x+=x
+        for o in ATR:o.hide_render=True
+
+if MODO=='atril':
+    import numpy as np,json,time
+    os.makedirs(SAL,exist_ok=True);pon_focos()
+    for x in C.selected_objects:x.select_set(False)
+    for o in ATR:
+        while o.data.uv_layers:o.data.uv_layers.remove(o.data.uv_layers[0])
+        o.data.uv_layers.new(name='luz');o.select_set(True)
+    C.view_layer.objects.active=ATR[0];bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.004);bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.average_islands_scale();bpy.ops.uv.pack_islands(margin=.005,rotate=True);bpy.ops.object.mode_set(mode='OBJECT')
+    for o in TEL:o.hide_render=False
+    im=bpy.data.images.new('atril',1024,1024,float_buffer=True);im.colorspace_settings.name='Non-Color'
+    for m in {q.material for o in ATR for q in o.material_slots}:
+        t=m.node_tree;q=t.nodes.new('ShaderNodeTexImage');q.image=im;t.nodes.active=q
+    cy.samples=160;bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=8,use_clear=True)
+    a=np.empty(1024*1024*4,np.float32);im.pixels.foreach_get(a);np.save(f'{SAL}/atril.npy',a.reshape(1024,1024,4)[::-1,:,:3])
+    R={}
+    for o in ATR:
+        me=o.data;me.calc_loop_triangles();mw=o.matrix_world;nm=mw.to_3x3().inverted().transposed();u=me.uv_layers['luz'].data;e=R.setdefault(o.data.materials[0]['c'],dict(p=[],n=[],u=[],i=[],V={}))
+        for t in me.loop_triangles:
+            for l in t.loops:
+                c=mw@me.vertices[me.loops[l].vertex_index].co;q=(nm@me.corner_normals[l].vector).normalized();w=u[l].uv
+                k=(round(c.x*2000),round(c.z*2000),round(-(c.y-AY0)*2000),round(q.x*100),round(q.z*100),round(-q.y*100),round(w.x*4095),round(w.y*4095));j=e['V'].get(k)
+                if j is None:j=e['V'][k]=len(e['p'])//3;e['p']+=k[:3];e['n']+=k[3:6];e['u']+=k[6:]
+                e['i'].append(j)
+    for e in R.values():del e['V']
+    json.dump(R,open(f'{SAL}/atril.json','w'),separators=(',',':'));print({k:len(e['i'])//3 for k,e in R.items()})
 
 if MODO=='hornea':
     import numpy as np,time
@@ -332,3 +362,20 @@ if MODO=='hornea':
             ind[n]=e;print(n,nv,'vértices',len(idx)//3,'triángulos')
         ind['_focos']=[[round(x,3),round(z,3),round(-y,3),r,g,i]for x,y,z,r,g,i in FOCOS];ind['_m']=dict(PZ=PZ,PY=-PY,W=W,H=H,TZ=TZ,RP=RP,an=W/2+.10,yt=-.66);ind['_col']=COL
         open(f'{SAL}/foro.bin','wb').write(bin);json.dump(ind,open(f'{SAL}/foro.json','w'),separators=(',',':'));print('malla',len(bin)//1024,'KB')
+
+if MODO=='previa':
+    pon_focos();abierto='cerrado' not in sys.argv
+    if abierto:
+        for o in TEL:
+            for vv in o.data.vertices:
+                s=1 if o.name=='telon_d' else -1;b=s*(W/2+.1);vv.co.x=b+(vv.co.x-b)*.2;vv.co.y=.66+(vv.co.y-.66)*1.25
+    if FOTO and abierto:
+        im=bpy.data.images.load(FOTO);h=1.95;w=h*im.size[0]/im.size[1]
+        me=bpy.data.meshes.new('p');me.from_pydata([(-w/2,0,0),(w/2,0,0),(w/2,0,h),(-w/2,0,h)],[],[(0,1,2,3)]);u=me.uv_layers.new()
+        for i,q in enumerate([(0,0),(1,0),(1,1),(0,1)]):u.data[i].uv=q
+        o=bpy.data.objects.new('p',me);S.collection.objects.link(o);o.location=(0,PY,PZ-.02);m=bpy.data.materials.new('p');m.use_nodes=True;t=m.node_tree;T=t.nodes.new('ShaderNodeTexImage');T.image=im;b=t.nodes['Principled BSDF'];t.links.new(T.outputs[0],b.inputs['Base Color']);t.links.new(T.outputs[1],b.inputs['Alpha']);me.materials.append(m)
+    camara((0,-14.2,2.5),(0,0,2.66),26.5)
+    if 'atril' in sys.argv:camara((0,-15.5,3.0),(0,0,2.05),21.0)
+    if 'cerca' in sys.argv:camara((0,-7.4,2.5),(.35,.6,2.25),26)
+    S.render.resolution_x,S.render.resolution_y=1280,720;cy.samples=24;S.render.filepath=SAL;bpy.ops.render.render(write_still=True)
+
