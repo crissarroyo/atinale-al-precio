@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Serie de vistas</title>
+<style>html,body{margin:0;overflow:hidden}#g{position:absolute;inset:0}#g div{position:absolute;overflow:hidden}#g img{position:absolute;display:block}#n{position:absolute;right:0;bottom:0;font:bold 14px monospace;color:#000;background:#fff;padding:1px 3px}</style>
+<div id="g" aria-hidden="true"></div><div id="n" aria-hidden="true"></div>
+<script>
+/* Pasa las vistas de un auto por hojas, para fotografiarlas a tamaño real.
+   #auto/ancho/columnas/filas/fondo/total/segundos/subir/desde   subir: cuántos pixeles se recorre la imagen hacia arriba; segundos 0 = hoja fija */
+(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),[a,w,c,f,b,t,s,y,d]=location.hash.slice(1).split('/'),W=+w,C=+c,R=+f,T=+t,g=document.getElementById('g'),n=document.getElementById('n');
+document.body.style.background='#'+b;const im=[];let ok=0;
+for(let i=1;i<=T;i++){const m=new Image();m.alt='';m.referrerPolicy='no-referrer';const u=F[a].replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{c}',String(i).padStart(3,'0')).replace('{w}',W).replace('{h}',W/2);
+ let r=0;m.onload=()=>{ok++;n.textContent=ok+'/'+T;if(ok==T)va()};m.onerror=()=>{if(r++<4)setTimeout(()=>{m.src=u+'&r='+r},900*r);else{n.textContent='falta '+i}};m.src=u;im.push(m)}
+let h=+(d||0);const H=Math.ceil(T/(C*R));
+function pinta(){g.innerHTML='';const tw=1920/C,th=992/R;for(let k=0;k<C*R;k++){const m=im[h*C*R+k];if(!m)break;const q=document.createElement('div');q.style.cssText=`left:${k%C*tw}px;top:${Math.floor(k/C)*th}px;width:${tw}px;height:${th}px`;const mh=W*m.naturalHeight/m.naturalWidth;m.style.cssText=`width:${W}px;left:${Math.round((tw-W)/2)}px;top:${Math.round((th-mh)/2-(+y||0))}px`;q.append(m);g.append(q)}n.textContent=a+' '+h}
+function va(){pinta();document.title='listo';if(+s)setInterval(()=>{h=(h+1)%H;pinta()},s*1000)}})();
+</script></html>
