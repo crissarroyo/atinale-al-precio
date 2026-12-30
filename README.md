@@ -42,7 +42,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `database.rules.json`: reglas de la base, ya publicadas en el proyecto `atinale-al-precio`. Realtime Database en Estados Unidos, plan gratuito.
 - Entrada anónima encendida: nadie necesita cuenta.
 - `qr.js`: dibuja códigos QR.
-- `sonido.js` y `sonidos/`: efectos, fanfarrias, seis pistas de música y el grito de «¡un auto!». La música es original; se compone y se graba con `taller/sonido/musica.py`. El grito parte de una grabación de Criss y `taller/sonido/grito.py` lo limpia, lo alarga y le sube la entonación.
+- `sonido.js` y `sonidos/`: efectos, fanfarrias, seis pistas de música y el grito de «¡un auto!». La música es original; se compone y se graba con `taller/sonido/musica.py`. El grito será una toma hecha con ElevenLabs que eligió Criss; `taller/sonido/grito.py` la acelera sin cambiarle el tono y le empareja el volumen. Mientras llega, suena la fanfarria.
 - `fuentes/`: Montserrat 700 y 900.
 - El juego completo: lobby, atriles, los siete juegos del foro, las dos ruletas y el Gran Paquete.
 - `tele.html`: la pantalla de la tele. Hace la partida, enseña el QR y dibuja el foro, los atriles y a los participantes. `pantalla.html` es la misma para un Chromecast.
