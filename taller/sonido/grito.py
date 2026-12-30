@@ -7,5 +7,5 @@ F=f'aformat=channel_layouts=mono,{Q},rubberband=tempo={V}:pitch=1:pitchq=quality
 ff=lambda *a:subprocess.run(['ffmpeg','-hide_banner','-y','-i',E,*a],capture_output=True,text=True,check=True).stderr
 m=float(re.search(r'max_volume: ([-\d.]+)',ff('-af',F+',volumedetect','-f','null','-'))[1])
 # la voz queda por encima de la música, igual de fuerte que las fanfarrias, y sin tronar
-ff('-af',F+f',volume={-m-.6}dB,acompressor=threshold=-16dB:ratio=2.5:attack=4:release=90:makeup=1.6,alimiter=limit=.93:level=0,afade=t=in:d=0.01','-ar','44100','-b:a','160k',S)
+ff('-af',F+f',volume={-m-.6}dB,acompressor=threshold=-16dB:ratio=2.5:attack=4:release=90:makeup=2.6,alimiter=limit=.93:level=0,afade=t=in:d=0.01','-ar','44100','-b:a','160k',S)
 print(subprocess.run(['ffmpeg','-hide_banner','-i',S,'-af','volumedetect','-f','null','-'],capture_output=True,text=True).stderr[-420:])

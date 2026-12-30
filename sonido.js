@@ -5,11 +5,11 @@ function hazSonido(ac){
  const T=()=>ac.currentTime+.01,rb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);{const d=rb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const nota=(f,t,d,v,a)=>{const s=ac.createOscillator(),g=ac.createGain();s.type='triangle';s.frequency.setValueAtTime(f,t);if(a)s.frequency.exponentialRampToValueAtTime(a,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0004,t+d);s.connect(g);g.connect(fx);s.start(t);s.stop(t+d+.03)};
  const ruido=(t,d,v,f)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=rb;s.loop=true;b.type='bandpass';b.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0004,t+d);s.connect(b);b.connect(g);g.connect(fx);s.start(t,Math.random()*.8);s.stop(t+d+.03)};
- /* Golpes y fanfarrias: se bajan al principio. auto será el grito de «¡un auto!»; mientras llega la toma elegida suena la fanfarria */
- const LISTA=['entra','nombre','sel','bien','mal','oferta','poco','gana','premio','mayor','corte','pierde'],EN_VEZ={auto:'premio',viaje:'premio'};
+ /* Golpes y fanfarrias: se bajan al principio. auto es el grito de «¡un auto!» (taller/sonido/grito.py) */
+ const LISTA=['entra','nombre','sel','bien','mal','oferta','poco','gana','premio','mayor','corte','pierde','auto','redoble'],EN_VEZ={viaje:'premio'};
  /* Música compuesta para el juego (taller/sonido/musica.py): cuánto dura la vuelta de cada pista. El archivo trae .1 s de más de cada lado */
  const DUR={sala:125.902,sala2:132.414,atriles:108.679,juego:116.364,ruleta:102.4,paquete:110.769},bajo={},suena={};
- const trae=n=>bajo[n]??=fetch('sonidos/'+n+'.mp3?v=2').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).catch(()=>{delete bajo[n];return null});
+ const trae=n=>bajo[n]??=fetch('sonidos/'+n+'.mp3?v=3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).catch(()=>{delete bajo[n];return null});
  const nace=(b,v,g,lazo,en=0)=>{const s=ac.createBufferSource(),k=ac.createGain();s.buffer=b;if(lazo){s.loop=true;s.loopStart=.1;s.loopEnd=Math.min(b.duration,.1+lazo);en=.1}k.gain.value=v;s.connect(k);k.connect(g);s.start(ac.currentTime+.01,en);return{s,k}};
  /* Las pistas pesan: en memoria solo se guardan las dos más recientes */
  let usadas=[];const usa=n=>{usadas=[n,...usadas.filter(x=>x!==n)];for(const x of usadas.splice(2))delete bajo[x]};
