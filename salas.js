@@ -27,7 +27,7 @@ const Salas=(()=>{
   const f=m.f,n=f==='sube'?m.pos-m.de:0,u=f==='sube'?lim((d-.7)/JT.paso,0,n):0,fin=f==='sube'&&d>.7+n*JT.paso+.35;let k=f==='sube'?m.de+u:m.f==='fin'?m.pos:m.pos||0,g=0;const e=Math.floor(k+.001);
   if(f==='sube'&&u>0&&u<n){const z=Math.floor(u);if(una('p'+z))suena('nota',[523,659,784,659][(m.de+z)%4]*Math.pow(1.012,m.de+z),.2)}
   let[x,y]=esca(Math.min(k,25));if(f==='sube'&&u<n)y-=2.4*Math.abs(Math.sin(Math.PI*(u%1)));
-  const c=m.cae&&(f==='sube'&&k>25||f==='fin');if(c){const t=f==='fin'?9:Math.max(0,d-.7-(25-m.de)*JT.paso);x+=10*Math.min(1,t*1.6);y+=-9*t+26*t*t;g=t*200;if(una('ca'))suena('foro','caida',.8);if(f==='fin'&&una('pi'))suena('foro','pierde',.8)}
+  const c=m.cae&&(f==='sube'&&k>25||f==='fin');if(c){const t=f==='fin'?9:Math.max(0,d-.7-(25-m.de)*JT.paso);x+=10*Math.min(1,t*1.6);y+=-9*t+26*t*t;g=t*200;if(f==='sube'&&una('ca'))suena('foro','caida',.8);if(f==='fin'&&una('pi'))suena('foro','pierde',.8)}
   tr(q('.tre'),`translate(${x.toFixed(2)}rem,${Math.min(y,140).toFixed(2)}rem) rotate(${g.toFixed(0)}deg)`);
   const rs=f==='juega'?G.resp(S,v):undefined;if(rs!==undefined)una('li','sello');
   ca.querySelectorAll('.c3').forEach((b,i)=>{const ya=i<m.prs.length&&(i<m.i||f!=='sube'||fin),act=f==='juega'&&i===m.i;cl(b,'act',act||f==='sube'&&i===m.i);pon(b.lastElementChild,ya?pesos(m.prs[i]):act?'¿Cuánto cuesta?':'');cl(b,'ya',ya)});
