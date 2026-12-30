@@ -73,8 +73,8 @@ const Salas=(()=>{
   tr(q('.ven'),`translateY(${(ZY(a+m.an)).toFixed(3)}rem)`);if(f==='sube'&&rs===undefined&&k>0){const z=Math.floor(k*48);if(on.zo!==z){on.zo=z;suena('tic',300+z*16,.2)}}if(rs!==undefined||f==='alto')if(!on['al'+m.p+v.r]){on['al'+m.p+v.r]=1;suena('foro','sel',.9)}
   cl(q('.ven'),'alto',rs!==undefined||f==='alto'||f==='fin');const P=q('.apu'),ve=f==='fin'&&d>.5;cl(P,'ve',ve);if(ve){tr(P,`translateY(${ZY(m.pzp).toFixed(2)}rem)`);tx(P.firstElementChild,pesos(m.pzp));if(una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8)}cl(q('.ven'),'si',ve&&m.g);cl(q('.ven'),'no',ve&&!m.g)};
  /* ---- Con Melón o con Sandía ---- */
- A.melon=()=>`<div class="so2" style="left:78rem;top:81.5rem"></div>${foto(m.pz,96,83.6,52,58)}<div class="npz" style="left:71rem">${esc(m.pz.nombre)}</div><div class="preg"><b>¿Cuál es el precio de verdad?</b>${esc(m.pz.nombre)}. El otro precio es inventado</div><i class="hal" style="left:30.5rem"></i><i class="hal" style="left:161.5rem"></i><b class="frp" style="left:25.5rem">${pesos(m.op.m)}</b><b class="frp" style="left:166.5rem">${pesos(m.op.s)}</b>${gente(m.p,57,100,22,'mel')}`;
- M.melon=()=>{const f=m.f,el=f==='elige'?G.resp(S,v):m.el;cl(q('.preg'),'ve',f==='elige');cl(q('.npz'),'fue',f==='elige');if(f==='elige'&&el&&una('el'))suena('sello');const ve=f==='fin'&&d>.6,bu=ve?(m.op.m===m.pzp?'m':'s'):'';if(ve&&una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8);
+ A.melon=()=>`<div class="so2" style="left:78rem;top:81.5rem"></div>${foto(m.pz,96,83.6,52,58)}<div class="npz" style="left:71rem">${esc(m.pz.nombre)}</div><div class="preg"><b>¿Cuál es el precio de verdad?</b>El otro es inventado</div><i class="hal" style="left:30.5rem"></i><i class="hal" style="left:161.5rem"></i><b class="frp" style="left:25.5rem">${pesos(m.op.m)}</b><b class="frp" style="left:166.5rem">${pesos(m.op.s)}</b>${gente(m.p,57,100,22,'mel')}`;
+ M.melon=()=>{const f=m.f,el=f==='elige'?G.resp(S,v):m.el;cl(q('.preg'),'ve',f==='elige');if(f==='elige'&&el&&una('el'))suena('sello');const ve=f==='fin'&&d>.6,bu=ve?(m.op.m===m.pzp?'m':'s'):'';if(ve&&una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8);
   [...ca.querySelectorAll('.hal')].forEach((h,i)=>{const z='ms'[i];cl(h,'el',!ve&&el===z);cl(h,'si',bu===z);cl(h,'no',bu&&bu!==z)});[...ca.querySelectorAll('.frp')].forEach((b,i)=>{cl(b,'no',bu&&bu!=='ms'[i]);cl(b,'ve',f!=='exp')});
   q('.mel').style.left=(el==='m'?52:el==='s'?140:134)+'rem'};
  /* ---- El Hoyo Ganador ---- s: qué tan arriba de la rampa (0 a 1); u: a qué tanto del centro */
@@ -147,7 +147,7 @@ const Salas=(()=>{
   if(co){const w=T0===null?-1:t-T0,ve=w>=0;if(co._v!==ve){co._v=ve;co.hidden=!ve}if(ve){const sale_=w>=1&&k===esta;te.forEach((e,i)=>{const z=sale_?suave((w-1-.07*(3-i))/.6):suave((w-.07*i)/.5);tr(e,`translateX(${(sale_?z*135:-135+z*135).toFixed(2)}%) skewX(-14deg)`)});const z=sale_?1-suave((w-1)/.3):suave((w-.28)/.34);tr(si,`scale(${(z*(1+.05*Math.sin(t*9))).toFixed(3)})`);const f=Math.floor(t*22)%24;si.style.backgroundPosition=`${f%6*20}% ${(f/6|0)/3*100}%`}}
   fo.style.visibility=ca.style.visibility=lu.style.visibility=esta?'':'hidden';if(esta)foquitos(t,m&&m.f==='fin'&&(m.g||m.w)&&d<7);
   if(esta&&esta===k){const l=k+'|'+(m.p||'')+'|'+v.r+(Array.isArray(m.fi)?m.fi:'');if(llave!==l){llave=l;for(const z in on)delete on[z];pon(ca,A[k]())}M[k]()}
-  const R=r.querySelector('.regla'),ex=esta&&esta===k&&m.f==='exp';if(ex)pon(R,JR[k]);R.classList.toggle('ve',!!ex&&ce<.3);
+  const R=r.querySelector('.regla'),ex=esta&&esta===k&&m.f==='exp';if(ex)pon(R,`<b>${JN[k]}</b>${JR[k]}`);R.classList.toggle('ve',!!ex&&ce<.3);
   return tapa}
  return{inicia,pinta,letrero:()=>m&&esta===cual(v)?letrero():null,cual,carga:()=>{Object.keys(IMG).forEach(k=>{carga(url(k));traeF(k)});carga(`foro/tiempo-luz.webp?v=${V}`)},get esta(){return esta},tem}
 })();
