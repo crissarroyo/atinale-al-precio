@@ -48,7 +48,7 @@ const Mesa=(()=>{
   if(f==='revisa'){const ya=d>JT.fila*(Math.min(4,m.li)+1)+.8;return`<p class="dice">${ya?`${p===Y?'Acomodaste':N(p)+' acomodó'} <b>${m.li}</b> ${m.li===1?'seguido':'seguidos'}. ${m.li>3?'¡Tira de cerquita!':m.li?'Tira desde la raya '+m.li:'Tira desde el principio'}`:'Revisando el orden…'}</p>`}
   if(f==='rueda')return`<p class="dice">${d<JT.rueda?'Va rodando…':m.den?'<b>¡Entró!</b>':m.ti<2?'No entró. Queda un tiro':'No entró'}</p>`;
   if(f==='fichas')return`<p class="dice">${d>JT.tablero*4+.6?`${p===Y?'Tienes':'Tiene'} <b>${m.fi} ${m.fi>1?'fichas':'ficha'}</b>`:'Revisando los precios…'}</p>`;
-  if(f==='tira')return`<p class="dice">${m.cae&&d<5.4?'Va cayendo…':`Lleva <b>${pesos(m.gan)}</b>`}</p>`;if(f==='alto')return'<p class="dice">¿Quedó adentro el precio?</p>';
+  if(f==='tira'&&m.k==='golf')return`<p class="dice"><b>${N(p)}</b> va a tirar. ${m.ti?'Es el último tiro':'Tiene dos tiros'}</p>`;if(f==='tira')return`<p class="dice">${m.cae&&d<5.4?'Va cayendo…':`Lleva <b>${pesos(m.gan)}</b>`}</p>`;if(f==='alto')return'<p class="dice">¿Quedó adentro el precio?</p>';
   return`<p class="dice">Está jugando <b>${N(p)}</b></p>${m.k==='tiempo'||m.k==='reloj'?reloj(m,h.now):''}`}
  /* La pantalla de quien juega, en chiquito, para que quien dirige vea lo mismo */
  function celu(h,p,q){
