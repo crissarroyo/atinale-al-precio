@@ -1,13 +1,13 @@
 <!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Hoja de vistas</title>
-<style>html,body{margin:0;background:#fff;overflow:hidden}#g{display:grid;width:100vw;height:100vh}#g div{position:relative;overflow:hidden;background:var(--b,#fff)}#g img{width:100%;height:100%;object-fit:contain;display:block}#g b{position:absolute;left:2px;top:2px;font:11px sans-serif;color:#c00}</style>
+<style>html,body{margin:0;overflow:hidden}#g{display:grid;width:100vw;height:100vh}#g div{position:relative;overflow:hidden}#g img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}#g b{position:absolute;left:2px;top:2px;font:11px sans-serif;color:#c00}</style>
 <div id="g"></div>
 <script>
-/* Acomoda varias vistas de un auto en una cuadrícula, para revisarlas o guardarlas de un jalón.
-   #{"t":"https://…/{n}.png","n":[1,2,3,4],"c":2,"b":"#fff","r":1}   r:1 pone el rótulo */
-function pon(){const o=JSON.parse(decodeURIComponent(location.hash.slice(1)||'{"n":[]}')),g=document.getElementById('g');g.innerHTML='';
- const n=o.n,c=o.c||2;g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.style.gridTemplateRows=`repeat(${Math.ceil(n.length/c)},1fr)`;g.style.setProperty('--b',o.b||'#fff');let f=n.length;document.title='cargando';
- n.forEach(x=>{const d=document.createElement('div'),i=new Image();i.referrerPolicy='no-referrer';const y=Array.isArray(x)?x:[x];i.src=o.t.replace(/\{(\w)\}/g,(m,k)=>k==='n'?y[0]:y['abcdefgh'.indexOf(k)]);d.append(i);
-  const fin=()=>{if(!--f)document.title='listo'};i.onload=fin;i.onerror=()=>{i.remove();d.insertAdjacentHTML('beforeend','<b></b>');d.lastChild.textContent='no '+x;fin()};
-  if(o.r){const b=document.createElement('b');b.textContent=x;d.append(b)}g.append(d)})}
+/* Acomoda las vistas de un auto en una cuadrícula para revisarlas. Las direcciones están en fuentes.json (vistas oficiales de cada marca).
+   #auto/1-36/9/fff/900   auto, vistas, columnas, color del fondo y ancho al que se pide cada imagen; con rótulo si termina en /r */
+let F;async function pon(){F=F||await(await fetch('fuentes.json')).json();const [a,v,c,b,w,r]=location.hash.slice(1).split('/'),g=document.getElementById('g');g.innerHTML='';const n=[];
+ (v||'').split(',').forEach(s=>{const [x,y]=s.split('-').map(Number);for(let i=x;i<=(y||x);i++)n.push(i)});
+ g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.style.gridTemplateRows=`repeat(${Math.ceil(n.length/c)},1fr)`;document.body.style.background='#'+(b||'fff');let f=n.length;document.title='cargando';
+ n.forEach(i=>{const d=document.createElement('div'),m=new Image();m.referrerPolicy='no-referrer';m.src=F[a].replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{w}',w).replace('{h}',w/2);d.append(m);
+  const fin=()=>{if(!--f)document.title='listo'};m.onload=fin;m.onerror=()=>{d.insertAdjacentHTML('beforeend','<b>no</b>');fin()};if(r){const k=document.createElement('b');k.textContent=i;d.append(k)}g.append(d)})}
 addEventListener('hashchange',pon);pon();
 </script></html>
