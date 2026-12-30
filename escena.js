@@ -12,7 +12,7 @@ const Escena=(()=>{
   dpr=Math.min(2,devicePixelRatio||1);mide();barra(.8);if(!F.plano){F.pinta({luz:1,telon:1,cerca:0,atril:1,etiqueta:1,precio:3,brillo:.5,vacio:1,gente:Array.from({length:10},(_,a)=>({a,x:0,y:-9,z:0,e:1}))},0);await F.calienta()}barra(1);return F})().catch(e=>{carga_=null;throw e});
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=8'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=9'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
  const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.12:-.4),[3.0,4.05,2.1][r]??3,r]};
@@ -24,7 +24,7 @@ const Escena=(()=>{
   if(!juega){G.slice(0,24).forEach((x,i,a)=>{const[X,Z,r]=fila(i,a.length);puesta(x.p,{x:X,y:0,z:Z,e:.72,g:0,r})});return L}
   /* al que va subiendo se le deja en su lugar hasta que se dice su nombre */
   const tar=v.e==='sube'&&v.i!=null?(v.az?TMP.sorteo:TMP.llama):0,espera=v.e==='sube'&&v.i!=null&&d<tar?v.a[v.i]:null,ganó=v.e==='gana'&&d>TMP.gana+.4;
-  en.forEach((p,i)=>{if(!p||p===espera)return;if(ganó&&p===v.w)return puesta(p,{x:-1.0,y:.33,z:0,e:.9,g:.2,fiesta:1,arco:2.4});puesta(p,{x:F.XA[i],y:.2,z:2.75,e:.9,g:0,arco:2.6,feliz:v.e==='gana'&&p===v.w&&d>TMP.gana-1})});
+  en.forEach((p,i)=>{if(!p||p===espera)return;if(ganó&&p===v.w)return puesta(p,{x:-1.38,y:.33,z:0,e:.9,g:.2,fiesta:1,arco:2.4});puesta(p,{x:F.XA[i],y:.2,z:2.75,e:.9,g:0,arco:2.6,feliz:v.e==='gana'&&p===v.w&&d>TMP.gana-1})});
   const re=G.filter(x=>!en.includes(x.p)||x.p===espera),N=Math.min(20,re.length),fuera=v.e!=='sube';re.slice(0,20).forEach((x,i)=>{const[X,Z]=publico(i,N);puesta(x.p,fuera?{x:X+(X<0?-9:9),y:0,z:Z,e:.62,g:Math.PI,lejos:1}:{x:X,y:0,z:Z,e:.62,g:Math.PI})});return L}
  function mueve(L,dt,t,d,v){
   const vi=new Set(),out=[],re=v.e==='sube'&&v.az&&d<TMP.sorteo-.3&&v.lis?Q.reel(v.lis,v.a[v.i],d):null;
