@@ -1,6 +1,6 @@
 /* Momentos de la partida con personas inventadas, para revisar pantallas sin jugar */
 const NOM=['Ana','Beto','Caro','Don Memo','Elena','Fer'],S={gente:Object.fromEntries(NOM.map((n,i)=>['p'+i,{n,a:[3,14,27,38,45,51][i],t:i}])),resp:{}},P=window.PRODUCTOS;
-const base=(e,m,x={})=>({e,m,r:3,a:['p0','p1','p2','p3'],n:{},fu:[{p:'p0',r:1},{p:'p1',r:2},{p:'p3',r:3}],u:[],tot:{p0:1915,p1:14000,p3:3000},rl:[],js:[],x:5,t:0,...x});
+const base=(e,m,x={})=>({e,m,r:3,a:['p0','p1','p2','p3'],n:{},fu:[{p:'p0',r:1},{p:'p1',r:2},{p:'p3',r:3}],u:[],tot:{p0:1915,p1:14000,p3:3000},rl:[],js:[],g:'M',x:5,t:0,...x});
 const pr=q=>P.find(p=>p.id===q.id).precio;
 /* Avanza el juego contestando r[momento] hasta llegar al momento f */
 function hasta(v,f,R){for(let i=0;i<60&&v.m.f!==f;i++){v.t=0;const q=G.pide(v,99),c=R[v.m.f],r=typeof c==='function'?c(v.m):c;S.resp=q&&r!==undefined?{[G.turno(v)]:{x:v.x,v:r}}:{};const u=G.auto(S,v,P,99000)||G.sigue(S,v,P,99000);if(!u)break;v={...v,...u,x:v.x+1}}S.resp={};return v}
