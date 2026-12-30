@@ -5,7 +5,8 @@ const pesos=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:v%
 /* Lo que ya salió se queda guardado en el aparato de quien dirige: así la siguiente noche empieza con artículos que no se han visto */
 const vio=u=>{u=u.slice(-140);LS.set('vistos',u);return u};
 /* Segundos desde que se confirma un paso. La tele y los celulares usan los mismos */
-const TMP={sorteo:3.7,llama:.9,sube:1.5,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2,cierra:1};
+/* sorteo y llama: hasta que se sabe quién es; baja: lo que tarda en bajar las gradas; llega: cuándo ya está en su atril; vuelta: la pausa en los atriles entre un juego y otro */
+const TMP={sorteo:4.4,llama:2.1,baja:3.1,llega:5.7,sube:4.9,vuelta:3.2,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2,cierra:1};
 const ATRILES=4,RONDAS=6,LARGO=18,VIDA=3*864e5,TOPE=9999999;
 const azar=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,TS={'.sv':'timestamp'};
 /* Códigos sin vocales, para que no formen palabras */
@@ -37,13 +38,13 @@ const Q={
  lobby(S,v){const P=Q.pres(S),en=new Set(Q.en(v));if(Q.entre(v))en.delete(v.w);return Q.gente(S).filter(x=>x.p!==P&&!en.has(x.p))},
  /* A quién le toca subir: primero quienes no han pasado al foro; si ya pasaron todos, cualquiera menos quien acaba de jugar.
     Si no hay nadie más, esa misma persona regresa a su atril. Así siempre hay cuatro, o todos los que sean si son menos */
- faltan(S,v){const L=Q.lobby(S,v),E=Q.entre(v),ya=new Set(v.e==='fin'?[]:v.fu.map(f=>f.p)),F=L.filter(x=>!ya.has(x.p));if(F.length)return F;const O=E?L.filter(x=>x.p!==v.w):L;return O.length?O:L},
+ faltan(S,v){const L=Q.lobby(S,v),E=Q.entre(v),ya=new Set(v.e==='fin'?[]:v.fu.map(f=>f.p)),F=L.filter(x=>!ya.has(x.p));if(F.length)return F;const u=E?v.w:v.e==='sube'&&v.ult,O=u?L.filter(x=>x.p!==u):L;return O.length?O:L},
  /* Entre rondas y sin nadie más abajo: siguen los mismos */
  mismos(S,v){if(!Q.entre(v))return false;const L=Q.lobby(S,v);return L.every(x=>x.p===v.w)},
  /* Respuestas de este paso, solo de quienes están en un atril */
  resp(S,v){const o={};for(const p of Q.en(v)){const r=S?.resp?.[p];if(r&&r.x===v.x&&Number.isFinite(r.v)&&r.v>=1&&!(v.tope&&r.v>=v.tope))o[p]=[r.v,r.t||0]}return o},
  /* El sorteo pasa los nombres cada vez más despacio y se detiene en quien salió. d: segundos desde que empezó */
- reel(L,sale,d){const N=26,k=Math.min(N,Math.floor(N*(1-Math.pow(1-Math.min(1,d/(TMP.sorteo-.5)),2.1))+.0001)),i=Math.max(0,L.indexOf(sale));return{k,N,p:L[((i-(N-k))%L.length+L.length)%L.length]}},
+ reel(L,sale,d){const N=26,k=Math.min(N,Math.floor(N*(1-Math.pow(1-Math.min(1,Math.max(0,d-.7)/(TMP.sorteo-1.2)),2.1))+.0001)),i=Math.max(0,L.indexOf(sale));return{k,N,p:L[((i-(N-k))%L.length+L.length)%L.length]}},
  /* Cuándo se ve la oferta de cada atril y cuándo terminan todas */
  sale:(v,p)=>TMP.ofre+Q.en(v).indexOf(p)*TMP.cada,
  finofre:v=>TMP.ofre+(Q.en(v).length-1)*TMP.cada+.8,
@@ -57,9 +58,11 @@ const W=(S,k,d={})=>{
   const nueva=!v.e||v.e==='fin',b=nueva?{r:1,fu:[],a:[],n:{},g:codigo(8),tot:{},js:[],rl:[]}:{r:E?v.r+1:v.r,fu:v.fu,a:v.a,n:v.n},a=Array.from({length:ATRILES},(_,i)=>b.a[i]||null);
   if(E&&a.includes(v.w))a[a.indexOf(v.w)]=null;const i=a.indexOf(null);if(i<0)return null;a[i]=d.p;
   const n={};for(const p of[...a.filter(Boolean),...b.fu.map(f=>f.p)])n[p]=[Q.nom(S,v,p),Q.mono(S,v,p)];
-  return pon({e:'sube',...b,...(nueva&&!v.u.length?{u:LS.get('vistos')||[]}:{}),a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null})}
- if(k==='baja'&&v.e==='sube'){const a=[...v.a];if(!a[d.i])return null;a[d.i]=null;return pon({a,i:null,az:0,lis:null})}
- if(k==='prod'&&(v.e==='sube'||Q.entre(v))){const E=Q.entre(v);const{id,nombre,det,foto,cm,base,eje}=d.p,a=E&&!Q.mismos(S,v)?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:E?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:vio([...v.u.filter(q=>q!==id),id]),i:null,lis:null,m:null})}
+  return pon({e:'sube',...b,...(nueva&&!v.u.length?{u:LS.get('vistos')||[]}:{}),a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null,reg:0,...(E?{ult:v.w}:nueva?{ult:null}:{})})}
+ /* Entre un juego y otro todos regresan a los atriles: quien jugó deja libre el suyo, y solo si no hay nadie más regresa a él */
+ if(k==='regresa'&&Q.entre(v)){const mi=Q.mismos(S,v),a=v.a.map(p=>p===v.w&&!mi?null:p);return pon({e:'sube',a,r:v.r+1,i:null,az:0,lis:null,reg:mi?2:1,ult:v.w,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null})}
+ if(k==='baja'&&v.e==='sube'){const a=[...v.a];if(!a[d.i])return null;a[d.i]=null;return pon({a,i:null,az:0,lis:null,reg:0})}
+ if(k==='prod'&&(v.e==='sube'||Q.entre(v))){const E=Q.entre(v);const{id,nombre,det,foto,cm,base,eje}=d.p,a=E&&!Q.mismos(S,v)?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:E?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:vio([...v.u.filter(q=>q!==id),id]),i:null,lis:null,m:null,reg:0,ult:null})}
  if(k==='salta'&&v.e==='prod')return pon({e:'sube',p:null,vu:0,tope:null,i:null});
  if(k==='ofre'&&v.e==='prod'){const o=Q.resp(S,v);return Object.keys(o).length?pon({e:'ofre',o}):null}
  if(k==='ver'&&v.e==='ofre'){ /* gana el más cercano sin pasarse; si empatan, quien lo mandó primero */

@@ -34,6 +34,8 @@ const G=(()=>{
  const sale=v=>{const m=v.m;if(!m||m.f!=='sale')return null;const L=v.e==='paq'?m.pq[m.pk]:m.it;return{L,i:m.vi,n:L.length,p:L[m.vi]}};
  const seg=(S,v)=>v.r<=3?1:2;
  /* A quién le toca contestar ahorita */
+ /* En el Gran Paquete el presentador cuenta cada premio (voces.js); z trae sus tiempos */
+ const voz=(v,s=sale(v))=>s&&v.e==='paq'&&typeof Voz!=='undefined'?Voz.de(s.p,s.i):null,conVoz=p=>typeof VOCES==='undefined'||!!VOCES[p.id];
  const turno=v=>{const m=v.m;if(!m||m.f==='fin')return'';if(v.e==='j')return m.p;if(v.e==='rul')return['tira','otra'].includes(m.f)?m.ord[m.i]:'';if(v.e==='paq')return m.f==='ve1'?m.fi[0]:m.f==='of1'?m.du[0]:m.f==='of2'?m.du[1]:'';return''};
  const resp=(S,v)=>{const p=turno(v),r=p&&S?.resp?.[p];return r&&r.x===v.x?r.v:undefined};
  const num=r=>Number.isFinite(r)&&r>=1&&r<=TOPE;
@@ -97,10 +99,10 @@ const G=(()=>{
  /* El Gran Paquete: quienes ganaron las dos ruletas. Si es la misma persona, entra quien más lleve ganado */
  function armaPaquete(v,P){
   const R=v.rl||[],c=[...R.map(q=>q.w),...R.flatMap(q=>q.o)],T=[...new Set([...v.fu.map(f=>f.p),...v.a])].filter(p=>p&&v.n?.[p]).sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0)),fi=[...new Set([...(R.length>1?[...R.map(q=>q.w)]:c),...T])].slice(0,2);
-  fi.sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));const AU=escoge(P,v.u,9,auto_).sort((a,b)=>a.precio-b.precio),pa=AU.slice(1).map((q,i)=>[AU[i],q]).filter(([a,b])=>b.precio<a.precio*1.6),/* un auto por paquete, de precios parecidos */L=[...(pa.length?pa[azar(pa.length)]:AU.slice(0,2)),...escoge(P,v.u,2,p=>p.tipo==='viaje')];L.push(...escoge(P,v.u,6-L.length,p=>grande(p)&&!p.tipo,L.map(p=>p.id)));if(L.length<6)return null;
+  fi.sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));const AU=escoge(P,v.u,9,p=>auto_(p)&&conVoz(p)).sort((a,b)=>a.precio-b.precio),pa=AU.slice(1).map((q,i)=>[AU[i],q]).filter(([a,b])=>b.precio<a.precio*1.6),/* un auto por paquete, de precios parecidos */L=[...(pa.length?pa[azar(pa.length)]:AU.slice(0,2)),...escoge(P,v.u,2,p=>p.tipo==='viaje'&&conVoz(p))];L.push(...escoge(P,v.u,6-L.length,p=>grande(p)&&!p.tipo&&conVoz(p),L.map(p=>p.id)));if(L.length<6)return null;
   /* reparte para que los dos paquetes valgan parecido */
   let me=null;for(let i=1;i<6;i++)for(let j=i+1;j<6;j++){const A=[0,i,j];if(['auto','viaje'].some(t=>A.filter(q=>L[q].tipo===t).length*2!==L.filter(q=>q.tipo===t).length))continue;const s=A.reduce((a,q)=>a+L[q].precio,0),t=L.reduce((a,q)=>a+q.precio,0),d=Math.abs(t-2*s);if(!me||d<me[0])me=[d,A]}
-  const mas=a=>{const o=[...a].sort((x,y)=>y.precio-x.precio);return[o[1],o[0],o[2]].map(sinP)};
+  const mas=a=>{const ra=p=>p.tipo==='auto'?2:p.tipo==='viaje'?1:0;/* primero el artículo, luego el viaje, y el auto cierra */return[...a].sort((x,y)=>ra(x)-ra(y)||x.precio-y.precio).map(sinP)};
   return{k:'paq',f:'exp',fi,pq:[mas(L.filter((_,i)=>me[1].includes(i))),mas(L.filter((_,i)=>!me[1].includes(i)))],du:null,of:[null,null],prs:[]}}
 
  const fila=r=>typeof r==='string'&&/^[0-4]{5}$/.test(r)&&new Set(r).size===5;
@@ -111,7 +113,7 @@ const G=(()=>{
   const m=v.m;if(!m)return null;const d=(now-v.t)/1000,r=resp(S,v),f=m.f;
   if(f==='pres')return{t:'Ir al juego',no:d<(m.pz.tipo?JT.auto:JT.abre+1)+TMP.cierra};
   if(f==='exp')return{t:v.e==='rul'?'Empezar la ruleta':v.e==='paq'?'Enseñar el primer premio':SALEN[m.k]?'Enseñar los artículos':'Empezar',no:d<2};
-  if(f==='sale'){const s=sale(v),u=s.i===s.n-1;return{t:!u?v.e==='paq'?'Enseñar el siguiente premio':'Enseñar el siguiente':v.e!=='paq'?SALEN[m.k]:m.pk||m.fi.length<2?'Que diga cuánto suman':'¿Lo juega o lo pasa?',no:d<(s.p.tipo==='auto'?3:1.6)}}
+  if(f==='sale'){const s=sale(v),u=s.i===s.n-1,z=voz(v,s);if(z&&d<z.listo)return{t:'El presentador lo está contando…',no:true,salta:d>1.5};return{t:!u?v.e==='paq'?'Enseñar el siguiente premio':'Enseñar el siguiente':v.e!=='paq'?SALEN[m.k]:m.pk||m.fi.length<2?'Que diga cuánto suman':'¿Lo juega o lo pasa?',no:!z&&d<(s.p.tipo==='auto'?3:1.6)}}
   if(v.e==='rul')return null;
   if(v.e==='paq'){const L=m.fi.length;if(f==='of1')return{t:L>1?'Ver el segundo paquete':'Cerrar la oferta',no:!num(r),e:'precio'};if(f==='of2')return{t:'Cerrar las ofertas',no:!num(r),e:'precio'};if(f==='cierre')return{t:'Revelar el primer paquete',no:d<1};if(f==='r1')return{t:L>1?'Revelar el segundo paquete':'Ver si ganó',no:d<JT.rev};if(f==='r2')return{t:'Ver quién ganó',no:d<JT.rev};return null}
   if(m.k==='montana')return f==='juega'?{t:'¡Que suba!',no:!num(r),e:'precio'}:f==='sube'?{t:m.cae||m.i>1?'Ver si ganó':'Siguiente artículo',no:d<sube(m)}:null;
@@ -125,8 +127,8 @@ const G=(()=>{
  const arranca=(k,now)=>({montana:{f:'juega'},plinko:{f:'precios'},tiempo:{f:'juega',hasta:now+61500},reloj:{f:'juega',hasta:now+46500},zona:{f:'sube',ini:now+2200},melon:{f:'elige'},golf:{f:'ordena'}}[k]);
  const sube=m=>1+(m.pos-m.de)*JT.paso+(m.cae?2.2:.6);
  /* Lo que pasa al tocarlo */
- function sigue(S,v,P,now){
-  const m=v.m,b=boton(S,v,now);if(!b||b.no)return null;const f=m.f,r=resp(S,v),pr=q=>de(P,q.id),con=x=>({m:{...m,...x}}),fin=(g,va,x={})=>({m:{...m,...x,f:'fin',g,va},tot:suma(v,m.p,va)});
+ function sigue(S,v,P,now,salta){
+  const m=v.m,b=boton(S,v,now);if(!b||b.no&&!(salta&&b.salta))return null;const f=m.f,r=resp(S,v),pr=q=>de(P,q.id),con=x=>({m:{...m,...x}}),fin=(g,va,x={})=>({m:{...m,...x,f:'fin',g,va},tot:suma(v,m.p,va)});
   if(f==='pres')return con({f:'exp'});
   if(f==='exp'){if(v.e==='rul')return con({f:'tira'});if(v.e==='paq')return con({f:'sale',pk:0,vi:0});return con(SALEN[m.k]?{f:'sale',vi:0}:arranca(m.k,now))}
   if(f==='sale'){const s=sale(v);if(s.i<s.n-1)return con({vi:s.i+1});if(v.e!=='paq')return con(arranca(m.k,now));return m.pk?con({f:'of2'}):m.fi.length>1?con({f:'ve1'}):con({f:'of1',du:m.fi})}
@@ -145,6 +147,6 @@ const G=(()=>{
  /* Qué sigue al terminar lo que se está jugando. rondas: 3 o 6 */
  const luego=(v,rondas)=>v.e==='gana'?'mesa':v.e==='j'&&v.m.f==='fin'?(v.r%3===0?'rul':'ronda'):v.e==='rul'&&v.m.f==='fin'?(v.r>=rondas?'paq':'ronda'):v.e==='paq'&&v.m.f==='fin'?'fin':'';
  const ORDEN=['montana','plinko','tiempo','reloj','zona','melon','golf'],quedan=v=>{const ya=v.js||[],q=ORDEN.filter(k=>!ya.includes(k));return q.length?q:ORDEN.filter(k=>k!==ya.at(-1))};
- return{sale,turno,resp,pide,arma,usa,auto,boton,sigue,luego,quedan,ORDEN,armaRuleta,armaPaquete,sube,atril,tot100,num,revuelve,falso,escoge,apunta};
+ return{sale,voz,turno,resp,pide,arma,usa,auto,boton,sigue,luego,quedan,ORDEN,armaRuleta,armaPaquete,sube,atril,tot100,num,revuelve,falso,escoge,apunta};
 })();
 if(typeof module!=='undefined')module.exports={G,JN,JR,JT,RUEDA,CASILLAS,FILAS,LINEA,TINO};

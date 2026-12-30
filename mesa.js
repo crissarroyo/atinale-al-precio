@@ -29,7 +29,7 @@ const Mesa=(()=>{
   return{}}
  const lista=L=>`<div class="tres">${L.map(p=>`<div ${toque(p)}><img src="${p.foto}?v=${window.VERF}" alt=""><b>${esc(p.nombre)}</b><small>${esc(Ficha.uno(p.id))}</small>${ver}</div>`).join('')}</div>`;
  /* Lo que se está enseñando, uno por uno */
- const ensena=v=>{const s=G.sale(v);return`<p class="dice">${v.e==='paq'?`${v.m.fi.length>1?`Paquete ${v.m.pk+1}, premio`:'Premio'}`:'Artículo'} <b>${s.i+1} de ${s.n}</b></p>${tarj(s.p,'',4)}<p class="tip cen">Tócalo para ver todos sus detalles.</p>${s.i?lista(s.L.slice(0,s.i)):''}`};
+ const ensena=(v,d)=>{const s=G.sale(v),z=G.voz(v,s);if(z&&d<z.gr)return`<p class="turno ya"><small>${v.m.fi.length>1?`Paquete ${v.m.pk+1}`:'El Gran Paquete'}</small><b>${['Primer','Segundo','Tercer'][s.i]} premio</b></p><p class="dice cen">Mira la tele…</p>${s.i?lista(s.L.slice(0,s.i)):''}`;return`<p class="dice">${v.e==='paq'?`${v.m.fi.length>1?`Paquete ${v.m.pk+1}, premio`:'Premio'}`:'Artículo'} <b>${s.i+1} de ${s.n}</b></p>${tarj(s.p,'',4)}<p class="tip cen">Tócalo para ver todos sus detalles.</p>${s.i?lista(s.L.slice(0,s.i)):''}`};
  /* Lo que toca un dedo mientras escoge. Devuelve la respuesta cuando ya está completa */
  function toca(id,h){
   const[k,a,b]=id.split('.'),m=h.v.m;
@@ -43,7 +43,7 @@ const Mesa=(()=>{
  function cuenta(h){
   const{S,v,d,N,Y}=h,m=v.m,f=m.f,g=p=>p===Y?'tú':N(p);
   if(v.e==='rul'){if(f==='exp')return'<p class="dice">Ahora sigue la ruleta</p>';const p=m.ord[m.i];if(f==='fin')return`<p class="turno ya"><small>Va al Gran Paquete</small><b>${m.w===Y?'¡Tú!':N(m.w)}</b></p>`;return`<p class="dice">${f==='gira'?(d<JT.gira?'Está girando la rueda…':`${N(p)} lleva <b>${G.tot100(m.ti[p])}</b>`):`Le toca a <b>${N(p)}</b>`}</p>`}
-  if(f==='sale')return ensena(v);
+  if(f==='sale')return ensena(v,h.d);
   if(v.e==='paq'){const ve=f==='ve1'||f==='of1'||f==='of2'?lista(m.pq[f==='of2'?1:0]):'';if(f==='exp')return`<p class="dice">${m.fi.map(p=>`<b>${N(p)}</b>`).join(' y ')} ${m.fi.length>1?'juegan':'juega'} por el Gran Paquete</p>`;
    if(f==='fin')return m.w?`<p class="turno ya"><small>${m.doble?'¡Los dos paquetes!':'Ganó el Gran Paquete'}</small><b>${m.w===Y?'¡Tú!':N(m.w)}</b></p><p class="dice">Se lleva <b>${pesos(m.va)}</b></p>`:'<p class="dice">Nadie se lleva el Gran Paquete</p>';
    if(m.du)return m.du.slice(0,m.fi.length).map((p,i)=>`<p class="dice">${N(p)}: ${m.of[i]!=null?`dijo <b>${pesos(m.of[i])}</b>`:'paquete '+(i+1)}${m.prs[i]!==undefined?`, cuesta <b>${pesos(m.prs[i])}</b>`:''}</p>`).join('')+(f==='of1'||f==='of2'?`<p class="dice"><b>${N(G.turno(v))}</b> le pone precio a su paquete</p>`:'')+ve;return f==='ve1'?`<p class="dice"><b>${N(G.turno(v))}</b> escoge si juega el primer paquete o lo pasa</p>${ve}`:''}
@@ -68,7 +68,7 @@ const Mesa=(()=>{
   const mia=p===Y&&!!q&&!A,sin=p&&!S.gente?.[p]?.u,yo=A&&p&&!!q&&(sin||h.org&&por===p||p===Y);
   if(mia||yo){const x=control(h,p,mia||p===Y);c=(yo?`<p class="cel-t">${h.mono(p)}<span>Contestas por <b>${h.N(p)}</b></span></p>`:'')+(x.c||'');t=x.t||'';a=x.a||'';if(yo&&!sin&&p!==Y)o='<button class="lig" data-por="">Que conteste en su celular</button>'}
   else if(A&&p&&q)c=celu(h,p,q);else if(!(A&&['pres','exp','sale'].includes(m.f)))c=cuenta(h);
-  if(A){const b=G.boton(S,v,now);if(b&&b.no&&b.e){if(!yo)a=`<p class="esp">Esperando a ${h.N(p)}</p>`}else if(b)a=(q==='num'||!a?'':a)+h.B('m',b.t,'xl',b.no)}
+  if(A){const b=G.boton(S,v,now);if(b&&b.no&&b.e){if(!yo)a=`<p class="esp">Esperando a ${h.N(p)}</p>`}else if(b)a=(q==='num'||!a?'':a)+h.B('m',b.t,'xl',b.no)+(b.salta?h.B('callar','Saltar la voz','lig'):'')}
   return{c,t,a,o,yo}}
  /* Lo que ha ganado cada quien */
  const premios=(v,N,mono)=>{const T=Object.entries(v.tot).sort((a,b)=>b[1]-a[1]);return T.length?`<section class="caja"><h2>${v.e==='fin'?'Lo que ganaron':'Lo que llevan ganado'}</h2><ul class="res">${T.map(([p,n])=>`<li>${mono(p)}<span>${N(p)}</span><b>${pesos(n)}</b></li>`).join('')}</ul></section>`:''};
