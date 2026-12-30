@@ -48,7 +48,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 
 - `foro3d.js`: el escenario, el telón, el producto, la etiqueta del precio y los papelitos. Se usa con `creaForo(lienzo)`, luego `pone(producto, imagen)`, `tamano(...)` y `pinta(estado, segundos)` en cada cuadro.
 - `foro/`: las figuras y su luz ya calculada. El aparato no calcula luces, solo las muestra. Los `plano-*.webp` son para los aparatos sin 3D.
-- `productos.js`: la lista de productos. Son de Chedraui, con su precio normal de diciembre de 2026.
+- `productos.js`: la lista de productos. Son 88, de Chedraui, con su precio normal de diciembre de 2026.
 - `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
   - `recorta.py` quita el fondo de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
   - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.
