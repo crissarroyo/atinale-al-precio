@@ -35,7 +35,7 @@ const Guion=(()=>{
    reloj:{juega:()=>['¡Corre! Acomoda los precios y jala la palanca.',m.ac===null?'':`Tiene ${m.ac} bien. ¡Cambia otros!`]},
    zona:{sube:()=>['La ventana va subiendo… ¿Ya? ¿Ya?','¡Tú dices «alto»!'],alto:()=>['¡Alto! ¿Habrá quedado adentro?']},
    melon:{elige:()=>[`¿Cuánto cuesta: ${pesos(m.op?.m)} o ${pesos(m.op?.s)}?`,'¿Con melón o con sandía?']},
-   golf:{ordena:()=>['Del más barato al más caro. ¿Cuál va primero?'],revisa:()=>[`Vamos a ver cuántos acomodó bien.`],tira:()=>[m.ti?'¡Queda un tiro! Con calma.':'Es tu tiro. ¡Dale cuando pase por lo verde!'],rueda:()=>['¡Ahí va la bolita!']}}[m.k]?.[f]?.()||[]).filter(Boolean)}
+   golf:{ordena:()=>['Del más barato al más caro. ¿Cuál va primero?'],revisa:()=>[d<JT.fila*(Math.min(4,m.li)+1)+.8?'Vamos a ver cuántos acomodó bien.':!m.li?'Ninguno en su lugar. Tira desde la orilla.':`¡${m.li===1?'Uno seguido':m.li+' seguidos'}! ${m.li>3?'Tira de cerquita':'Tira desde la raya '+m.li}.`],tira:()=>[m.ti?'¡Queda un tiro! Con calma.':'Es tu tiro. ¡Dale cuando pase por lo verde!'],rueda:()=>[d<JT.rueda+.3?'¡Ahí va la bolita!':m.den?'¡Entró! ¡Se lleva el auto!':m.ti>1?'No entró. ¡Un aplauso por el intento!':'No entró, ¡pero queda un tiro!']}}[m.k]?.[f]?.()||[]).filter(Boolean)}
 
  /* Los precios, siempre a la vista de quien dirige */
  const tj=(p,pr,ex='')=>`<div class="sec1"><img src="${p.foto}?v=${window.VERF}" alt=""><div><span>${esc(p.nombre)}</span><b>${pesos(pr)}</b>${ex}</div></div>`,rg=(p,pr)=>`<li><img src="${p.foto}?v=${window.VERF}" alt=""><span>${esc(p.nombre)}</span><b>${pesos(pr)}</b></li>`;

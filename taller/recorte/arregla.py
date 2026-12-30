@@ -27,7 +27,7 @@ for p in glob.glob(D+'m/*.png'):
 E3=np.ones((3,3),np.uint8)
 for n in 'zucaritas nintendo-switch-2 galletas-marias galletas-chokis galletas-saladitas galletas-oreo galletas-principe galletas-canelitas galletas-emperador choco-krispis monopoly'.split():W(n,suave(cv2.erode(casco(color(n,40)),E3,iterations=2).astype(float)))
 # caja del PS5: esquinas a mano; consola y control de la mascara
-n='playstation-5';m=M(n);m[:,:640]=0;W(n,np.maximum(m,poli([(57.3,353.3),(113.3,324),(606.3,346.7),(606.3,766.3),(114.7,774.5),(57.3,762.7)],1)))
+n='playstation-5';W(n,poli([(57.3,353.3),(113.3,324),(606.3,346.7),(606.3,766.3),(114.7,774.5),(57.3,762.7)],1))   # solo la caja, que se ve más grande
 n='xbox-series-s';m=M(n);m[:,600:]=0;m[:540]=0
 W(n,np.maximum(m,poli([(308.5,81.5),(450,53.5),(811.5,124.5),(808.5,580),(800,1001),(660,1049),(310.5,941)],1)))
 # huevo: huevos y etiqueta opacos, plastico transparente alrededor

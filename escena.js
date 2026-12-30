@@ -13,7 +13,7 @@ const Escena=(()=>{
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
  /* Lo que se ve en la mesa de juegos: solo el premio sale en el foro; lo demás, en su propio escenario */
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=39'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=40'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
  const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.2:-.2),[3.0,4.05,2.1][r]??3,r]};
@@ -28,7 +28,7 @@ const Escena=(()=>{
   if(!juega){G.slice(0,24).forEach((x,i,a)=>{const[X,Z,r]=fila(i,a.length);puesta(x.p,{x:X*1.04,y:0,z:Z,e:.84,g:0,r})});return L}
   /* al que va subiendo se le deja en su lugar hasta que se dice su nombre */
   const tar=v.e==='sube'&&v.i!=null?(v.az?TMP.sorteo:TMP.llama):0,espera=v.e==='sube'&&v.i!=null&&d<tar?v.a[v.i]:null,ganó=v.e==='gana'&&d>TMP.gana+.4;
-  en.forEach((p,i)=>{if(!p||p===espera)return;if(ganó&&p===v.w)return puesta(p,{x:-1.38,y:.33,z:0,e:.9,g:.2,fiesta:1,arco:2.4});puesta(p,{x:F.XA[i],y:.45,z:2.75,e:.9,g:0,arco:2.6,feliz:v.e==='gana'&&p===v.w&&d>TMP.gana-1})});
+  en.forEach((p,i)=>{if(!p||p===espera)return;if(ganó&&p===v.w)return puesta(p,{x:0,y:0,z:2.7,e:.8,g:0,fiesta:1,arco:2.4});puesta(p,{x:F.XA[i],y:.45,z:2.75,e:.9,g:0,arco:2.6,feliz:v.e==='gana'&&p===v.w&&d>TMP.gana-1})});
   const re=G.filter(x=>!en.includes(x.p)||x.p===espera),N=Math.min(20,re.length),fuera=v.e!=='sube';re.slice(0,20).forEach((x,i)=>{const[X,Z]=publico(i,N);puesta(x.p,fuera?{x:X+(X<0?-9:9),y:0,z:Z,e:.62,g:Math.PI,lejos:1}:{x:X,y:0,z:Z,e:.62,g:Math.PI})});return L}
  function mueve(L,dt,t,d,v){
   const vi=new Set(),out=[],re=v.e==='sube'&&v.az&&d<TMP.sorteo-.3&&v.lis?Q.reel(v.lis,v.a[v.i],d):null;
@@ -71,7 +71,7 @@ const Escena=(()=>{
   else if(v.e==='fin'){const T=Object.entries(v.tot).sort((a,b)=>b[1]-a[1]),w=v.gp||T[0]?.[0];h=w?`${v.gp?'Ganó el Gran Paquete y se lleva':'Quien más ganó se lleva'} ${pesos(v.tot[w]||0)}<b>¡${N(w)}!</b>`:'<b>¡Gracias por jugar!</b>';c='gana'}
   if(v.e==='j'&&v.m.f==='pres'&&!Salas.esta){const t=v.m.pz.tipo;if(t&&dd>({auto:1.5,viaje:1.4}[t])&&dd<({auto:7.7,viaje:5.6}[t])){h=t==='auto'?`Juega por<b>${'¡Un autooooo!'.split('').map((x,i)=>x===' '?' ':`<i style="animation-delay:${[0,.12,.55,0,1.05,1.4,1.8,1.95,2.15,2.35,2.55,2.75,2.95][i]}s">${x}</i>`).join('')}</b>`:'Juega por<b>¡Un viaje!</b>';c='gana'}else if(dd<(t?1.2:2.2)){h=`${N(v.m.p)} va a jugar<b>${JN[v.m.k]}</b>`;c='gira'}}else if(v.m&&v.m.f!=='pres'){const l=Salas.letrero();if(l){h=l[0];c=l[1]}}
   if(h&&v.e!=='sube'){ve($('ficha'),false);ve($('van'),false)} /* el letrero grande necesita todo el ancho */
-  const N_=h.match(/<b[^>]*>(.*?)<\/b>/)?.[1].replace(/<[^>]+>/g,'')||'';if(h)set(g,N_.length>15?h.replace('<b>','<b class="lar">'):h);ve(g,!!h,h?c+(v.m&&v.m.f!=='pres'&&c!=='baja'?' sala':' foro'):g.className.replace(/ ?ve/,''));
+  const N_=h.match(/<b[^>]*>(.*?)<\/b>/)?.[1].replace(/<[^>]+>/g,'')||'';if(h)set(g,N_.length>15?h.replace('<b>','<b class="lar">'):h);ve(g,!!h,h?c+(v.m&&v.m.f!=='pres'&&c!=='baja'?' sala':' foro'+(v.e==='sube'?' medio':v.m||v.e==='fin'?'':' alto')):g.className.replace(/ ?ve/,''));
   /* Nombres debajo de cada monito */
   const B=$('nombres'),L=v.e&&v.e!=='fin'?[]:G,r=rem(),ox=F.plano?(ancho()-192*r)/2:0,oy=F.plano?(alto()-108*r)/2:0,k=L.map(q=>q.k+q.n+(q.yo?1:0)).join('|');
   if(B._k!==k){B._k=k;B.innerHTML=L.map(q=>`<b class="${q.yo?'yo':''}" style="font-size:${Math.min(2.15,19/Math.max(...String(q.n).split(' ').map(w=>w.length))).toFixed(2)}rem">${esc(q.n)}</b>`).join('')}
