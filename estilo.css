@@ -20,7 +20,7 @@ label{display:block;font-size:16px}.cen{text-align:center}.tip{font-size:15px;li
 .dos2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mal{color:#fff;background:#b0124a;border-radius:12px;padding:10px 14px;text-align:center;font-size:16px;line-height:1.3}.mal:empty{display:none}
 /* Monitos: diez caras por diez colores en una sola imagen */
-.mono{display:inline-block;flex:none;width:34px;height:51px;background:url(foro/monitos.webp?v=4) 0 0/1000% 1000%}.mono.gd{width:112px;height:168px}
+.mono{display:inline-block;flex:none;width:34px;height:51px;background:url(foro/monitos.webp?v=5) 0 0/1000% 1000%}.mono.gd{width:112px;height:168px}
 .salta{display:block;margin:6px auto -4px;animation:salta 1.7s cubic-bezier(.3,0,.6,1) infinite;transform-origin:50% 100%}@keyframes salta{0%,56%,100%{transform:none}8%{transform:scale(1.08,.9)}28%{transform:translateY(-26px) scale(.97,1.04)}46%{transform:scale(1.07,.92)}}
 /* Entrada */
 .ini{min-height:calc(100vh - 60px);min-height:calc(100svh - 40px - var(--t) - var(--b));display:flex;flex-direction:column;justify-content:center;gap:18px}
@@ -29,7 +29,7 @@ label{display:block;font-size:16px}.cen{text-align:center}.tip{font-size:15px;li
 .ini form{display:grid;gap:10px}.ini label{font-size:19px;text-align:center}.ini input{min-height:60px;font-size:22px;font-weight:900;text-align:center}.ini .cod4{letter-spacing:.22em;text-transform:uppercase}.ini form .xl{margin-top:4px}
 .o{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;color:var(--lila);font-size:15px}.o::before,.o::after{content:"";height:2px;background:#4b3aa8}
 .escoge{display:flex;justify-content:center;align-items:center;gap:18px}.escoge button{width:54px;min-height:54px;padding:0 0 5px;font-size:34px;line-height:1;border-radius:50%}
-.tonos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin:-2px 0 2px}.tonos button{min-height:44px;padding:0;border-radius:0;background-clip:content-box!important;box-shadow:none;position:relative;font-size:0;-webkit-mask:radial-gradient(circle at 50% 50%,#000 0 13px,#0000 13.5px);mask:radial-gradient(circle at 50% 50%,#000 0 13px,#0000 13.5px)}.tonos button[aria-pressed=true]{-webkit-mask:none;mask:none;background:none!important}.tonos button[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid #fff}
+.tonos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin:-2px 0 2px}.tonos button{min-height:44px;padding:0;border-radius:0;box-shadow:none;background:radial-gradient(circle,var(--c) 0 12.5px,#0000 13.5px)}.tonos button[aria-pressed=true]{background:radial-gradient(circle,var(--c) 0 10.5px,#0000 11.5px 13px,#fff 14px 16px,#0000 17px)}
 /* Cabecera */
 .cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:12px}.cab h1{font-weight:900;font-size:clamp(16px,4.7vw,21px);line-height:1;color:var(--oro);white-space:nowrap}
 .cab .rol{justify-self:start;min-height:44px;padding:4px 11px;background:var(--mora);box-shadow:none;border-radius:99px;color:#fff;font-size:clamp(11px,3.1vw,13.5px);white-space:nowrap}.cab .ay{justify-self:end;width:44px;min-height:44px;padding:0;border-radius:50%;font-size:21px;background:var(--mora);color:#fff;box-shadow:none}
@@ -43,7 +43,9 @@ label{display:block;font-size:16px}.cen{text-align:center}.tip{font-size:15px;li
 /* Mientras se escribe el precio, la foto deja lugar al teclado */
 .tec .prod{padding:8px 12px}.tec .prod img{height:clamp(72px,12vh,120px)}.tec .prod{grid-template-columns:minmax(0,30%) minmax(0,1fr)}
 .acc{display:grid;gap:10px}.quienes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.quienes button{display:flex;align-items:center;gap:8px;font-size:16px;min-height:58px;padding:3px 14px 3px 8px;background:var(--tinta);color:#fff;box-shadow:none;border:2px solid #4b3aa8;max-width:100%}.quienes button.on{background:var(--oro);color:var(--tinta);border-color:#fff}.quienes small{color:#7ff0ea;font-size:13px}
-.e-nada .acc,.e-sube .acc{position:sticky;z-index:2;bottom:calc(64px + var(--b));margin:0 -14px;padding:14px 14px 12px;background:linear-gradient(#0a082600,#0a0826 18px)}
+/* Mientras se llama gente, los botones quedan siempre abajo, a la mano */
+#ju.dir.e-nada,#ju.dir.e-sube,#ju.e-nada{display:flex;flex-direction:column;min-height:calc(100vh - 176px - var(--t) - var(--b));min-height:calc(100svh - 176px - var(--t) - var(--b))}.dir.e-nada .acc,.dir.e-sube .acc{order:9;margin-top:auto;position:sticky;z-index:2;bottom:calc(74px + var(--b))}
+#ju.e-nada:not(.dir){justify-content:center;gap:20px}#ju.e-nada:not(.dir) .mono.gd{width:150px;height:225px}
 .bajar{text-align:center}
 /* Etiqueta del precio y teclado */
 .tag{position:relative;background:var(--oro);color:var(--tinta);text-align:center;padding:12px 26px 12px;clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%,0 26px);border-radius:0 0 14px 14px}.tag small{display:block;font-size:15px}.tag b{display:block;font-weight:900;font-size:clamp(40px,13vw,60px);line-height:1.04;letter-spacing:-.02em;white-space:nowrap}.tag .va{opacity:.32}.tag.ya{background:var(--turq);color:#062e3b}.tag.pre{background:var(--crema);color:#c40d4a;padding:18px 20px}.tag.pre small{color:var(--tinta)}

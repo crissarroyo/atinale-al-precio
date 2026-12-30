@@ -58,7 +58,7 @@ function pinta(){
 const LOGO='<h1 class="logo"><i class="dia"></i><span>Atínale<small>al precio</small></span></h1>';
 const cab=()=>`<header class="cab"><button class="rol" data-hoja="rol" aria-label="Cambiar cómo entraste">${ROL[rol]}</button><h1>Atínale al precio</h1><button class="ay" data-hoja="ay" aria-label="Ayuda">?</button></header>`;
 const pideHTML=()=>rol!=='org'?'':Q.piden(S).slice(0,1).map(x=>`<div class="pide"><p><b>${esc(x.n)}</b> quiere presentar</p><div class="dos2"><button data-ac="acepta" data-p="${x.p}">Aceptar</button><button class="sec" data-ac="niega" data-p="${x.p}">Ahora no</button></div></div>`).join('');
-const escoge=()=>`<div class="escoge"><button type="button" data-ac="mono" data-d="-1" aria-label="Monito anterior">‹</button>${monito(mono,'gd')}<button type="button" data-ac="mono" data-d="1" aria-label="Monito siguiente">›</button></div><div class="tonos" role="group" aria-label="Color">${TONO.map((c,i)=>`<button type="button" data-ac="tono" data-c="${i}" style="background:${c}" aria-label="Color ${i+1}" aria-pressed="${(mono/10|0)===i}"></button>`).join('')}</div>`;
+const escoge=()=>`<div class="escoge"><button type="button" data-ac="mono" data-d="-1" aria-label="Monito anterior">‹</button>${monito(mono,'gd')}<button type="button" data-ac="mono" data-d="1" aria-label="Monito siguiente">›</button></div><div class="tonos" role="group" aria-label="Color">${TONO.map((c,i)=>`<button type="button" data-ac="tono" data-c="${i}" style="--c:${c}" aria-label="Color ${i+1}" aria-pressed="${(mono/10|0)===i}"></button>`).join('')}</div>`;
 const TONO=['#e8175d','#ffb515','#0fb9b4','#7a45f0','#ff6b1a','#2f7bff','#5cc42e','#ff7ac2','#f4ead2','#8fd6f7'];
 const V={
  carga(){set(app,`<div class="ini">${LOGO}<p class="cen tip">Conectando…</p></div>`)},
@@ -93,7 +93,7 @@ const elSig=v=>{const L=libres(v);if(!L.length)return null;let p=L.find(q=>q.id=
 const vePantalla=n=>'$'+(n?Number(n).toLocaleString('en-US'):'');
 /* Teclado para escribir un precio. p: de quién es */
 const teclado=(v,p,mia)=>{const n=tec.n;return`<div class="tag"><small>${mia?'Tu precio':'Precio de '+esc(Q.nom(S,v,p))}</small><b class="${n?'':'va'}">${n?vePantalla(n):'$0'}</b></div><div class="tecl" role="group" aria-label="Teclado">${[1,2,3,4,5,6,7,8,9,'x',0,'ok'].map(k=>k==='x'?'<button class="bo" data-k="x" aria-label="Borrar">⌫</button>':k==='ok'?`<button class="ok" data-k="ok" ${!+n||ocup?'disabled':''}>Enviar</button>`:`<button data-k="${k}">${k}</button>`).join('')}</div>`};
-const producto=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=4" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
+const producto=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=5" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
 function partida(){
  const v=Q.j(S),J0=rol==='org',A=mando()&&rol!=='part',e=v.e,x=v.x,P=Q.pres(S),d=v.t?Math.max(0,(now()-v.t)/1000):99,Y=yo(),en=Q.en(v),mio=en.includes(Y),N=p=>esc(Q.nom(S,v,p)),R=e==='prod'?Q.resp(S,v):{},c0=Q.cfg(S);
  if(!$('ju'))app.innerHTML=`${cab()}<div id="ju-p"></div><div id="ju"><div id="ju-r"></div><div id="ju-x"></div><div id="ju-t"></div><div id="ju-a" class="acc"></div><div id="ju-o"></div></div>`;
