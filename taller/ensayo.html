@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es-MX"><head><meta charset="utf-8"><title>Ensayo de Atínale al precio</title><meta name="robots" content="noindex">
 <style>body{margin:0;background:#222;color:#fff;font:14px sans-serif;overflow:hidden}iframe{position:absolute;border:0;transform-origin:0 0;background:#000}
-#tv{left:0;top:0;width:1280px;height:720px;transform:scale(.66)}#di{left:850px;top:0;width:390px;height:844px;transform:scale(.8)}#ju{left:0;top:480px;width:390px;height:844px;transform:scale(.4)}#bo{left:170px;top:480px;width:600px;height:300px;transform:scale(.7)}
-#ba{position:absolute;left:600px;top:485px}button,input{font-size:15px;margin:2px}body.j #ju{transform:scale(.8);left:530px;top:0;z-index:2}body.t #tv{transform:scale(1);z-index:3}</style></head>
-<body><iframe id="tv" title="tele"></iframe><iframe id="di" title="dirige"></iframe><iframe id="ju" title="juega"></iframe><iframe id="bo" title="bots"></iframe>
-<div id="ba"><button id="ir">Abrir celulares</button><button id="solo">Avanza solo: no</button><button id="bt">Tele grande</button><button id="bj">Jugador grande</button><p id="q"></p></div>
+html,body{height:700px}#tv{left:0;top:0;width:1280px;height:720px;transform:scale(.66)}#di{left:850px;top:0;width:390px;height:844px;transform:scale(.8)}#ju{left:0;top:480px;width:390px;height:844px;transform:scale(.4)}#bo{left:170px;top:480px;width:600px;height:900px;transform:scale(.24)}
+#ba{position:absolute;left:330px;top:485px;width:500px}button,input{font-size:15px;margin:2px}body.j #ju{transform:scale(.8);left:530px;top:0;z-index:2}body.t #tv{transform:scale(1);z-index:3}</style></head>
+<body><iframe id="tv" aria-hidden="true" title="tele"></iframe><iframe id="di" aria-hidden="true" title="dirige"></iframe><iframe id="ju" aria-hidden="true" title="juega"></iframe><iframe id="bo" aria-hidden="true" title="bots"></iframe>
+<div id="ba"><button id="ir">Abrir celulares</button><button id="solo">Avanza solo: no</button><button id="ver">Leer pantallas</button><button id="bt">Tele grande</button><button id="bj">Jugador grande</button><p id="q"></p><ol id="lo" style="font-size:11px;columns:2;max-height:120px;overflow:auto"></ol></div>
 <script>
 /* Una partida completa en una sola pantalla: la tele, quien dirige, una persona que juega y los bots, todos con la base de verdad */
 const $=i=>document.getElementById(i),d=i=>$(i).contentDocument;let solo=false,ult='',t0=0;
@@ -14,6 +14,21 @@ $('ir').onclick=async()=>{const cod=JSON.parse(localStorage.getItem('atinale-tel
  const h=await(await fetch('../index.html')).text(),x=d('ju');x.open();x.write(h.replace(/<head>/i,'<head><base href="../"><script>window.OTRO="ensayo";for(const k of["getItem","setItem","removeItem"]){const f=Storage.prototype[k];Storage.prototype[k]=function(a,...b){return f.call(this,"ensayo-"+a,...b)}}<\/script>'));x.close()};
 $('solo').onclick=()=>{solo=!solo;$('solo').textContent='Avanza solo: '+(solo?'sí':'no')};
 $('bt').onclick=()=>document.body.classList.toggle('t');$('bj').onclick=()=>document.body.classList.toggle('j');
-/* Toca el botón grande de quien dirige cuando lleva seis segundos disponible */
-setInterval(()=>{const b=solo&&[...d('di').querySelectorAll('button.xl:not([disabled])')].find(b=>b.offsetParent);if(!b){ult='';return}const k=b.textContent;if(k!==ult){ult=k;t0=Date.now()}else if(Date.now()-t0>6000){$('q').textContent=k;ult='';b.click()}},500);
+$('ver').onclick=()=>{for(const i of['tv','di','ju','bo']){const o=$(i).hasAttribute('aria-hidden');o?$(i).removeAttribute('aria-hidden'):$(i).setAttribute('aria-hidden','true')}};
+const anota=t=>{const l=document.createElement('li');l.textContent=t;$('lo').prepend(l)},ve=b=>!b.disabled&&b.offsetParent&&!b.closest('[hidden],[inert]');
+for(const i of['tv','di','ju','bo'])$(i).addEventListener('load',()=>{try{$(i).contentWindow.addEventListener('error',e=>anota('FALLA '+i+': '+e.message));$(i).contentWindow.addEventListener('unhandledrejection',e=>anota('FALLA '+i+': '+(e.reason?.message||e.reason)))}catch(e){}});
+/* Toca el botón grande de quien dirige cuando lleva unos segundos disponible */
+const dir=()=>{const b=[...d('di').querySelectorAll('button.xl')].find(ve);if(!b||/falta/.test(b.textContent)){ult='';return}const k=b.textContent;if(k!==ult){ult=k;t0=Date.now()}else if(Date.now()-t0>5000){$('q').textContent=k;ult='';b.click();if(!/Empezar|otra partida/.test(k))return;solo=!/otra partida/.test(k)}};
+/* Quien juega contesta tocando sus propios botones, con precios parecidos a los de verdad */
+let ya=0;const az=n=>Math.floor(Math.random()*n),dor=t=>new Promise(r=>setTimeout(r,t));
+const jug=async()=>{if(ya)return;ya=1;try{const D=d('ju'),M=s=>[...D.querySelectorAll(s)].filter(ve),m=M('button[data-m]'),k=M('[data-k]'),PR=$('tv').contentWindow.PRODUCTOS||[],pr=q=>PR.find(p=>q?.textContent.includes(p.nombre))?.precio;
+ if(k.length&&!/Mandaste/.test(D.querySelector('main').textContent)){await dor(3000);const n=Math.max(1,Math.round((pr(D.querySelector('main'))||9000)*(.75+.27*Math.random())));for(const c of String(n)){M(`[data-k="${c}"]`)[0]?.click();await dor(150)}M('[data-k="ok"]')[0]?.click();anota('El jugador escribió '+n);await dor(2500);return}
+ if(!m.length||m.some(b=>b.dataset.m.startsWith('res.')&&b.classList.contains('on')))return;const g=x=>M('button[data-m]').filter(b=>b.dataset.m.startsWith(x));await dor(2500);
+ if(g('dos.').length){for(let i=0;i<4;i++){const q=g('dos.'+i+'.');q[az(q.length)]?.click();await dor(300)}g('mdos')[0]?.click()}
+ else if(g('fi.').length){for(let i=0;i<5;i++){g('fi.'+i)[0]?.click();await dor(300)}g('mfi')[0]?.click()}
+ else if(g('col.').length){g('col.')[az(9)]?.click();await dor(300);g('mcol')[0]?.click()}
+ else if(g('cam.').length){const i=az(4);g('cam.')[i]?.click();await dor(300);g('cam.')[(i+1+az(3))%4]?.click();await dor(300);g('mor')[0]?.click()}
+ else if(/putt|alto/.test(m[0]?.dataset.m)){await dor(az(4000));M('button[data-m]')[0]?.click()}
+ else M('button[data-m]')[az(m.length)]?.click();anota('El jugador contestó '+(m[0]?.dataset.m||''));await dor(1500)}catch(e){}finally{ya=0}};
+setInterval(()=>{if(solo){dir();jug()}},500);
 </script></body></html>
