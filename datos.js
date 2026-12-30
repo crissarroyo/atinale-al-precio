@@ -90,7 +90,7 @@ async function abreBase(conf){
 }
 /* Quien quiere dirigir desde su celular da la clave que enseña la tele. La tele la revisa y le pasa el control: nadie más puede tomarlo */
 const pideLlave=(db,j,c)=>db.update(j,{['gente/'+db.uid()]:{n:'#'+c,u:db.uid(),t:TS}});
-const revisaLlaves=(S,yo,clave)=>{if(!S||S.org!==yo||S.tv!==yo)return null;const L=Q.llaves(S);if(!L.length)return null;const u={},ok=L.filter(x=>x.c===clave).sort((a,b)=>a.t-b.t)[0];for(const x of L)u['gente/'+x.p]=null;if(ok){u.org=ok.p;u.pres=null;u['cfg/s']=JSON.stringify({r:Q.cfg(S).r})}return{u,ok:!!ok,mal:ok?0:L.length}};
+const revisaLlaves=(S,yo,clave)=>{if(!S||S.org!==yo||S.tv!==yo)return null;const L=Q.llaves(S);if(!L.length)return null;const u={},ok=L.filter(x=>x.c===clave).sort((a,b)=>a.t-b.t)[0];for(const x of L)u['gente/'+x.p]=null;if(ok){u.org=ok.p;u.pres=null;u['cfg/s']=JSON.stringify({r:Q.cfg(S).r,...(ok.p===yo?{aqui:1}:{})})}return{u,ok:!!ok,mal:ok?0:L.length}};
 /* Hace un juego nuevo con un código que nadie esté usando */
 async function juegoNuevo(db,quien){let mal;for(let i=0;i<6;i++){const j=codigo();try{if(await db.lee(j))continue;await db.crea(j,{t:TS,...quien});return j}catch(e){mal=e}}throw mal||Error('sin código')}
 /* Dibujo de un código QR como un solo trazo */

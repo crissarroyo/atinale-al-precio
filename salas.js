@@ -92,14 +92,14 @@ const Salas=(()=>{
   const[x,y,a]=GF(s,u),B=q('.bol');tr(B,`translate(${x.toFixed(2)}rem,${(y-2.1*a+(1-e)*2).toFixed(2)}rem) scale(${(a*e).toFixed(3)}) rotate(${g.toFixed(0)}deg)`);tr(q('.bso'),`translate(${(x+.6).toFixed(2)}rem,${(y-.3).toFixed(2)}rem) scale(${(a*e).toFixed(3)})`);
   const D=q('.gol'),h=f==='revisa'&&rev>tope?`<b>${m.li}</b>${m.li===1?'seguido':'seguidos'}`:f==='tira'?`Tiro<b>${m.ti+1} de 2</b>`:f==='rueda'&&d>1.8&&!m.den&&m.ti<2?'¡Casi!<b>Queda un tiro</b>':'';if(h)pon(D,h);cl(D,'ve',h)};
  /* ---- La Ruleta ---- */
- A.rul=()=>`<canvas class="rue" width="640" height="800"></canvas><div class="lru"></div><div class="tru"></div>`;
- function rueda(p){const c=q('.rue');if(!c||c._p===p)return;c._p=p;const g=c.getContext('2d'),W=640,H=800,R=396;g.fillStyle='#07051c';g.fillRect(0,0,W,H);
+ A.rul=()=>`<canvas class="rue" width="640" height="654"></canvas><div class="lru"></div><div class="tru"></div>`;
+ function rueda(p){const c=q('.rue');const le=document.fonts?.check?.('900 40px Montserrat')!==false;if(!c||c._p===p&&c._l===le)return;c._p=p;c._l=le;const g=c.getContext('2d'),W=640,H=654,R=324;g.fillStyle='#07051c';g.fillRect(0,0,W,H);
   const b=Math.round(p),D=Math.PI/10;for(let i=-5;i<=5;i++){const k=((b+i)%20+20)%20,a=(b+i-p)*D,a1=Math.max(-Math.PI/2,a-D/2),a2=Math.min(Math.PI/2,a+D/2);if(a1>=a2)continue;const y1=H/2+R*Math.sin(a1),y2=H/2+R*Math.sin(a2),n=RUEDA[k],co=Math.cos(a),an=W/2*(.955+.045*co);
    g.fillStyle=n===100?'#ffb515':n===5||n===15?'#0fb9b4':k%2?'#3a1fa0':'#e8175d';g.fillRect(W/2-an,y1,an*2,y2-y1+1);
    g.fillStyle='#fffaf0';g.fillRect(W/2-an,y2-3*co,an*2,Math.max(1,5*co));
-   if(co>.12){g.save();g.translate(W/2,H/2+R*Math.sin(a));g.scale(1,co);g.fillStyle=n===100?'#1d1456':'#fff';g.font=`900 ${n===100?112:104}px Montserrat`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,6);g.restore()}
+   if(co>.12){g.save();g.translate(W/2,H/2+R*Math.sin(a));g.scale(1,co);g.fillStyle=n===100?'#1d1456':'#fff';g.font=`900 ${n===100?96:88}px Montserrat`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,5);g.restore()}
    const s=1-co;if(s>.004){g.fillStyle=`rgba(5,3,25,${Math.min(.93,s*1.25)})`;g.fillRect(W/2-an-1,y1-1,an*2+2,y2-y1+3)}}
-  const z=g.createLinearGradient(0,H/2-150,0,H/2+90);z.addColorStop(0,'rgba(255,255,255,0)');z.addColorStop(.45,'rgba(255,255,255,.16)');z.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=z;g.fillRect(8,H/2-150,W-16,240)}
+  const z=g.createLinearGradient(0,H/2-122,0,H/2+74);z.addColorStop(0,'rgba(255,255,255,0)');z.addColorStop(.45,'rgba(255,255,255,.16)');z.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=z;g.fillRect(8,H/2-122,W-16,196)}
  M.rul=()=>{const f=m.f,T=JT.gira-.5;let p=m.idx;if(f==='gira'){const tot=m.vu*20+((m.de-m.idx)%20+20)%20,u=lim((d-.25)/T),e=u<.08?u*u*6.1:0,s=1-Math.pow(1-u,3.1);p=m.de-tot*s;const z=Math.floor(p+.5);if(on.ru!==z){on.ru=z;if(u>0&&u<1)suena('tic',820,.3)}if(u>=1)p=m.idx}rueda(p);
   const act=G.turno(v)||(f==='gira'?m.ord[m.i]:''),lle=f!=='gira'||d>JT.gira-.2,val=p2=>{const a=m.ti[p2]||[];return lle||p2!==act?a:a.slice(0,-1)};
   if(f==='gira'&&lle&&una('ll')){const t=G.tot100(m.ti[act]);t===100?fiesta(2):suena('foro',t>100?'mal':'sel',.8)}if(f==='fin'&&d>.3&&una('gw'))fiesta(1)
