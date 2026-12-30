@@ -13,19 +13,19 @@ const Escena=(()=>{
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
  /* Lo que se ve en la mesa de juegos: solo el premio sale en el foro; lo demás, en su propio escenario */
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=29'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=30'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
- const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.12:-.4),[3.0,4.05,2.1][r]??3,r]};
+ const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.2:-.2),[3.0,4.05,2.1][r]??3,r]};
  const publico=(i,n)=>{const c=10,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.0+(r%2?.35:0),7.3+r*1.1]};
- const MUESTRA=[34,1,76,8,45,59,63,22].map((a,i)=>({p:'m'+i,a}));
+ const MUESTRA=[34,1,76,8,45,63,22].map((a,i)=>({p:'m'+i,a}));
  function lugares(v,d){
-  if(!S||Q.sinDir(S)){const n=MUESTRA.length;return MUESTRA.map((q,i)=>({...q,n:'',x:(i-(n-1)/2)*1.32,y:0,z:3.4-Math.abs(i-(n-1)/2)*.10,e:.82,g:(3.5-i)*.05,turno:i,muestra:1}))}
+  if(!S||Q.sinDir(S)){const n=MUESTRA.length;return MUESTRA.map((q,i)=>({...q,n:'',x:(i-(n-1)/2)*1.24,y:0,z:3.4-Math.abs(i-(n-1)/2)*.10,e:.82,g:(3-i)*.05,turno:i,muestra:1}))}
   const G=Q.gente(S).filter(x=>x.p!==Q.pres(S)),L=[],en=v.e==='fin'?[]:v.a,juega=!!v.e&&v.e!=='fin';
   const puesta=(p,o)=>L.push({p,n:Q.nom(S,v,p),a:Q.mono(S,v,p),...o});
   if(v.e==='fin'){const W=[...new Set([v.gp,...v.fu.map(f=>f.p).sort((a,b)=>(v.tot[b]||0)-(v.tot[a]||0))])].filter(Boolean),n=Math.min(6,W.length);W.slice(0,6).forEach((p,i)=>puesta(p,{x:(i-(n-1)/2)*1.35,y:0,z:4.1,e:1,g:0,fiesta:1}));G.filter(x=>!W.includes(x.p)).slice(0,9).forEach((x,i,a)=>puesta(x.p,{x:(i-(a.length-1)/2)*.98,y:0,z:2.2,e:.6,g:0}));return L}
   if(v.e==='rul'||v.e==='paq')return L;if(v.e==='j'){const t=v.m.f==='pres'&&v.m.pz?.tipo;puesta(v.m.p,t==='auto'?{x:-2.62,y:0,z:2.75,e:.8,g:.35,fiesta:d>1&&d<7}:t?{x:-2.2,y:0,z:2.7,e:.8,g:.3,fiesta:d>1.2&&d<4.5}:{x:-1.38,y:.33,z:0,e:.9,g:.2,fiesta:d<1.2});return L}
-  if(!juega){G.slice(0,24).forEach((x,i,a)=>{const[X,Z,r]=fila(i,a.length);puesta(x.p,{x:X*1.12,y:0,z:Z,e:.84,g:0,r})});return L}
+  if(!juega){G.slice(0,24).forEach((x,i,a)=>{const[X,Z,r]=fila(i,a.length);puesta(x.p,{x:X*1.04,y:0,z:Z,e:.84,g:0,r})});return L}
   /* al que va subiendo se le deja en su lugar hasta que se dice su nombre */
   const tar=v.e==='sube'&&v.i!=null?(v.az?TMP.sorteo:TMP.llama):0,espera=v.e==='sube'&&v.i!=null&&d<tar?v.a[v.i]:null,ganó=v.e==='gana'&&d>TMP.gana+.4;
   en.forEach((p,i)=>{if(!p||p===espera)return;if(ganó&&p===v.w)return puesta(p,{x:-1.38,y:.33,z:0,e:.9,g:.2,fiesta:1,arco:2.4});puesta(p,{x:F.XA[i],y:.45,z:2.75,e:.9,g:0,arco:2.6,feliz:v.e==='gana'&&p===v.w&&d>TMP.gana-1})});
@@ -81,10 +81,10 @@ const Escena=(()=>{
  const espera_=t=>Math.floor((t-prende)/252)%2?'sala2':'sala',pista=(v,t)=>!v.e||v.e==='sube'?espera_(t):v.e==='rul'?'ruleta':v.e==='paq'||v.e==='fin'?'paquete':v.e!=='j'?'atriles':['tiempo','reloj','melon'].includes(v.m.k)||v.m.f==='pres'&&v.m.pz?.tipo?'juego':['montana','plinko','golf'].includes(v.m.k)?'sala2':'juego';
  function cuadro(){
   if(!F||!on)return;const t=performance.now()/1000,dt=Math.min(.1,ultT?t-ultT:0);ultT=t;const v=Q.j(S),d=v.t?Math.max(0,(now()-v.t)/1000):99,a=t-prende;
-  const tapa=Salas.pinta(S,v,d,now()),des=!v.e?'lobby':v.e==='sube'?'sube':['fin','j','rul','paq'].includes(v.e)?'general':'atriles';if(v.x!==pasoX){pasoX=v.x;hechos.clear();cuadro.de=cuadro.toma||des}cuadro.toma=des;const de=cuadro.de,la=k=>.27*ancho()*k;
+  const tapa=Salas.pinta(S,v,d,now()),des=!v.e?'lobby':v.e==='sube'?'sube':['fin','j','rul','paq'].includes(v.e)?'general':'atriles';if(v.x!==pasoX){pasoX=v.x;hechos.clear();cuadro.de=cuadro.toma||des}cuadro.toma=des;const de=cuadro.de,la=k=>.27*(F.plano?192*rem():ancho())*k;
   const luz=quieto?1:a<.15?.02:a<.9?.05+.18*(Math.exp(-Math.pow((a-.3)*22,2))+Math.exp(-Math.pow((a-.52)*22,2))+Math.exp(-Math.pow((a-.78)*16,2))):Math.min(1,.05+s01((a-.9)/1.3));
   const s={luz,telon:0,cerca:de===des?1:s01(d/1.7),de,a:des,foco:0,etiqueta:-1,precio:-1,brillo:-1,onda:.12,alza:.30,lado:0};s.lado=la(des==='lobby'?s.cerca:de==='lobby'?1-s.cerca:0);let sube=0,m=.3;const sin=!S||Q.sinDir(S);
-  if(sin){s.a=s.de=S?'lobby':'portada';s.cerca=1;cuadro.toma=s.a;s.rapido=1;s.haces=1;const q=S?1:0;cuadro.la=(cuadro.la??q)+(q-(cuadro.la??q))*(1-Math.exp(-dt*2.6));s.lado=la(cuadro.la);s.gx=.10*Math.sin(t*.23);m=.42}else if(!v.e||v.e==='fin')s.haces=.8;
+  if(sin){s.a=s.de=cuadro.toma='lobby';s.cerca=1;s.rapido=1;s.haces=1;s.lado=la(1);s.gx=.10*Math.sin(t*.23);m=.42}else if(!v.e||v.e==='fin')s.haces=.8;
   /* Cuando sale otro premio, primero se cierra el telón y hasta entonces se cambia lo que hay atrás */
   const cierra=v.e==='j'&&v.m.f==='pres'||v.e==='prod'&&v.vu===1;if(cuadro.xx!==v.x){cuadro.xx=v.x;cuadro.t0=cierra&&!Salas.esta&&d<1?cuadro.te||0:0}const te0=cuadro.t0||0,D=te0>.05?d-TMP.cierra:d;
   if(v.p&&(te0<=.05||D>-.1))foto(v.e==='gana'?{...v.p,...v.pr}:v.p);else if(v.e==='j'&&v.m.pz&&v.m.f==='pres'&&(te0<=.05||D>-.1))foto(v.m.pz);

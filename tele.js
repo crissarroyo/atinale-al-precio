@@ -19,7 +19,7 @@
  let luz=null;const vela=async()=>{try{if(!luz||luz.released)luz=await navigator.wakeLock.request('screen')}catch(e){}};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)vela()});
  /* Juego: se sigue el que ya tenía esta computadora o se hace uno nuevo */
- let vivo=false,ult=0;
+ let vivo=false,ult=0,listo=false;
  /* Esta computadora cuida el juego hasta que alguien da la clave; entonces le pasa el control a su celular */
  let rev=0;const cuida=async()=>{if(DENTRO||!S||!db||S.tv!==db.uid()||Date.now()-rev<400)return;const u=db.uid();
   if(!S.org){rev=Date.now();try{await db.update(J,{org:u,'cfg/s':JSON.stringify({r:Q.cfg(S).r})})}catch(e){}return}
@@ -34,11 +34,11 @@
   if(!db)return;if(!vivo)try{await nuevo()}catch(e){console.warn(e);$('inicio').hidden=false;on=false;return dice('No se pudo hacer el juego. Revisa el internet y toca otra vez.')}
   cual();pinta()}
  const dice=t=>{$('in-m').textContent=t};
- const cual=()=>{$('in-b').textContent=vivo?'Seguir con el juego '+J:'Empezar';$('in-n').hidden=!vivo;const o=$('mando').querySelector('[data-o]'),d=$('mando').querySelector('[data-d]'),mia=!!S&&S.tv===db?.uid();if(o)o.hidden=!mia||Q.sinDir(S);if(d)d.hidden=!(mia&&S.org===db.uid()&&!Q.sinDir(S));document.body.classList.toggle('elige',on&&!!S&&Q.sinDir(S));$('fin').hidden=!(on&&db&&!vivo&&!DENTRO&&Escena.prendido()&&S===null)};
+ const cual=()=>{const bus=!!J&&!listo&&!vivo;$('in-b').textContent=bus?'Un momento…':vivo?'Seguir':'Empezar';$('in-b').disabled=bus;$('in-n').hidden=!vivo;$('in-h').textContent=vivo?'Hay un juego empezado':'¡Bienvenidos!';$('in-p').innerHTML=vivo?'Código<b>'+J+'</b>':'Esta pantalla es la que todos van a ver';const o=$('mando').querySelector('[data-o]'),d=$('mando').querySelector('[data-d]'),mia=!!S&&S.tv===db?.uid();if(o)o.hidden=!mia||Q.sinDir(S);if(d)d.hidden=!(mia&&S.org===db.uid()&&!Q.sinDir(S));document.body.classList.toggle('elige',on&&!!S&&Q.sinDir(S));$('fin').hidden=!(on&&db&&!vivo&&!DENTRO&&Escena.prendido()&&S===null)};
  $('in-b').onclick=()=>{if(!document.fullscreenElement&&!con)entera();prende()};
  $('in-n').onclick=async()=>{if(!document.fullscreenElement&&!con)entera();try{await nuevo();prende()}catch(e){dice('No se pudo hacer el juego. Revisa el internet y toca otra vez.')}};
- $('in-y').onclick=()=>{const f=$('in-f');f.hidden=!f.hidden;if(!f.hidden)$('in-c').focus()};
- $('in-f').onsubmit=async e=>{e.preventDefault();const j=limpia($('in-c').value);if(j.length!==4)return dice('El código son 4 letras.');if(!db)return;dice('Buscando…');try{if(!await db.lee(j))return dice('No hay un juego con ese código.')}catch(z){return dice('No se pudo. Revisa el internet.')}dice('');$('in-c').value='';await pon(j);prende()};
+ const codigo=x=>{$('in-f').hidden=!x;$('in-a').hidden=$('in-h').hidden=$('in-p').hidden=x;dice('');if(x)$('in-c').focus()};$('in-y').onclick=()=>codigo(true);$('in-r').onclick=()=>codigo(false);
+ $('in-f').onsubmit=async e=>{e.preventDefault();const j=limpia($('in-c').value);if(j.length!==4)return dice('El código son 4 letras.');if(!db)return;dice('Buscando…');try{if(!await db.lee(j))return dice('No hay un juego con ese código.')}catch(z){return dice('No se pudo. Revisa el internet.')}$('in-c').value='';await pon(j);codigo(false);prende()};
  $('fin').querySelector('button').onclick=()=>nuevo().catch(()=>{});
  /* Botones de abajo: salen al mover el mouse */
  $('mando').innerHTML=`<button data-d="1" hidden>Abrir la ventana para dirigir</button><button data-u="1" aria-pressed="${mu}">Música</button><button data-s="1" aria-pressed="${fx}">Efectos</button><label>Volumen <input id="vo" type="range" min="0" max="100" value="${vol}"></label><button data-f="1">Pantalla completa</button>${ENVIA?'<button data-t="1" aria-pressed="false">Transmitir a la tele</button>':''}<button data-o="1" hidden>Cambiar quién dirige</button><button data-n="1">Juego nuevo</button>`;
@@ -58,11 +58,11 @@
  setInterval(async()=>{try{const v=(await(await fetch('version.txt?n='+Date.now(),{cache:'no-store'})).text()).trim(),[p,h]=(SS.get('tele-int')||'').split('|');if(!/^\d+$/.test(v)||v===VER||Escena.ocupada()||p===v&&Date.now()-h<9e4)return;SS.set('tele-int',v+'|'+Date.now());actualiza()}catch(e){}},30000);
  if(ENVIA&&SS.get('tele-con'))new PresentationRequest([URLP]).reconnect(SS.get('tele-con')).then(c=>{liga(c);$('toca').hidden=true}).catch(()=>SS.set('tele-con',''));
  let t=0;const mueve=()=>{document.body.classList.add('mueve');clearTimeout(t);t=setTimeout(()=>document.body.classList.remove('mueve'),3500)};for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,mueve);
- Escena.inicia({now:()=>db?db.now():Date.now(),suena,cama});arma();
+ cual();Escena.inicia({now:()=>db?db.now():Date.now(),suena,cama});arma();
  (function cuadro(){try{Escena.cuadro()}catch(e){console.warn(e)}requestAnimationFrame(cuadro)})();
  for(;;){try{db=await abreBase(window.PRECIO);break}catch(e){console.warn(e);$('red').hidden=false;await new Promise(r=>setTimeout(r,4000))}}
  $('red').hidden=true;
  if(J){const x=await pon(J);if(!x&&!DENTRO&&!on){J='';LS.set('tele-j',null)}}
- cual();if(on&&!DENTRO)prende();setInterval(cuida,1500);
+ listo=true;cual();if(on&&!DENTRO)prende();setInterval(cuida,1500);
  let sin=0;setInterval(()=>{sin=db.online()?0:sin+1;$('red').hidden=sin<6},1000);
 })();
