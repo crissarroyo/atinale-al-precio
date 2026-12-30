@@ -42,3 +42,5 @@ button{border:0;cursor:pointer;font-weight:900;color:var(--tinta);background:var
 
 #grande b i{display:inline-block;font-style:normal;animation:letra .5s cubic-bezier(.2,1.6,.4,1) both}@keyframes letra{from{transform:translateY(-1.2em) scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){#grande b i{animation:none}}
+/* Los detalles del producto debajo de su nombre */
+#ficha .da{list-style:none;margin:1.3rem 0 0;padding:.4rem 0 0;border-top:.3rem solid #4b3aa8}#ficha .da li{padding:.75rem 0 .8rem;border-bottom:.2rem solid #37298c;font-weight:900;font-size:2.35rem;line-height:1.14}#ficha .da li:last-child{border:0;padding-bottom:0}#ficha .da i{display:block;font-style:normal;font-weight:700;font-size:1.95rem;color:#b9aef5}

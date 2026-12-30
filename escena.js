@@ -13,7 +13,7 @@ const Escena=(()=>{
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
  /* Lo que se ve en la mesa de juegos: solo el premio sale en el foro; lo demás, en su propio escenario */
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=46'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=47'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
  const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.2:-.2),[3.0,4.05,2.1][r]??3,r]};
@@ -59,9 +59,9 @@ const Escena=(()=>{
  function letreros(v,d,G){
   const sin=!S||Q.sinDir(S),lob=!v.e&&!sin,g=$('grande'),nG=S?Q.gente(S).filter(x=>x.p!==Q.pres(S)).length:0;ve($('entra'),lob,'pan');ve($('dirig'),!!S&&sin,'pan');ve($('cuantos'),lob);
   if(lob)set($('cuantos'),nG?`<b>${nG}</b><span>${nG>1?'ya entraron':'ya entró'}</span>`:'<span>Todavía no entra nadie</span>');if(S&&sin)set($('di-c'),clave);if(sin){for(const k of['ficha','van','grande'])ve($(k),false);$('nombres').innerHTML='';$('nombres')._k='';return}
-  if(v.p&&['prod','ofre','pasados','gana'].includes(v.e)){set($('ficha'),`<small>Ronda ${v.r} de ${Math.max(v.r,Q.cfg(S).r)}</small><b>${esc(v.p.nombre)}</b><span>${esc(v.p.det)}</span>`);ve($('ficha'),v.e!=='prod'||v.vu>1||d>2.6)}else ve($('ficha'),false);
+  if(v.p&&['prod','ofre','pasados','gana'].includes(v.e)){set($('ficha'),`<small>Ronda ${v.r} de ${Math.max(v.r,Q.cfg(S).r)}</small><b>${esc(v.p.nombre)}</b><span>${esc(v.p.det)}</span>${Salas.datos(v.p,4)}`);ve($('ficha'),v.e!=='prod'||v.vu>1||d>2.6)}else ve($('ficha'),false);
   if(v.e==='prod'){const n=Object.keys(Q.resp(S,v)).length,m=Q.en(v).length;set($('van'),`<b>${n} de ${m}</b>${n===m?'¡ya están!':'ya mandaron'}`);ve($('van'),d>(v.vu>1?TMP.otra:TMP.abre+1.4))}else ve($('van'),false);
-  const dd=cuadro.t0>.05?d-TMP.cierra:d;if(v.e==='j'&&v.m.f==='pres'&&!Salas.esta){set($('ficha'),`<small>${JN[v.m.k]}</small><b>${esc(v.m.pz.nombre)}</b><span>${esc(v.m.pz.det)}</span>`);ve($('ficha'),dd>({auto:7.9,viaje:5.8}[v.m.pz.tipo]||2.4))}
+  const dd=cuadro.t0>.05?d-TMP.cierra:d;if(v.e==='j'&&v.m.f==='pres'&&!Salas.esta){set($('ficha'),`<small>${JN[v.m.k]}</small><b>${esc(v.m.pz.nombre)}</b><span>${esc(v.m.pz.det)}</span>${Salas.datos(v.m.pz,5)}`);ve($('ficha'),dd>({auto:7.9,viaje:5.8}[v.m.pz.tipo]||2.4))}
   let h='',c='';const N=p=>esc(Q.nom(S,v,p));
   if(v.e==='sube'&&v.i!=null){const p=v.a[v.i],tar=v.az?TMP.sorteo:TMP.llama;
    if(v.az&&d<TMP.sorteo-.3&&v.lis){const r=Q.reel(v.lis,p,d);h=`¿Quién sube?<b>${N(r.p)}</b>`;c='gira'}else if(d<tar+2.6){h=`${d<tar&&!v.az?'Sube al atril':'¡Al atril '+(v.i+1)+'!'}<b>${N(p)}</b>`;c=v.az?'gira':''}}
@@ -106,6 +106,11 @@ const Escena=(()=>{
   const G=mueve(lugares(v,d),dt,t,d,v),cw=s.a==='cerca'?s.cerca:s.de==='cerca'?1-s.cerca:0;if(cw>0)for(const q of G)if(q.z>2)q.y-=.75*cw;s.gente=G;cama(m,pista(v,t));if(tapa!==true||t-tp>2){tp=t;atriles(v,d);F.pinta(s,quieto?0:t)}letreros(v,d,G);Fiesta.cuadro();fluidez(dt,a)}
  /* Si el aparato no alcanza, baja la definición antes que los cuadros */
  let len=0,nn=0;function fluidez(dt,a){if(F.plano||a<4||dt>.3)return;nn++;if(dt>.027)len++;if(nn>=70){if(len>42&&dpr>.75){dpr=Math.max(.75,dpr*.86);mide()}nn=len=0}}
+ /* Tocar un producto en esta pantalla abre su ficha completa. Se cierra al tocar otra vez, al cambiar de paso o sola */
+ const enMesa=v=>[v.p,v.m?.pz,...(v.m?.it||[]),...(v.m?.pq||[]).flat()].filter(Boolean);let deX=-1,deT=0;
+ const detalle=p=>{const e=$('detalle');if(!p){e.classList.remove('ve');return}e.innerHTML=Salas.panel(p,'Todos los detalles',0);e.classList.add('ve');deX=Q.j(S).x;deT=Date.now()};
+ document.addEventListener('click',ev=>{if(!on||!S)return;if($('detalle').classList.contains('ve'))return detalle();if(ev.target.closest('button,input,label,.pan,.tapa'))return;const v=Q.j(S),id=ev.target.closest('[data-fi]')?.dataset.fi,p=id?enMesa(v).find(q=>q.id===id):!Salas.esta&&['f3','ficha'].includes(ev.target.closest('canvas,#ficha,#pl')?.id.replace('pl','f3'))?v.p||v.m?.f==='pres'&&v.m.pz:null;if(p)detalle(p)});
+ setInterval(()=>{if($('detalle').classList.contains('ve')&&(Date.now()-deT>40000||Q.j(S).x!==deX))detalle()},300);
  addEventListener('resize',mide);
  return{inicia(o){now=o.now;suena=o.suena;cama=o.cama;Salas.inicia($('sala'),suena);Fiesta.inicia($('fiesta'))},carga,prende(){on=true;prende=performance.now()/1000},prendido:()=>on,cuadro,lento(x){lento=x;mide()},ocupada:()=>!!S&&!!Q.j(S).e,
   pinta(s,j,c=''){S=s;if(c!==clave){clave=c;if(c)set($('di-q'),svgQR(trazoQR(LIGA(j)+'.'+c),'Código para dirigir'))}set($('di-j'),esc(j||''));const l=LIGA(j);if(l!==xl){xl=l;set($('en-q'),j?svgQR(trazoQR(l),'Código para entrar al juego'):'');set($('en-c'),`${esc(location.host+location.pathname.replace(/[^/]*$/,''))}<b>${esc(j)}</b>`)}},get F(){return F}};

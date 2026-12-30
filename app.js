@@ -86,7 +86,7 @@ const elJuego=v=>{const q=G.quedan(v);if(!q.includes(sigJ)||elJuego.r!==v.r)sigJ
 const vePantalla=n=>'$'+(n?Number(n).toLocaleString('en-US'):'');
 /* Teclado para escribir un precio. p: de quién es */
 const teclado=(v,p,mia)=>{const n=tec.n;return`<div class="tag"><small>${mia?'Tu precio':'Precio de '+esc(Q.nom(S,v,p))}</small><b class="${n?'':'va'}">${n?vePantalla(n):'$0'}</b></div><div class="tecl" role="group" aria-label="Teclado">${[1,2,3,4,5,6,7,8,9,'x',0,'ok'].map(k=>k==='x'?'<button class="bo" data-k="x" aria-label="Borrar">⌫</button>':k==='ok'?`<button class="ok" data-k="ok" ${!+n||ocup?'disabled':''}>Enviar</button>`:`<button data-k="${k}">${k}</button>`).join('')}</div>`};
-const producto=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=${VER}" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
+const producto=Mesa.tarj;
 /* En qué parte de la partida van: tres juegos y ruleta, dos veces, y el Gran Paquete */
 const camino=(v,c)=>{const R=Math.max(c.r,v.r||0),r=v.r||0,L=[];for(let i=1;i<=R;i++){L.push([i,i<r||i===r&&['rul','paq'].includes(v.e)?'ya':i===r?'va':'']);if(i%3===0)L.push(['Ruleta',v.e==='rul'&&r===i?'va':r>i||v.e==='paq'?'ya':''])}L.push(['Final',v.e==='paq'?'va':'']);return`<ol class="cam" aria-label="Cómo va la partida">${L.map(([t,k])=>`<li class="${k}${typeof t==='string'?' g':''}">${t}</li>`).join('')}</ol>`};
 function partida(){
@@ -147,14 +147,20 @@ function partida(){
   if(e==='gana'){const w=N(v.w),yop=v.w===Y,q=v.o[v.w][0],pr=v.pr.precio;c+=d<TMP.gira+.9?`${producto(v.p)}<p class="dice cen">El precio es…</p>`:`<div class="tag pre"><small>${esc(v.pr.tienda)}, ${fecha(v.pr.mes)}</small><b>${pesos(pr)}</b></div>${d<TMP.gana-1?'':`<p class="turno ya"><small>${q===pr?'¡Precio exacto!':yop?`Dijiste ${pesos(q)}`:`Dijo ${pesos(q)}`}</small><b>${yop?'¡Pasas al foro!':w+' pasa al foro'}</b></p>`}`}
   if(v.m){const r=Mesa.pinta({...h,P:null,org:false,Y:rol==='part'?Y:''});c=(rol==='org'?c:'')+r.c;if(e==='j'&&v.m.f!=='fin'&&v.m.pz?.foto&&!r.t&&!r.a&&!/class="prod/.test(c))c+=producto(v.m.pz);t=r.t;a=(rol==='org'?a:'')+r.a}
   if(e==='gana'?d>TMP.gana:e==='fin'||entre||luego==='fin')o+=pasaron;
-  const k=v.g+x;if(vfue!==k&&(mio&&(e==='prod'&&d>=ini&&d<ini+6||e==='sube'&&v.a[v.i]===Y&&d>=tar)||e==='gana'&&v.w===Y&&d>TMP.gana-1||v.m&&G.turno(v)===Y&&G.pide(v,d))){vfue=k;vibra([140,70,140])}}
+  const k=v.g+x;if(vfue!==k&&(mio&&(e==='prod'&&d>=ini&&d<ini+6||e==='sube'&&v.a[v.i]===Y&&d>=tar)||e==='gana'&&v.w===Y&&d>TMP.gana-1||v.m&&G.turno(v)===Y&&G.pide(v,d))){vfue=k;vibra([140,70,140]);if(v.m&&hojaK==='ficha')hoja('')}}
+ if(hojaK==='ficha'){if(v.x!==fiX&&!enMesa(v).some(q=>q.id===fiP.id))hoja('');else{const f=$('fi-r'),co=v.m?.f==='juega'&&v.m.hasta;if(f){f.hidden=!co;if(co)f.textContent=Math.max(0,Math.ceil((v.m.hasta-now())/1000))}}}
  set($('ju-x'),c);set($('ju-t'),t);set($('ju-a'),a);set($('ju-o'),o);cl($('ju'),(A?'dir ':'')+'e-'+(e||'nada')+(t?' tec':'')+(v.m?' mesa j-'+(v.e==='j'?v.m.k:v.e):''))}
 
 /* ---- Hojas: menú, gente, tele, ayuda y personaje ---- */
 const pasos=l=>`<ol class="pas">${l.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`;
 const reglas=()=>`<h2>Cómo se juega</h2>${pasos(['Entran todos con su celular. Se llama a cuatro para los atriles; si son menos, juegan los que haya.','Sale un producto. Cada quien escribe cuánto cree que cuesta en la tienda.','Gana quien se acerque más <b>sin pasarse</b>. Si dos dicen lo mismo, gana quien lo mandó primero.','Quien gana pasa al foro a jugar uno de siete juegos por un premio más grande.','Luego otra persona ocupa su atril y sale otro producto.','Cada tres juegos hay ruleta. Quienes la ganan juegan al final por el Gran Paquete.'])}<p>Los precios son los normales de la tienda, no los de oferta.</p>`;
+/* La ficha de un producto: todos sus datos, sin el precio. Se cierra sola cuando ese producto ya no está en juego o cuando a alguien le toca contestar en el foro */
+let fiP=null,fiX=0;
+const enMesa=v=>[v.p,v.m?.pz,...(v.m?.it||[]),...(v.m?.pq||[]).flat()].filter(Boolean);
+const abreF=id=>{const v=Q.j(S),p=enMesa(v).find(q=>q.id===id)||window.PRODUCTOS?.find(q=>q.id===id);if(!p)return;fiP=p;fiX=v.x;hoja('ficha')};
 const HO={
  reglas,
+ ficha:()=>`<div class="fch ${fiP.tipo||''}"><img src="${fiP.foto}?v=${VER}" alt=""><h2>${esc(fiP.nombre)}</h2><p>${esc(fiP.det)}</p><p class="crono" id="fi-r" hidden></p><dl>${Ficha.lee(fiP.id).map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><button data-ac="cierrah">Regresar al juego</button></div>`,
  dirigir:()=>`<h2>Cómo se dirige</h2>${pasos(['Lee en voz alta lo que sale en <b>Di en voz alta</b>. Ahí van las reglas de cada juego.','Arriba siempre ves <b>el precio</b>. Solo sale en tu celular.','En las <b>pantallas en chiquito</b> ves lo que hace cada quien. Si alguien no puede contestar, toca su pantalla y contesta tú.','El <b>botón grande de abajo</b> siempre dice qué sigue. Con ese llevas toda la partida.'])}<button class="sec" data-hoja="reglas">Reglas del juego</button>`,
  mono:()=>`<h2>Tu personaje</h2>${escoge()}<button data-ac="gmono">Guardar</button>`,
  tele:()=>`<h2>Conectar la tele</h2>${pasos([`En una computadora conectada a la tele abre <b>${LTELE().replace(/^https?:\/\//,'')}</b>`,`Toca <b>Ya tengo un código</b> y escribe <b>${J}</b>.`])}<button class="sec" data-ac="ctele">Copiar la liga de la tele</button>`,
@@ -213,6 +219,7 @@ const AC={
 const guardaNom=()=>{const i=$('nom');if(i){bNom=i.value;document.activeElement?.blur()}};
 async function copia(t,ok){try{await navigator.clipboard.writeText(t);aviso(ok)}catch(e){aviso(t)}}
 document.addEventListener('click',async ev=>{
+ const z=ev.target.closest('button,[data-fi]');if(z?.dataset.fi){if(!z.closest('[inert]'))abreF(z.dataset.fi);return}
  const b=ev.target.closest('button');if(!b){if(ev.target===$('hoja'))hoja('');return}if(b.disabled||b.closest('[inert]'))return;const d=b.dataset;
  if(d.k!==undefined){if(d.k==='ok')return manda();if(d.k==='x')tec.n=(tec.n||'').slice(0,-1);else{const n=((tec.n||'')+d.k).replace(/^0+/,'');if(+n<=TOPE)tec.n=n}return pinta()}
  if(d.otro!==undefined){tec={o:d.otro};pinta();return scrollTo({top:0,behavior:'smooth'})}
@@ -237,7 +244,7 @@ document.addEventListener('submit',async ev=>{
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='nom')bNom=t.value;if(t.id==='cod')bCod=t.value;if(t.id==='cla'){t.value=t.value.replace(/\D/g,'');bCla=t.value}});
 /* Mientras hay un dedo en la pantalla no se repinta, para no perder el toque */
 addEventListener('pointerdown',()=>tick=Date.now(),true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>{tick=0;if(pend)pinta()},60),true);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&hojaK)return hoja('');const t=$('ju-t');if(!t?.querySelector('.tecl')||/INPUT|SELECT/.test(document.activeElement?.tagName))return;const k=/^\d$/.test(e.key)?e.key:e.key==='Backspace'?'x':e.key==='Enter'?'ok':'';if(k){e.preventDefault();t.querySelector(`[data-k="${k}"]`)?.click()}});
+addEventListener('keydown',e=>{const f=document.activeElement?.dataset?.fi;if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return abreF(f)}if(e.key==='Escape'&&hojaK)return hoja('');const t=$('ju-t');if(!t?.querySelector('.tecl')||/INPUT|SELECT/.test(document.activeElement?.tagName))return;const k=/^\d$/.test(e.key)?e.key:e.key==='Backspace'?'x':e.key==='Enter'?'ok':'';if(k){e.preventDefault();t.querySelector(`[data-k="${k}"]`)?.click()}});
 /* La liga trae el código y, si es la de quien dirige, también la clave: #ABCD.1234 */
 const deLiga=()=>{const h=location.hash.slice(1);return{j:limpia(h),c:(h.match(/\.(\d{4})$/)||[])[1]||''}};
 addEventListener('hashchange',async()=>{const{j,c}=deLiga();if(!db||j.length!==4||j===J&&!c)return;rol='';if(j!==J)await pon(j);if(c)await dirige(j,c);pinta()});

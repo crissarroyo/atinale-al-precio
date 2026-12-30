@@ -14,15 +14,18 @@ const Salas=(()=>{
  /* Persona parada con los pies en (x,y). h: alto en rem */
  const gente=(p,x,y,h,c='',n=1)=>`<div class="gte ${c}" style="left:${x}rem;top:${y}rem"><i class="so" style="width:${h*.7}rem;margin-left:${-h*.35}rem"></i><i class="mo" style="width:${h*2/3}rem;height:${h}rem;margin-left:${-h/3}rem;${mo(p)}"></i>${n?`<b>${N(p)}</b>`:''}</div>`;
  /* Foto de un artículo apoyada en (x,y); los chicos se ven un poco más chicos */
- const foto=(p,x,y,w,h,c='')=>{const k=Math.min(1,.55+.45*Math.sqrt(p.cm/85));w*=k;h*=k;return`<div class="art ${c} ${p.tipo||''}" style="left:${x-w/2}rem;top:${y-h}rem;width:${w}rem;height:${h}rem"><img src="${p.foto}?v=${V}" alt=""></div>`};
+ const foto=(p,x,y,w,h,c='')=>{const k=Math.min(1,.55+.45*Math.sqrt(p.cm/85));w*=k;h*=k;return`<div class="art ${c} ${p.tipo||''}" ${fi(p)} style="left:${x-w/2}rem;top:${y-h}rem;width:${w}rem;height:${h}rem"><img src="${p.foto}?v=${V}" alt=""></div>`};
+ const fi=p=>`data-fi="${p.id}"`,uno=p=>`<small>${esc(Ficha.uno(p.id))}</small>`,datos=(p,n)=>`<ul class="da">${(n?Ficha.corta(p.id,n):Ficha.lee(p.id)).map(([a,b])=>`<li><i>${esc(a)}</i>${esc(b)}</li>`).join('')}</ul>`;
+ /* Un producto en grande con sus detalles: al enseñarlos uno por uno, y al tocar uno en esta pantalla */
+ const panel=(p,tit,n)=>`<div class="pnl ${p.tipo||''} ${n?'':'todo'}" ${fi(p)}><div class="pf"><img src="${p.foto}?v=${V}" alt=""></div><div class="pd"><small>${tit}</small><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${datos(p,n)}</div></div>`;
  const caja=(x,y,w,h,c,t='')=>`<div class="${c}" style="left:${x}rem;top:${y}rem;width:${w}rem;height:${h}rem">${t}</div>`;
- const mini=(p,c='')=>`<div class="mini ${c}"><img src="${p.foto}?v=${V}" alt=""><div><b>${esc(p.nombre)}</b><span></span></div></div>`;
+ const mini=(p,c='')=>`<div class="mini ${c}" ${fi(p)}><img src="${p.foto}?v=${V}" alt=""><div><b>${esc(p.nombre)}</b><span></span></div></div>`;
  const tem=()=>Math.max(0,Math.ceil((m.hasta-now)/1000));
 
  const A={},M={};   // A: cómo se arma cada sala; M: qué se mueve en cada cuadro
  /* ---- La Montaña Siniestra ---- */
  const esca=k=>[22+5*k,82.6-2.12*k];
- A.montana=()=>`<div class="pas3">${m.it.map((p,i)=>`<div class="c3" data-i="${i}"><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}</b><u></u></div>`).join('')}</div><div class="pzo"><small>Juega por</small><img src="${m.pz.foto}?v=${V}" alt=""><b>${esc(m.pz.nombre)}</b></div><div class="dic"></div>${gente(m.p,0,0,17,'tre',0)}`;
+ A.montana=()=>`<div class="pas3">${m.it.map((p,i)=>`<div class="c3" ${fi(p)}><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}</b><u></u></div>`).join('')}</div><div class="pzo" ${fi(m.pz)}><small>Juega por</small><img src="${m.pz.foto}?v=${V}" alt=""><b>${esc(m.pz.nombre)}</b></div><div class="dic"></div>${gente(m.p,0,0,17,'tre',0)}`;
  M.montana=()=>{
   const f=m.f,n=f==='sube'?m.pos-m.de:0,u=f==='sube'?lim((d-.7)/JT.paso,0,n):0,fin=f==='sube'&&d>.7+n*JT.paso+.35;let k=f==='sube'?m.de+u:m.f==='fin'?m.pos:m.pos||0,g=0;const e=Math.floor(k+.001);
   if(f==='sube'&&u>0&&u<n){const z=Math.floor(u);if(una('p'+z))suena('nota',[523,659,784,659][(m.de+z)%4]*Math.pow(1.012,m.de+z),.2)}
@@ -32,12 +35,12 @@ const Salas=(()=>{
   const rs=f==='juega'?G.resp(S,v):undefined;if(rs!==undefined)una('li','sello');
   ca.querySelectorAll('.c3').forEach((b,i)=>{const ya=i<m.prs.length&&(i<m.i||f!=='sube'||fin),act=f==='juega'&&i===m.i;cl(b,'act',act||f==='sube'&&i===m.i);pon(b.lastElementChild,ya?pesos(m.prs[i]):act?'¿Cuánto cuesta?':'');cl(b,'ya',ya)});
   if(fin&&!m.cae&&una('fi'))suena('foro','sel',.9);if(f==='fin'&&m.g&&una('fx'))fiesta(nivel());
-  const D=q('.dic');if(f==='juega'){pon(D,rs!==undefined?`Dijo<b>${pesos(rs)}</b>`:`<b class="ch">${N(m.p)}</b>escribe el precio`);cl(D,'ve',d>.4)}else if(f==='sube'){const di=m.of[m.i],pr=m.prs[m.i];pon(D,fin?`Dijo ${pesos(di)}<b>${n===0?'¡Exacto!':n+(n===1?' paso':' pasos')}</b>`:`Dijo<b>${pesos(di)}</b>`);cl(D,'ve',1)}else cl(D,'ve',0)};
+  const D=q('.dic');if(f==='juega'){pon(D,rs!==undefined?`Dijo<b>${pesos(rs)}</b>`:`<b class="ch">${N(m.p)}</b>escribe el precio${datos(m.it[m.i],4)}`);cl(D,'ve',d>.4)}else if(f==='sube'){const di=m.of[m.i],pr=m.prs[m.i];pon(D,fin?`Dijo ${pesos(di)}<b>${n===0?'¡Exacto!':n+(n===1?' paso':' pasos')}</b>`:`Dijo<b>${pesos(di)}</b>`);cl(D,'ve',1)}else cl(D,'ve',0)};
  /* ---- Plinko ---- */
  const PX=c=>96+9.6*(c-4);
- A.plinko=()=>`<div class="pl4"><h4>Uno de los dos precios es el de verdad</h4>${m.it.map((p,i)=>`<div class="p4"><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}</b><p><u>${pesos(m.op[i][0])}</u><u>${pesos(m.op[i][1])}</u></p></div>`).join('')}</div><div class="fic"></div><i class="chip"></i><i class="cas"></i><div class="mas"></div>${gente(m.p,167,101,24)}`;
+ A.plinko=()=>`<div class="pl4"><h4>Uno de los dos precios es el de verdad</h4>${m.it.map((p,i)=>`<div class="p4" ${fi(p)}><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}${uno(p)}</b><p><u>${pesos(m.op[i][0])}</u><u>${pesos(m.op[i][1])}</u></p></div>`).join('')}</div><div class="fic"></div><i class="chip"></i><i class="cas"></i><div class="mas"></div>${gente(m.p,167,101,24)}`;
  M.plinko=()=>{
-  const f=m.f,rs=f==='precios'?G.resp(S,v):undefined,el=f==='precios'?rs:m.el;if(rs!==undefined)una('li','sello');
+  const f=m.f==='sale'?'exp':m.f,rs=f==='precios'?G.resp(S,v):undefined,el=f==='precios'?rs:m.el;if(rs!==undefined)una('li','sello');
   let ok=0;ca.querySelectorAll('.p4').forEach((b,i)=>{const ya=m.ok&&(f!=='fichas'||d>.5+i*JT.tablero);if(ya&&m.ok[i])ok++;[...b.querySelectorAll('u')].forEach((u,j)=>{cl(u,'el',el&&+el[i]===j);cl(u,'si',ya&&m.op[i][j]===m.prs[i]);cl(u,'no',ya&&+el[i]===j&&m.op[i][j]!==m.prs[i])});if(f==='fichas'&&ya&&una('f'+i))suena('foro',m.ok[i]?'sel':'poco',.8)});
   const tira=f==='tira'||f==='fin',t=f==='tira'?d-.25:99,cae=m.cae,lle=!cae||t>5.35,fi=f==='exp'||f==='precios'?1:f==='fichas'?1+ok:m.fi,ga=lle||!cae?m.gan:m.gan-cae.g;
   pon(q('.fic'),`<small>${tira?'Fichas que quedan':'Fichas'}</small><p>${Array.from({length:tira?5:fi},(_,i)=>`<i class="${i<fi?'':'va'}"></i>`).join('')}</p>${tira?`<small>Lleva</small><b>${pesos(ga)}</b>`:''}`);
@@ -53,37 +56,37 @@ const Salas=(()=>{
  /* ---- El Tiempo Es Oro ---- */
  A.tiempo=()=>`<div class="ag"></div><b class="seg">60</b><i class="fle ar"></i><i class="fle ab"></i><div class="so2" style="left:98rem;top:81.5rem"></div>${m.it.map((p,i)=>foto(p,116,83.6,42,58,'t'+i)).join('')}<div class="dij"></div><div class="dosm">${m.it.map(p=>mini(p)).join('')}</div>${gente(m.p,86,98,17)}`;
  M.tiempo=()=>{
-  const f=m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,60):f==='fin'?(m.que||0)/1000:60,n=Math.ceil(s-.02);tr(q('.ag'),`rotate(${((60-s)*6).toFixed(1)}deg)`);tx(q('.seg'),String(Math.min(60,n)));cl(q('.seg'),'ya',n<=10);
+  const f=m.f==='sale'?'exp':m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,60):f==='fin'?(m.que||0)/1000:60,n=Math.ceil(s-.02);tr(q('.ag'),`rotate(${((60-s)*6).toFixed(1)}deg)`);tx(q('.seg'),String(Math.min(60,n)));cl(q('.seg'),'ya',n<=10);
   if(f==='juega'&&n<60&&on.seg!==n){on.seg=n;suena('tic',n<=10?1050:700,n<=10?.34:.16)}
   const u=m.hi.at(-1),h=f==='juega'&&u;cl(q('.ar'),'ve',h&&u[1]>0);cl(q('.ab'),'ve',h&&u[1]<0);
   if(h&&una('h'))suena('nota',u[1]>0?660:330,.3);const ya=chicha();if((m.bien||f==='fin'&&ya&&m.g>0&&m.gp.length)&&una('b'))m.gp.length>1?fiesta(2):fiesta(1);if(f==='fin'&&ya&&!m.g&&una('m'))suena('foro','pierde',.8);
-  const i=f==='fin'?(m.g>1?1:m.g):m.i;cl(q('.t0'),'ve',i<1);cl(q('.t1'),'ve',i>=1);
-  pon(q('.dij'),h?`<small>Dijo</small><b>${pesos(u[0])}</b>`:f==='juega'?`<small>${m.i?'Ahora el segundo':'¿Cuánto cuesta?'}</small><b class="ch">${esc(m.it[m.i].nombre)}</b>`:'');cl(q('.dij'),'ve',f==='juega');
+  const i=f==='fin'?(m.g>1?1:m.g):m.i;cl(q('.t0'),'ve',i<1&&m.f!=='exp'&&!(m.f==='sale'&&m.vi<1));cl(q('.t1'),'ve',i>=1);
+  pon(q('.dij'),h?`<small>Dijo</small><b>${pesos(u[0])}</b>`:f==='juega'?`<small>${m.i?'Ahora el segundo':'¿Cuánto cuesta?'}</small><b class="ch">${esc(m.it[m.i].nombre)}</b>${uno(m.it[m.i])}`:'');cl(q('.dij'),'ve',f==='juega');
   ca.querySelectorAll('.mini').forEach((b,k)=>{const g=m.gp[k]!==undefined;cl(b,'ga',g);cl(b,'act',f==='juega'&&k===m.i);tx(b.querySelector('span'),g?pesos(m.gp[k]):f==='fin'?pesos(m.prs[k]):'Premio '+(k+1))})};
  /* ---- Contra Reloj ---- */
  const NX=[26,65.3,104.6,143.9];
- A.reloj=()=>m.it.map((p,i)=>foto(p,NX[i],74.6,29,38)+caja(NX[i]-14,29.6,28,5,'nno',esc(p.nombre))+caja(NX[i]-15,81.4,30,13.4,'pt3','<b></b>')).join('')+`<b class="cro">45</b><div class="cua"></div>${gente(m.p,183,108,15,'',0)}`;
- M.reloj=()=>{const f=m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,45):f==='fin'?(m.que||0)/1000:45,n=Math.ceil(s-.02);tx(q('.cro'),String(Math.min(45,n)));cl(q('.cro'),'ya',n<=10);
+ A.reloj=()=>m.it.map((p,i)=>foto(p,NX[i],74.6,29,38)+caja(NX[i]-14,29.6,28,5,'nno',`<b>${esc(p.nombre)}</b>${uno(p)}`)+caja(NX[i]-15,81.4,30,13.4,'pt3','<b></b>')).join('')+`<b class="cro">45</b><div class="cua"></div>${gente(m.p,183,108,15,'',0)}`;
+ M.reloj=()=>{const f=m.f==='sale'?'exp':m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,45):f==='fin'?(m.que||0)/1000:45,n=Math.ceil(s-.02);tx(q('.cro'),String(Math.min(45,n)));cl(q('.cro'),'ya',n<=10);
   if(f==='juega'&&n<45&&on.seg!==n){on.seg=n;suena('tic',n<=10?1050:700,n<=10?.34:.18)}
   ca.querySelectorAll('.pt3').forEach((b,i)=>{const ex=f==='exp',p=m.et[m.as[i]],bien=f==='fin'&&p===m.prs[i];tx(b.firstElementChild,ex?'$ ?':f==='fin'?pesos(m.prs[i]):pesos(p));cl(b,'si',bien);cl(b,'no',f==='fin'&&!bien)});
   if(f==='juega'&&m.in&&una('p')){suena('sello');suena('foro','poco',.6)}if(f==='fin'&&chicha()&&una('f'))m.g>3?fiesta(2):m.va?fiesta(1):suena('foro','pierde',.8);
   const C=q('.cua');pon(C,m.ac===null?'':`<b>${m.ac}</b>${m.ac===1?'está bien':'están bien'}`);cl(C,'ve',m.ac!==null&&f!=='exp');cl(C,'bri',f==='juega'&&m.in&&d<.5)};
  /* ---- En la Zona Ganadora ---- */
  const ZY=x=>92-72*(x-m.lo)/m.es,corto=x=>pesos(Math.round(x));
- A.zona=()=>`<div class="so2" style="left:35rem;top:81.5rem"></div>${foto(m.pz,55,83.6,58,60)}<div class="npz">${esc(m.pz.nombre)}</div>${Array.from({length:6},(_,i)=>`<b class="zn" style="top:${92-14.4*i-2}rem">${corto(m.lo+m.an*i)}</b>`).join('')}<div class="ven"><i></i></div><div class="apu"><b></b></div>${gente(m.p,103,98,22)}`;
+ A.zona=()=>`<div class="so2" style="left:35rem;top:81.5rem"></div>${foto(m.pz,55,83.6,58,60)}<div class="npz">${esc(m.pz.nombre)}${datos(m.pz,3)}</div>${Array.from({length:6},(_,i)=>`<b class="zn" style="top:${92-14.4*i-2}rem">${corto(m.lo+m.an*i)}</b>`).join('')}<div class="ven"><i></i></div><div class="apu"><b></b></div>${gente(m.p,103,98,22)}`;
  M.zona=()=>{const f=m.f,rs=f==='sube'?G.resp(S,v):undefined,k=f==='sube'?(rs!==undefined?rs/1000:lim((now-m.ini)/m.dur/1000)):m.ps||0,a=m.lo+k*(m.es-m.an);
   tr(q('.ven'),`translateY(${(ZY(a+m.an)).toFixed(3)}rem)`);if(f==='sube'&&rs===undefined&&k>0){const z=Math.floor(k*48);if(on.zo!==z){on.zo=z;suena('tic',300+z*16,.2)}}if(rs!==undefined||f==='alto')if(!on['al'+m.p+v.r]){on['al'+m.p+v.r]=1;suena('foro','sel',.9)}
   cl(q('.ven'),'alto',rs!==undefined||f==='alto'||f==='fin');const P=q('.apu'),ve=f==='fin'&&d>.5;cl(P,'ve',ve);if(ve){tr(P,`translateY(${ZY(m.pzp).toFixed(2)}rem)`);tx(P.firstElementChild,pesos(m.pzp));if(una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8)}cl(q('.ven'),'si',ve&&m.g);cl(q('.ven'),'no',ve&&!m.g)};
  /* ---- Con Melón o con Sandía ---- */
- A.melon=()=>`<div class="so2" style="left:78rem;top:81.5rem"></div>${foto(m.pz,96,83.6,52,58)}<div class="npz" style="left:71rem">${esc(m.pz.nombre)}</div><div class="preg"><b>¿Cuál es el precio de verdad?</b>El otro es inventado</div><i class="hal" style="left:30.5rem"></i><i class="hal" style="left:161.5rem"></i><b class="frp" style="left:25.5rem">${pesos(m.op.m)}</b><b class="frp" style="left:166.5rem">${pesos(m.op.s)}</b>${gente(m.p,57,100,22,'mel')}`;
+ A.melon=()=>`<div class="so2" style="left:78rem;top:81.5rem"></div>${foto(m.pz,96,83.6,52,58)}<div class="npz" style="left:71rem">${esc(m.pz.nombre)}${datos(m.pz,3)}</div><div class="preg"><b>¿Cuál es el precio de verdad?</b>El otro es inventado</div><i class="hal" style="left:30.5rem"></i><i class="hal" style="left:161.5rem"></i><b class="frp" style="left:25.5rem">${pesos(m.op.m)}</b><b class="frp" style="left:166.5rem">${pesos(m.op.s)}</b>${gente(m.p,57,100,22,'mel')}`;
  M.melon=()=>{const f=m.f,el=f==='elige'?G.resp(S,v):m.el;cl(q('.preg'),'ve',f==='elige');if(f==='elige'&&el&&una('el'))suena('sello');const ve=f==='fin'&&d>.6,bu=ve?(m.op.m===m.pzp?'m':'s'):'';if(ve&&una('fr'))suena('foro','fruta',1);if(ve&&d>1&&una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8);
   [...ca.querySelectorAll('.hal')].forEach((h,i)=>{const z='ms'[i];cl(h,'el',!ve&&el===z);cl(h,'si',bu===z);cl(h,'no',bu&&bu!==z)});[...ca.querySelectorAll('.frp')].forEach((b,i)=>{cl(b,'no',bu&&bu!=='ms'[i]);cl(b,'ve',f!=='exp')});
   q('.mel').style.left=(el==='m'?52:el==='s'?140:134)+'rem'};
  /* ---- El Hoyo Ganador ---- s: qué tan arriba de la rampa (0 a 1); u: a qué tanto del centro */
  const GF=(s,u=0)=>{const a=22/(22-.6+5.4*s),z=1.35+3.7*s;return[96+10*u*a,108-10*(5.4+(z-5.4)*a),a]},GX=i=>7.2+24.6*i;
- A.golf=()=>`${m.it.map((p,i)=>`<div class="g5"><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}</b><u></u></div>`).join('')}${foto(m.pz,161.5,84,52,46)}<div class="npz gz">${esc(m.pz.nombre)}</div><i class="ray"></i><i class="fla"></i><i class="bso"></i><i class="bol"></i>${gente(m.p,45,99,24)}<div class="gol"></div>`;
+ A.golf=()=>`${m.it.map((p,i)=>`<div class="g5" ${fi(p)}><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}</b><u></u></div>`).join('')}${foto(m.pz,161.5,84,52,46)}<div class="npz gz">${esc(m.pz.nombre)}</div><i class="ray"></i><i class="fla"></i><i class="bso"></i><i class="bol"></i>${gente(m.p,45,99,24)}<div class="gol"></div>`;
  M.golf=()=>{
-  const f=m.f,rs=G.resp(S,v),ord=f==='ordena'?(typeof rs==='string'?rs:'01234'):m.ord||'01234',rev=f==='revisa'?Math.floor(d/JT.fila):f==='exp'||f==='ordena'?0:9,tope=Math.min(4,m.li);if(f==='ordena'&&rs!==undefined)una('li','sello');
+  const f=m.f==='sale'?'exp':m.f,rs=G.resp(S,v),ord=f==='ordena'?(typeof rs==='string'?rs:'01234'):m.ord||'01234',rev=f==='revisa'?Math.floor(d/JT.fila):f==='exp'||f==='ordena'?0:9,tope=Math.min(4,m.li);if(f==='ordena'&&rs!==undefined)una('li','sello');
   ca.querySelectorAll('.g5').forEach((b,i)=>{const k=ord.indexOf(i),ya=m.prs&&k<rev&&k<=tope,bien=k<m.li;tr(b,`translateX(${GX(k)}rem)`);cl(b,'si',ya&&bien);cl(b,'no',ya&&!bien);cl(b,'of',m.prs&&rev>tope&&k>tope);tx(b.lastElementChild,ya||f==='fin'?pesos(m.prs[i]):f==='ordena'&&rs===undefined?'¿?':f==='exp'?'¿?':String(k+1));if(f==='revisa'&&ya&&una('g'+k))suena('foro',bien?'sel':'mal',.8)});
   const li=f==='exp'||f==='ordena'?0:f==='revisa'?Math.min(m.li,rev):m.li,s0=LINEA[li],R=q('.ray'),[,ry,ra]=GF(s0);cl(R,'ve',m.li&&f!=='exp'&&f!=='ordena');tr(R,`translate(${(96-27.5*ra).toFixed(1)}rem,${(ry-.5).toFixed(1)}rem) scaleX(${ra.toFixed(3)})`);
   let s=s0+.012,u=0,e=1,g=0;const F_=q('.fla'),ap=f==='tira'&&rs===undefined;cl(F_,'ve',ap);
@@ -108,10 +111,9 @@ const Salas=(()=>{
   pon(q('.lru'),`${m.des?'<h3>Desempate</h3>':''}`+m.ord.map(p2=>{const a=val(p2),t=G.tot100(a);return`<div class="${act===p2?'act':''} ${t>100?'pa':''} ${f==='fin'&&m.w===p2?'ga':''}"><i class="mo" style="${mo(p2)}"></i><p><b>${N(p2)}</b><span>${a.length?a.join(' + '):act===p2?'Le toca':'Espera'}</span></p><u>${a.length?(t>100?'Se pasó':t):''}</u></div>`}).join(''));
   const t=act?G.tot100(val(act)):0,T2=q('.tru');pon(T2,f==='exp'?'':act?`<small>${esc(Q.nom(S,v,act))}</small><b>${t||0}</b><span>${t>100?'¡Se pasó!':t===100?'¡Cien exactos!':f==='otra'?'¿Otra vuelta o se queda?':f==='tira'?'Que gire la rueda':''}</span>`:'');cl(T2,'ve',act);cl(T2,'pa',t>100)};
  /* ---- El Gran Paquete ---- */
- const cualP=()=>m.f==='exp'?-1:m.f==='of2'||m.f==='r2'?1:m.f==='cierre'?0:m.f==='fin'?Math.max(0,m.g):0;
+ const cualP=()=>m.f==='exp'?-1:m.f==='sale'?m.pk:m.f==='of2'||m.f==='r2'?1:m.f==='cierre'?0:m.f==='fin'?Math.max(0,m.g):0;
  A.paq=()=>`<div class="paq"></div><div class="ofs"></div>`;
- M.paq=()=>{const f=m.f,k=cualP(),L=m.fi.length;pon(q('.paq'),k<0?m.fi.map((p,i)=>gente(p,L>1?(i?120:72):96,80,34)).join(''):[[36.1,86.6,43,50],[96,79.6,50,54],[155.9,86.6,43,50]].map(([x,y,w,h],i)=>{const p=m.pq[k][i];return foto(p,x,y,w,h,'cae'+i)+`<b class="nom3" style="left:${x}rem;top:${i===1?86.1:87.2}rem">${esc(p.nombre)}</b>`}).join(''));
-  if(k>=0&&on.pk!==k+f[0]&&['ve1','of1','of2'].includes(f)){if(on.pk?.[0]!==String(k))suena('foro','entra',.6);on.pk=k+f[0]}
+ M.paq=()=>{const f=m.f,k=cualP(),L=m.fi.length;pon(q('.paq'),k<0?m.fi.map((p,i)=>gente(p,L>1?(i?120:72):96,80,34)).join(''):[[36.1,86.6,43,50],[96,79.6,50,54],[155.9,86.6,43,50]].map(([x,y,w,h],i)=>{const p=m.pq[k][i];if(f==='sale'&&i>=m.vi)return'';const nu=f==='sale'?i===m.vi-1:i===2&&['ve1','of1','of2'].includes(f)&&d<3;return foto(p,x,y,w,h,nu?'nue':'')+`<b class="nom3" ${fi(p)} style="left:${x}rem;top:${i===1?85:86}rem">${esc(p.nombre)}${uno(p)}</b>`}).join(''));
   const rs=f==='of1'||f==='of2'?G.resp(S,v):undefined;if(rs!==undefined)una('li','sello');
   const of=m.du?m.du.slice(0,L).map((p,i)=>{const o=f==='of'+(i+1)&&rs!==undefined?rs:m.of[i],pr=m.prs[i],ve=pr!==undefined&&(f!=='r'+(i+1)||d>1),D=pr-o;return`<div class="${k===i?'act':''} ${f==='fin'?m.g===i?'ga':'pe':''} ${ve&&D<0?'pa':''}"><i class="mo" style="${mo(p)}"></i><p><span>${N(p)}, paquete ${i+1}</span><b>${o!=null?'Dijo '+pesos(o):f==='of'+(i+1)?'Pensando…':''}</b></p>${ve?`<u><small>Cuesta</small>${pesos(pr)}</u>`:''}</div>`}).join(''):'';pon(q('.ofs'),of);cl(q('.ofs'),'ve',of);
   if((f==='r1'||f==='r2')&&d>1&&una('r')){const D=m.prs[f==='r1'?0:1]-m.of[f==='r1'?0:1];D<0?suena('mal2'):suena('foro','bien',.8)}paqFin()};
@@ -122,7 +124,7 @@ const Salas=(()=>{
  const cual=v=>v.e==='j'?(v.m.f==='pres'?'':v.m.k):v.e==='rul'||v.e==='paq'?v.e:'';
  const IMG={montana:1,plinko:1,tiempo:1,reloj:1,zona:1,melon:1,golf:1,rul:'ruleta',paq:'paquete'},url=k=>`foro/sala-${IMG[k]===1?k:IMG[k]}.webp?v=${V}`,trae={},carga=u=>trae[u]??=Object.assign(new Image(),{src:u});
  const listo=k=>!k||carga(url(k)).complete;
- function inicia(e,s){r=e;suena=s;r.innerHTML='<div class="fo"></div><canvas class="luc" width="1920" height="1080"></canvas><div class="ca"></div><div class="regla"></div>';fo=r.querySelector('.fo');ca=r.querySelector('.ca');lu=r.querySelector('.luc');lx=lu.getContext('2d');
+ function inicia(e,s){r=e;suena=s;r.innerHTML='<div class="fo"></div><canvas class="luc" width="1920" height="1080"></canvas><div class="ca"></div><div class="regla"></div><div class="pre"></div>';fo=r.querySelector('.fo');ca=r.querySelector('.ca');lu=r.querySelector('.luc');lx=lu.getContext('2d');
   co=document.getElementById('corte');if(co){co.innerHTML='<i></i><i></i><i></i><i></i><b></b>';te=co.querySelectorAll('i');si=co.querySelector('b')}}
  /* Foquitos de cada escenario: la imagen los trae apagados y aquí se prenden corriendo, como en un letrero de verdad */
  const FOC={};let lu,lx,co,si,paso=-1,spr=null;
@@ -139,6 +141,14 @@ const Salas=(()=>{
   if(m.k==='tiempo')return m.g?[`${m.g>1?'¡Los dos premios! ':'Se lleva '+esc(m.it[0].nombre)}<b>¡Ganó ${pesos(m.va)}!</b>`,'gana']:['Se acabó el tiempo<b>¡Casi!</b>','mal'];
   if(m.k==='reloj')return m.g>3?[`¡Los cuatro!<b>¡Ganó ${pesos(m.va)}!</b>`,'gana']:m.va?[`Se acabó el tiempo. Tuvo ${m.g} bien<b>Se lleva ${pesos(m.va)}</b>`,'gana']:['Se acabó el tiempo<b>¡Casi!</b>','mal'];
   return m.g?[`${{auto:'¡Se lleva el auto!',viaje:'¡Se va de viaje!'}[m.pz.tipo]||'Se lleva '+esc(m.pz.nombre)}<b>¡Ganó ${pesos(m.pzp)}!</b>`,'gana']:[`${m.k==='montana'?'Se cayó de la montaña. El premio costaba':m.k==='zona'?'El precio quedó afuera. Costaba':m.k==='golf'?'La bolita no entró. El auto costaba':'El precio era'} ${pesos(m.pzp)}<b>¡Casi!</b>`,'mal']}
+ /* Uno por uno: el producto llega en grande con sus detalles y luego ocupa su lugar en el escenario */
+ const TAPA={plinko:'.p4',tiempo:'.mini',reloj:'.art,.nno',golf:'.g5'},NUM=['Primer','Segundo','Tercer','Cuarto','Quinto'];
+ function ensena(k){
+  const P=r.querySelector('.pre'),s=esta===k&&ce<.3?G.sale(v):null,ya=s&&d>.45;
+  if(esta===k&&TAPA[k]){const n=m.f==='exp'?0:s||m.f==='sale'?m.vi:99,L=[...ca.querySelectorAll(TAPA[k])],c=k==='reloj'?2:1;L.forEach((e,i)=>cl(e,'ocu',(i/c|0)>=n))}
+  if(ya){pon(P,panel(s.p,v.e==='paq'?`${m.fi.length>1?`Paquete ${m.pk+1}. `:''}${NUM[s.i]} premio`:`${NUM[s.i]} artículo de ${s.n}`,5));
+   if(d<1.5&&una('sa')){const t=s.p.tipo;if(t==='auto'){suena('foro','auto',1);Fiesta.tira(1)}else if(t==='viaje'){suena('foro','viaje',1);Fiesta.tira(1)}else suena('foro',v.e==='paq'?'entra':'sel',.8)}}
+  P.classList.toggle('ve',!!ya)}
  /* Devuelve si el escenario tapa por completo el foro */
  function pinta(S_,v_,d_,now_){S=S_;v=v_;m=v.m;d=d_;now=now_;const t=performance.now()/1000,k=cual(v);if(k){carga(url(k));traeF(k)}
   if(!nace){nace=1;arma(k)}
@@ -150,8 +160,9 @@ const Salas=(()=>{
   fo.style.visibility=ca.style.visibility=lu.style.visibility=esta?'':'hidden';if(esta)foquitos(t,m&&m.f==='fin'&&(m.g||m.w)&&d<7);
   if(esta&&esta===k){const l=k+'|'+(m.p||'')+'|'+v.r+(Array.isArray(m.fi)?m.fi:'');if(llave!==l){llave=l;for(const z in on)delete on[z];pon(ca,A[k]())}M[k]()}
   const R=r.querySelector('.regla'),ex=esta&&esta===k&&m.f==='exp';if(ex)pon(R,`<b>${JN[k]}</b>${JR[k]}`);R.classList.toggle('ve',!!ex&&ce<.3);
+  ensena(k);
   /* El locutor dice el nombre del juego cuando aparece su cartel */
   if(ex&&ce<.3&&d<3.6)una('vo','foro','v-'+k,1);
   return tapa}
- return{inicia,pinta,letrero:()=>m&&esta===cual(v)?letrero():null,cual,carga:()=>{Object.keys(IMG).forEach(k=>{carga(url(k));traeF(k)});carga(`foro/tiempo-luz.webp?v=${V}`)},get esta(){return esta},tem}
+ return{inicia,pinta,panel,datos,letrero:()=>m&&esta===cual(v)?letrero():null,cual,carga:()=>{Object.keys(IMG).forEach(k=>{carga(url(k));traeF(k)});carga(`foro/tiempo-luz.webp?v=${V}`)},get esta(){return esta},tem}
 })();
