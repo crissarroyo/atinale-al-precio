@@ -1,4 +1,6 @@
 {
+ "corollale": "https://tmna.aemassets.toyota.com/is/image/toyota/toyota/jellies/max/2026/corolla/le/1852/1k3/36/{i}.png?fmt=png-alpha&wid={w}&qlt=90",
+ "corollase": "https://tmna.aemassets.toyota.com/is/image/toyota/toyota/jellies/max/2026/corolla/se/1864/3t3/36/{i}.png?fmt=png-alpha&wid={w}&qlt=90",
  "corolla": "https://tmna.aemassets.toyota.com/is/image/toyota/toyota/jellies/max/2026/corolla/xse/1866/1k3/36/{i}.png?fmt=png-alpha&wid={w}&qlt=90",
  "sentra": "https://ms-prd-nna.use.mediaserver.heliosnissan.net/iris/iris?vehicle=8_B19&resp=png&bkgnd=transparent&pov=E{n}&height={h}&width={w}&paint=CBH&fabric=Z&brand=nisnna&sa=1_B,2_DR,4_A,5_L,6_R,7_Z,11_D,12_U,13_A,15_C,18_8,SHADOW_ON,PI_ON,PE_ON,2026",
  "kicks": "https://ms-prd-nna.use.mediaserver.heliosnissan.net/iris/iris?vehicle=8_P16&resp=png&bkgnd=transparent&pov=E{n}&height={h}&width={w}&paint=RAY&fabric=Z&brand=nisnna&sa=1_F,2_DR,4_A,5_L,6_G,7_Z,11_E,12_U,13_A,15_B,SHADOW_ON,PI_ON,PE_ON,2026",

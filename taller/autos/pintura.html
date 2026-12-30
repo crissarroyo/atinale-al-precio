@@ -7,7 +7,7 @@
    dos renglones de brillo (tres vistas cada uno, en rojo, verde y azul) y a la derecha sus colores a un tercio.
    #auto:codigo/ancho de la imagen/subir/vistas   la hoja cambia cada 3 segundos según el reloj */
 const Z=[1120,390],M={y:[.299,.587,.114,0,0],b:[-.168736,-.331264,.5,0,.50196],r:[.5,-.418688,-.081312,0,.50196]};
-const BASE={corolla:'1k3',cross:'089',tacoma:'m73',supra:'d12',sentra:'CBH',kicks:'RAY',frontier:'SAA',z:'YCU',corvette:'gkz'};
+const BASE={corolla:'1k3',corollale:'1k3',corollase:'3t3',cross:'089',tacoma:'m73',supra:'d12',sentra:'CBH',kicks:'RAY',frontier:'SAA',z:'YCU',corvette:'gkz'};
 let sv='';for(const k in M)for(let c=0;c<3;c++){const f=[0,1,2].map(i=>i==c?M[k].join(' '):'0 0 0 0 0').join(' ');sv+=`<filter id="${k}${c}" x="0" y="0" width="1" height="1"><feColorMatrix values="${f} 0 0 0 0 1"/></filter>`}
 document.getElementById('s').innerHTML=sv;
 (async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),[ac,w,y,v]=location.hash.slice(1).split('/'),[a,k0]=ac.split(':'),W=+w,g=document.getElementById('g');

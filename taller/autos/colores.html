@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Muestra de pinturas</title><style>body{margin:0;background:#9a9aa0;font:700 15px sans-serif;display:flex;flex-wrap:wrap}div{width:380px;text-align:center}img{width:380px;height:190px;object-fit:contain;display:block}</style><body aria-hidden="true"><script>
 /* Muestra una vista de cada auto con varias pinturas: #auto:vista:codigo,codigo+auto:... */
-(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),S={corolla:'1k3',cross:'089',tacoma:'m73',supra:'d12',sentra:'CBH',kicks:'RAY',frontier:'SAA',z:'YCU',corvette:'gkz'};
+(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),S={corolla:'1k3',corollale:'1k3',corollase:'3t3',cross:'089',tacoma:'m73',supra:'d12',sentra:'CBH',kicks:'RAY',frontier:'SAA',z:'YCU',corvette:'gkz'};
 for(const q of location.hash.slice(1).split('+')){const[a,v,c]=q.split(':');for(const k of c.split(',')){const d=document.createElement('div'),m=new Image();m.referrerPolicy='no-referrer';const u=a==='corvette'?s=>s.replaceAll('gkz',k):a in{sentra:1,kicks:1,frontier:1,z:1}?s=>s.replace('paint='+S[a],'paint='+k):s=>s.replace('/'+S[a]+'/','/'+k+'/');
 m.src=u(F[a]).replace('{n}',v.padStart(2,'0')).replace('{i}',v).replace('{c}',v.padStart(3,'0')).replace('{w}',760).replace('{h}',380);d.append(m,a+' '+k);document.body.append(d)}}})()
 </script></html>
