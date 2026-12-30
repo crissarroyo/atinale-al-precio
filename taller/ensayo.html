@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8"><title>Ensayo de Atínale al precio</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#222;color:#fff;font:14px sans-serif;overflow:hidden}iframe{position:absolute;border:0;transform-origin:0 0;background:#000}
+#tv{left:0;top:0;width:1280px;height:720px;transform:scale(.66)}#di{left:850px;top:0;width:390px;height:844px;transform:scale(.8)}#ju{left:0;top:480px;width:390px;height:844px;transform:scale(.4)}#bo{left:170px;top:480px;width:600px;height:300px;transform:scale(.7)}
+#ba{position:absolute;left:600px;top:485px}button,input{font-size:15px;margin:2px}body.j #ju{transform:scale(.8);left:530px;top:0;z-index:2}body.t #tv{transform:scale(1);z-index:3}</style></head>
+<body><iframe id="tv" title="tele"></iframe><iframe id="di" title="dirige"></iframe><iframe id="ju" title="juega"></iframe><iframe id="bo" title="bots"></iframe>
+<div id="ba"><button id="ir">Abrir celulares</button><button id="solo">Avanza solo: no</button><button id="bt">Tele grande</button><button id="bj">Jugador grande</button><p id="q"></p></div>
+<script>
+/* Una partida completa en una sola pantalla: la tele, quien dirige, una persona que juega y los bots, todos con la base de verdad */
+const $=i=>document.getElementById(i),d=i=>$(i).contentDocument;let solo=false,ult='',t0=0;
+$('tv').src='../tele.html';
+$('ir').onclick=async()=>{const cod=JSON.parse(localStorage.getItem('atinale-tele-j')||'null');$('q').textContent=cod||'sin código';if(!cod)return;
+ $('di').src='../index.html#'+cod;$('bo').src='../bot.html?n=5#'+cod;
+ const h=await(await fetch('../index.html')).text(),x=d('ju');x.open();x.write(h.replace(/<head>/i,'<head><base href="../"><script>window.OTRO="ensayo";for(const k of["getItem","setItem","removeItem"]){const f=Storage.prototype[k];Storage.prototype[k]=function(a,...b){return f.call(this,"ensayo-"+a,...b)}}<\/script>'));x.close()};
+$('solo').onclick=()=>{solo=!solo;$('solo').textContent='Avanza solo: '+(solo?'sí':'no')};
+$('bt').onclick=()=>document.body.classList.toggle('t');$('bj').onclick=()=>document.body.classList.toggle('j');
+/* Toca el botón grande de quien dirige cuando lleva seis segundos disponible */
+setInterval(()=>{const b=solo&&[...d('di').querySelectorAll('button.xl:not([disabled])')].find(b=>b.offsetParent);if(!b){ult='';return}const k=b.textContent;if(k!==ult){ult=k;t0=Date.now()}else if(Date.now()-t0>6000){$('q').textContent=k;ult='';b.click()}},500);
+</script></body></html>

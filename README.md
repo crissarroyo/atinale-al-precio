@@ -59,6 +59,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `foro/auto-*.bin.gz`: los autos en 3D. Cada uno se baja solo cuando va a salir. En un aparato sin 3D sale su foto.
 - `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
   - `recorta.py` quitaba el fondo (método anterior) de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
+  - `ensayo.html` junta en una página la tele, quien dirige, una persona que juega y los bots, para ensayar una partida completa con la base real.
   - `recorte/` es el recorte actual de las 88 fotos: `seg.py` reconoce el objeto, `arregla.py` guarda las correcciones a mano, `final.py` afina la orilla, `hoja.py` las enseña en fondo oscuro, rojo y claro, y `exporta.py` las deja listas con su apoyo en el pedestal.
   - `fotos.py` agranda y enfoca las fotos ya recortadas, y empareja su luz.
   - `logo.py` dibuja el logo: el signo de pesos con volumen, el letrero (`foro/logo.webp`), el ícono y las monedas que giran.
