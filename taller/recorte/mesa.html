@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Mesa de fotos</title>
-<style>html,body{margin:0;background:#fff;overflow:hidden}.h{position:absolute;inset:0;background:#fff;display:none;gap:0}.h.v{display:flex}.h div{width:960px;height:992px;display:flex;align-items:center;justify-content:center}i{position:absolute;bottom:0;width:8px;height:8px}img{width:944px;height:944px;object-fit:contain}</style>
+<style>html,body{margin:0;background:#fff;overflow:hidden}.h{position:absolute;left:0;top:0;width:1000px;height:992px;background:#fff;visibility:hidden}.h.v{visibility:visible}img{width:1000px;height:992px;object-fit:contain;display:block}i{position:absolute;bottom:0;width:6px;height:6px}</style>
 <div id="g" aria-hidden="true"></div><script>
-/* Dos fotos grandes por hoja, para capturarlas. #a-b abre de la foto a a la b de fuentes.json; la hoja cambia sola tres veces por segundo y abajo a la izquierda lleva su número en cuadritos negros */
-(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),[a,b]=(location.hash.slice(1)||'0-999').split('-').map(Number),L=Object.values(F).slice(a,b+1),g=document.getElementById('g'),H=[];let ok=0;
-for(let i=0;i<L.length;i+=2){const h=document.createElement('div');h.className='h';h.innerHTML=[...'012345'].map(b=>`<i style="left:${b*8}px;background:#${(i/2+a/2>>b)&1?'000':'fff'}"></i>`).join('');for(const u of L.slice(i,i+2)){const d=document.createElement('div'),m=new Image();m.alt='';m.referrerPolicy='no-referrer';m.onload=()=>{document.title=++ok+'/'+L.length+' listas'};m.onerror=()=>{document.title='falta '+u};m.src=u;d.append(m);h.append(d)}g.append(h);H.push(h)}
-const va=()=>{const k=Math.floor(Date.now()/330)%H.length;H.forEach((h,j)=>h.classList.toggle('v',j==k))};va();setInterval(va,20)})();
+/* Una foto grande por hoja, para capturarla en una ventana de 1000x992. #a,b,c abre solo esas de fuentes.json; la hoja cambia sola y abajo a la izquierda lleva su número en cuadritos negros */
+(async()=>{const F=Object.values(await(await fetch('fuentes.json?'+Date.now())).json()),c=location.hash.slice(1),L=c?c.split(',').map(Number):F.map((_,i)=>i),g=document.getElementById('g'),H=[];let ok=0;
+for(const n of L){const h=document.createElement('div'),m=new Image();h.className='h';m.alt='';m.referrerPolicy='no-referrer';m.onload=()=>{document.title=++ok+'/'+L.length+' listas'};m.src=F[n];h.append(m);for(let b=0;b<6;b++){const i=document.createElement('i');i.style.cssText=`left:${b*6}px;background:#${n>>b&1?'000':'fff'}`;h.append(i)}g.append(h);H.push(h)}
+let k=0;const va=()=>{H.forEach((h,j)=>h.classList.toggle('v',j==k%H.length));k++};va();setInterval(va,310)})();
 </script></html>
