@@ -2,12 +2,13 @@
 <link rel="stylesheet" href="estilo.css?v=52"></head><body>
 <!-- Página de taller: la página real del celular con una base de mentira. ?u=quién (org dirige, p0 a p5 juegan, x entra) &m=momento &d=segundos &h=hoja &c=lo que se toca (selectores separados por ;) -->
 <main id="app"></main><div id="hoja" hidden></div><div id="aviso" role="status"></div><p id="red" hidden></p>
-<script src="datos.js?v=52"></script><script src="juegos.js?v=52"></script><script src="productos.js?v=52"></script><script src="taller/pagina/momentos.js?v=52"></script>
+<script src="datos.js?v=52"></script><script src="voces.js?v=52"></script><script src="juegos.js?v=52"></script><script src="productos.js?v=52"></script><script src="taller/pagina/momentos.js?v=52"></script>
 <script>
 {const q=new URLSearchParams(location.search),U=q.get('u')||'org',K=q.get('m')||'',T0=1.8e12;let B=null,oye=()=>{};
 const E={ // momentos de antes y después de los juegos
  lobby:()=>[{e:'',a:[],x:0,r:0,fu:[],u:[],tot:{},rl:[],js:[],n:{}},9],sube:()=>[{...base('sube',null,{r:1,a:['p0','p1',null,null],fu:[],tot:{},i:1,az:1,lis:['p1','p2','p3']}),i:1},8],lleno:()=>[base('sube',null,{r:1,fu:[],tot:{},i:3,az:0}),8],
  prod:()=>[base('prod',null,{r:2,p:P0(),vu:1,o:{},tope:null,w:null}),9],ofre:()=>[base('ofre',null,{r:2,p:P0(),vu:1,o:{p0:[900,1],p1:[1500,2],p2:[1190,3],p3:[2100,4]},w:null}),9],
+ regresa:()=>[base('sube',null,{r:4,i:null,reg:1,ult:'p1',a:['p0',null,'p2','p3']}),1],sigue:()=>[base('sube',null,{r:4,i:null,reg:1,ult:'p1',a:['p0',null,'p2','p3']}),6],corre:()=>[base('sube',null,{r:4,i:1,az:0,ult:'p1',a:['p0','p4','p2','p3']}),4],
  gana:()=>[base('gana',null,{r:2,p:P0(),pr:{precio:P0().precio,tienda:'Chedraui',mes:'2026-12'},vu:1,o:{p0:[900,1],p1:[1500,2],p2:[1190,3],p3:[2100,4]},w:'p1'}),12],
  fin:()=>[base('fin',null,{gp:'p3'}),9]},P0=()=>{const p=P.find(z=>z.id===(q.get('p')||'x'))||P.find(z=>z.precio>1500&&!z.tipo);return p};
 const G0=Object.fromEntries(Object.entries(S.gente).slice(0,+(q.get('n')||6)).map(([k,g])=>[k,{...g,...(k==='p4'?{}:{u:k})}]));

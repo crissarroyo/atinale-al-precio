@@ -1,0 +1,4 @@
+<!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8"><title>Revisar los celulares</title><meta name="robots" content="noindex"><style>body{margin:0;background:#fff;display:flex;gap:10px;padding:8px;width:max-content}iframe{width:390px;height:var(--h,800px);border:0;border-radius:14px}iframe.tv{width:960px;height:540px}figure{margin:0;font:13px sans-serif}</style></head><body><script>
+/* Varios celulares lado a lado: #u=org&m=prod|u=p0&m=prod|… ; al final @alto cambia el alto. Con tele o con n=1#CÓDIGO.CLAVE se abren las páginas de verdad */
+function ve(){const[l,h]=decodeURIComponent(location.hash.slice(1)).split('@');if(h)document.body.style.setProperty('--h',h+'px');document.body.innerHTML=l.split('|').map(x=>`<figure>${x}<br><iframe class="${x==='tele'?'tv':''}" src="${x==='tele'?'../../tele.html':/^n=/.test(x)?'otro.html?'+x:'celular.html?'+x}"></iframe></figure>`).join('')}ve();addEventListener('hashchange',ve)
+</script></body></html>

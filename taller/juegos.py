@@ -249,6 +249,47 @@ def golf():
     pedestal(6.55,3.05,2.35,'naranja',y=.6)
     letrero([('EL HOYO','rosa')],6.75,9.32,y=-.2,dos=[('GANADOR','violeta')])
 
+def gradas():
+    """Las gradas del público vistas desde el foro. Fila r: y=.6+1.6*r, piso en z=1.4+1.35*r; el barandal tapa hasta z+.55. En medio, la escalera (x de -1.35 a 1.35)"""
+    fondo('#8a3dff','#ff2f86')
+    for o in S.collection.objects:
+        if o.name=='fondo' or o.name.startswith('col'):o.location.y+=5.2
+        if o.name.startswith('col'):o.location.z+=5.6
+    N=5;Y=lambda r:.6+1.6*r;Z=lambda r:1.4+1.35*r;AX=1.62
+    KF=['violeta','rosa','turq','naranja','violeta'];KP=['rosa','violeta','rosa','violeta','rosa']
+    for r in range(N):
+        y,z=Y(r),Z(r)
+        for s in(-1,1):
+            x0,x1=AX+.12,10.9+.5*r;cx=s*(x0+x1)/2;w=x1-x0
+            placa('pi%d%d'%(r,s),[caja(cx,z-.7,w,1.4,.05)],mat('tinta'),g=1.7,bis=.03,pos=(0,y+.35,0))          # piso de la fila
+            placa('ba%d%d'%(r,s),[caja(cx,z-.36,w,1.80,.10)],mat(KF[r],rug=.42),g=.18,bis=.045,pos=(0,y-.62,0))       # barandal
+            n=int(w/1.55)
+            for i in range(n):placa('ta%d%d%d'%(r,s,i),[caja(s*(x0+(i+.5)*w/n),z-.34,w/n-.26,1.02,.12)],mat('b'+KF[r],col={'violeta':'#4a1fc0','rosa':'#b50f45','turq':'#0a8f8b','naranja':'#d8530d'}[KF[r]],rug=.55),g=.06,bis=.02,pos=(0,y-.715,0))
+            placa('pa%d%d'%(r,s),[caja(cx,z+.52,w+.06,.16,.07)],mat('oro',rug=.3),g=.34,bis=.05,pos=(0,y-.64,0))
+            bul([(s*(x0+.18),z+.30),(s*(x1-.1),z+.30)],.42,y-.75,.055,'g%d%d'%(r,s),False)
+    # escalera: dos escalones por fila, alfombra y filo claro
+    K=2*N
+    for k in range(-1,K):
+        z=Z(0)+.675*(k-.0)-.0 if k>=0 else Z(0)-.34;y=.6+.8*k-.9
+        if k<0:z=1.05+.17
+        h=max(.2,z-.6)
+        placa('es%d'%k,[caja(0,z-h/2,2*AX-.1,h,.03)],mat('blanco',rug=.4),g=.86,bis=.03,pos=(0,y+.1,0))
+        placa('al%d'%k,[caja(0,z-h/2+.012,1.86,h,.03)],mat('telon',rug=.8),g=.88,bis=.03,pos=(0,y+.09,0))
+        placa('fi%d'%k,[caja(0,z-.045,1.9,.07,.02)],mat('oro',rug=.3),g=.10,bis=.015,pos=(0,y-.345,0))
+        for s in(-1,1):FOCOS.append((s*1.27,y-.36,z-.16,.055,'esc%d'%s,k+1))
+    # postes y pasamanos a los lados de la escalera
+    for s in(-1,1):
+        for r in range(N):
+            bpy.ops.mesh.primitive_cylinder_add(radius=.07,depth=1.5,location=(s*AX,Y(r)-.62,Z(r)+.35));reg(C.object,'po%d'%r,mat('oro',rug=.25));bpy.ops.object.shade_smooth()
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=.15,segments=32,ring_count=16,location=(s*AX,Y(r)-.62,Z(r)+1.18));reg(C.object,'pb%d'%r,mat('blanco' if r%2 else 'rosa',rug=.25));bpy.ops.object.shade_smooth()
+    # puerta de arriba, por donde entra el público
+    y=Y(N-1)+1.5;z=Z(N-1)
+    placa('ar0',[red([(-2.1,z-.2),(2.1,z-.2),(2.1,z+2.7),(1.35,z+3.4),(-1.35,z+3.4),(-2.1,z+2.7)],.3)],mat('oro',rug=.3),g=.4,bis=.08,pos=(0,y,0))
+    placa('ar1',[red([(-1.65,z-.2),(1.65,z-.2),(1.65,z+2.5),(1.05,z+3.0),(-1.05,z+3.0),(-1.65,z+2.5)],.25)],mat('telon',rug=.6),g=.1,bis=.03,pos=(0,y-.24,0))
+    bul([(-1.88,z),(-1.88,z+2.6),(-1.2,z+3.2),(1.2,z+3.2),(1.88,z+2.6),(1.88,z)],.34,y-.27,.07,'pta',False)
+    for s in(-1,1):area('gr%d'%s,(s*7,-7,11),(s*4,3,3.5),520,4,'#ffe9d0')
+    area('pue',(0,3,13),(0,8,8),420,2.4,'#fff2dd')
+
 def telon():
     nx,nz=700,10;v=[];f=[]
     for i in range(nx+1):
