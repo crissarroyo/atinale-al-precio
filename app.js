@@ -57,6 +57,8 @@ function pinta(){
 const LOGO=`<h1 class="logo"><img src="foro/logo.webp?v=${VER}" alt="Atínale al precio" width="1000" height="460"></h1>`,FOCOS_=`<i class="focos" aria-hidden="true">${Array.from({length:11},(_,i)=>`<u style="--i:${i}"></u>`).join('')}</i>`;
 const cab=()=>{const A=mando();return`<header class="cab"><img src="foro/signo.webp?v=${VER}" alt=""><p>${A?'Tú diriges':rol==='org'?'Ves la partida':esc(yoG()?.n)}<small>Juego ${J}</small></p><button data-hoja="menu">Menú</button></header>`};
 const TONO=['#e8175d','#ffb515','#0fb9b4','#7a45f0','#ff6b1a','#2f7bff','#5cc42e','#ff7ac2','#f4ead2','#8fd6f7'];
+/* A quien no trae celular le toca un personaje que nadie más tenga, mientras alcancen */
+const otroMono=()=>{const g=Q.gente(S).map(q=>q.a|0),m=(f,x)=>g.filter(q=>f(q)===x).length,menos=f=>{const c=[...Array(10).keys()].map(x=>[m(f,x),azar(1000),x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return c[0][2]};return menos(q=>q/10|0)*10+menos(q=>q%10)};
 const escoge=()=>`<div class="escoge"><button type="button" data-ac="mono" data-d="-1" aria-label="Personaje anterior">‹</button>${monito(mono,'gd')}<button type="button" data-ac="mono" data-d="1" aria-label="Personaje siguiente">›</button></div><div class="tonos" role="group" aria-label="Color de la playera">${TONO.map((c,i)=>`<button type="button" data-ac="tono" data-c="${i}" style="--c:${c}" aria-label="Color ${i+1}" aria-pressed="${(mono/10|0)===i}"></button>`).join('')}</div>`;
 const LTELE=()=>new URL('tele.html',location.href.split('#')[0]).href.split('?')[0];
 const V={
@@ -143,8 +145,8 @@ function partida(){
   if(e==='ofre')c+=producto(v.p)+'<p class="dice cen">¿Quién le atinó?</p>';
   if(e==='pasados')c+=producto(v.p)+(d<TMP.pasados?'<p class="dice cen">A ver…</p>':`<p class="dice cen">¡Todos se pasaron! Cuesta <b>menos de ${pesos(v.min)}</b></p>${mio?'<p class="tip cen">Vas a escribir otra vez.</p>':''}`);
   if(e==='gana'){const w=N(v.w),yop=v.w===Y,q=v.o[v.w][0],pr=v.pr.precio;c+=d<TMP.gira+.9?`${producto(v.p)}<p class="dice cen">El precio es…</p>`:`<div class="tag pre"><small>${esc(v.pr.tienda)}, ${fecha(v.pr.mes)}</small><b>${pesos(pr)}</b></div>${d<TMP.gana-1?'':`<p class="turno ya"><small>${q===pr?'¡Precio exacto!':yop?`Dijiste ${pesos(q)}`:`Dijo ${pesos(q)}`}</small><b>${yop?'¡Pasas al foro!':w+' pasa al foro'}</b></p>`}`}
-  if(v.m){const r=Mesa.pinta({...h,P:null,org:false,Y:rol==='part'?Y:''});c=(rol==='org'?c:'')+r.c;t=r.t;a=(rol==='org'?a:'')+r.a}
-  if(e==='gana'&&d>TMP.gana||e==='fin'||entre||luego==='fin')o+=pasaron;
+  if(v.m){const r=Mesa.pinta({...h,P:null,org:false,Y:rol==='part'?Y:''});c=(rol==='org'?c:'')+r.c;if(e==='j'&&v.m.f!=='fin'&&v.m.pz?.foto&&!r.t&&!r.a&&!/class="prod/.test(c))c+=producto(v.m.pz);t=r.t;a=(rol==='org'?a:'')+r.a}
+  if(e==='gana'?d>TMP.gana:e==='fin'||entre||luego==='fin')o+=pasaron;
   const k=v.g+x;if(vfue!==k&&(mio&&(e==='prod'&&d>=ini&&d<ini+6||e==='sube'&&v.a[v.i]===Y&&d>=tar)||e==='gana'&&v.w===Y&&d>TMP.gana-1||v.m&&G.turno(v)===Y&&G.pide(v,d))){vfue=k;vibra([140,70,140])}}
  set($('ju-x'),c);set($('ju-t'),t);set($('ju-a'),a);set($('ju-o'),o);cl($('ju'),(A?'dir ':'')+'e-'+(e||'nada')+(t?' tec':'')+(v.m?' mesa j-'+(v.e==='j'?v.m.k:v.e):''))}
 
@@ -229,7 +231,7 @@ document.addEventListener('submit',async ev=>{
   if(k==='cod'&&await busca(val('cod'))){paso='';msg='';pinta()}
   if(k==='part')await entra(val('nom'));
   if(k==='org')await dirige(val('cod'),val('cla'));
-  if(k==='agrega'){const i=$('agr'),n=junta(i.value);if(!n)return i.focus();if(Q.gente(S).some(x=>igual(x.n)===igual(n)))return aviso('Ya hay alguien con ese nombre',1);if(await doit({['gente/_'+codigo(8)]:{n,a:azar(100),t:TS}},n+' ya está en la sala')){i.value='';i.blur();$('hoja')._h=null;pinta()}}
+  if(k==='agrega'){const i=$('agr'),n=junta(i.value);if(!n)return i.focus();if(Q.gente(S).some(x=>igual(x.n)===igual(n)))return aviso('Ya hay alguien con ese nombre',1);if(await doit({['gente/_'+codigo(8)]:{n,a:otroMono(),t:TS}},n+' ya está en la sala')){i.value='';i.blur();$('hoja')._h=null;pinta()}}
  }catch(e){console.warn(e);falla('No se pudo. Revisa tu internet e intenta otra vez.')}finally{b.disabled=false}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='nom')bNom=t.value;if(t.id==='cod')bCod=t.value;if(t.id==='cla'){t.value=t.value.replace(/\D/g,'');bCla=t.value}});

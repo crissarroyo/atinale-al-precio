@@ -13,7 +13,7 @@ const Escena=(()=>{
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
  /* Lo que se ve en la mesa de juegos: solo el premio sale en el foro; lo demás, en su propio escenario */
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=26'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=27'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
  const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.12:-.4),[3.0,4.05,2.1][r]??3,r]};
@@ -74,7 +74,7 @@ const Escena=(()=>{
   const N_=h.match(/<b[^>]*>(.*?)<\/b>/)?.[1].replace(/<[^>]+>/g,'')||'';if(h)set(g,N_.length>15?h.replace('<b>','<b class="lar">'):h);ve(g,!!h,h?c+(v.m&&v.m.f!=='pres'&&c!=='baja'?' sala':' foro'):g.className.replace(/ ?ve/,''));
   /* Nombres debajo de cada monito */
   const B=$('nombres'),L=v.e&&v.e!=='fin'?[]:G,r=rem(),ox=F.plano?(ancho()-192*r)/2:0,oy=F.plano?(alto()-108*r)/2:0,k=L.map(q=>q.k+q.n+(q.yo?1:0)).join('|');
-  if(B._k!==k){B._k=k;B.innerHTML=L.map(q=>`<b class="${q.yo?'yo':''}">${esc(q.n)}</b>`).join('')}
+  if(B._k!==k){B._k=k;B.innerHTML=L.map(q=>`<b class="${q.yo?'yo':''}" style="font-size:${Math.min(2.15,19/Math.max(...String(q.n).split(' ').map(w=>w.length))).toFixed(2)}rem">${esc(q.n)}</b>`).join('')}
   L.forEach((q,i)=>{const[x,y]=F.donde(q.x,0,q.z);const b=B.children[i];b.style.transform=`translate(${(x+ox).toFixed(1)}px,${(y+oy+.4*r).toFixed(1)}px) translateX(-50%)`;b.style.zIndex=Math.round(q.z*10)})}
 
  /* Cada parte del programa tiene su música; en la espera, que puede ser larga, se turnan dos */
