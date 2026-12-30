@@ -4,7 +4,7 @@ globalThis.document={createElement:()=>createCanvas(1,1),createElementNS:()=>cre
 import{COMUN}from'./comun.mjs';import{loadImage}from'@napi-rs/canvas';
 const E=+process.env.E||1.5,cw=Math.round(128*E),ch=Math.round(192*E),W=cw*10,H=ch*2,gl=createGL(W,H,{antialias:true,alpha:true,preserveDrawingBuffer:true},{contextType:'webgl2'}),cv={width:W,height:H,style:{},addEventListener(){},removeEventListener(){},getContext:()=>gl};
 const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.outputColorSpace=T.LinearSRGBColorSpace;R.setClearColor(0,0);R.setSize(W,H,false);
-const im=await loadImage('/home/claude/atinale-al-precio/foro/mundo.webp'),ic=createCanvas(im.width,im.height);ic.getContext('2d').drawImage(im,0,0);const mu=new T.CanvasTexture(ic);mu.colorSpace=T.NoColorSpace;mu.wrapS=T.RepeatWrapping;
+const im=await loadImage('../../foro/mundo.webp'),ic=createCanvas(im.width,im.height);ic.getContext('2d').drawImage(im,0,0);const mu=new T.CanvasTexture(ic);mu.colorSpace=T.NoColorSpace;mu.wrapS=T.RepeatWrapping;
 const S=new T.Scene(),m=creaMonitos({U:{luz:{value:1.12},foco:{value:0}},COMUN,lin:h=>new T.Color(h),mundo:mu});m.mallas.forEach(x=>S.add(x));
 /* cada celda: 1.6 de ancho por 2.4 de alto, vista casi de frente */
 const out=createCanvas(W,ch*10),x=out.getContext('2d');
