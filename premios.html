@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#0a0826">
 <link rel="stylesheet" href="tele.css?v=18">
 <link rel="stylesheet" href="salas.css?v=18">
-<style>#elige{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;gap:8px;overflow-x:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0a082600,#0a0826e0 45%);opacity:0;transition:opacity .4s}#elige.ve{opacity:1}#elige:before,#elige:after{content:'';margin:auto}#elige button{flex:none;font-size:16px;min-height:46px;padding:0 18px;border-radius:23px;box-shadow:none}#elige button[aria-pressed=true]{background:#e8175d;color:#fff}
-@media(orientation:portrait){#grande{font-size:20px;padding:14px 26px 18px;max-width:96vw;border-width:6px}#grande b{font-size:44px}#ficha{left:14px;top:calc(14px + env(safe-area-inset-top));width:min(80vw,340px);padding:14px 18px 16px;border-radius:18px}#ficha b{font-size:26px}#ficha small,#ficha span{font-size:16px}}</style>
+<style>#elige{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0a082600,#0a0826e0 45%);opacity:0;transition:opacity .4s}#elige.ve{opacity:1}#elige:before,#elige:after{content:'';margin:auto}#elige button{flex:none;font-size:16px;min-height:46px;padding:0 18px;border-radius:23px;box-shadow:none}#elige button[aria-pressed=true]{background:#e8175d;color:#fff}
+@media(orientation:landscape){#elige button{font-size:14px;min-height:38px;padding:0 13px}#elige{padding-top:4px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}@media(orientation:portrait){#grande{font-size:20px;padding:14px 26px 18px;max-width:96vw;border-width:6px}#grande b{font-size:44px}#ficha{left:14px;top:calc(14px + env(safe-area-inset-top));width:min(80vw,340px);padding:14px 18px 16px;border-radius:18px}#ficha b{font-size:26px}#ficha small,#ficha span{font-size:16px}}</style>
 </head>
 <body>
 <!-- Para ver la presentación de cada auto y viaje sin jugar una partida. No usa la base -->
@@ -27,7 +27,7 @@
 <script src="escena.js?v=18"></script>
 <script src="productos.js?v=18"></script>
 <script>
-{const $=i=>document.getElementById(i),L=window.PRODUCTOS.filter(p=>p.tipo),S={org:'x',gente:{p:{n:'Tú',a:34,t:1}},juego:{x:0,t:0,s:''}};let son=null;
+{const $=i=>document.getElementById(i),L=window.PRODUCTOS.filter(p=>p.tipo),S={org:'x',gente:{p:{n:'Tu familia',a:34,t:1}},juego:{x:0,t:0,s:''}};let son=null;
 function sale(p){const{precio,tienda,mes,liga,...pz}=p;S.juego={x:S.juego.x+1,t:Date.now()+250,s:JSON.stringify({e:'j',r:1,a:['p'],n:{},fu:[],u:[],tot:{},rl:[],js:[],m:{k:'golf',p:'p',f:'pres',pz,it:[],li:0,ti:0}})};Escena.pinta(S,'');for(const b of $('elige').children)b.setAttribute('aria-pressed',b.dataset.i===p.id)}
 $('elige').innerHTML=L.map(p=>`<button data-i="${p.id}">${p.nombre}</button>`).join('');$('elige').onclick=e=>{const p=L.find(p=>p.id===e.target.dataset?.i);if(p)sale(p)};
 Escena.inicia({now:()=>Date.now(),suena:(k,...a)=>{if(son&&typeof son[k]==='function')son[k](...a)},cama:v=>son?.cama('cama',v)});
