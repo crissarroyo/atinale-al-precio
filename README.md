@@ -42,6 +42,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - El juego completo: lobby, atriles, los seis juegos del foro, las dos ruletas y el Gran Paquete.
 - `tele.html`: la pantalla de la tele. Hace la partida, enseña el QR y dibuja el foro, los atriles y a los participantes. `pantalla.html` es la misma para un Chromecast.
 - `index.html`: los celulares. Se entra como organizador, presentador o participante.
+- `bot.html?n=4#CÓDIGO`: mete de 1 a 4 bots al lobby de una partida, para probar sin gente o para completar los atriles. Contestan solos en todos los juegos mientras esa página siga abierta. `bots.js` es lo que piensan: parten del precio de la tienda y le ponen un error al azar.
 - `muestra.html`: el foro con un solo producto, para aprobar cómo se ve. Se abre el telón, entra el producto y se revela el precio. No usa la base.
 
 ## El foro

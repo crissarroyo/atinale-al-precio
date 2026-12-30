@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Bots · Atínale al precio</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1070">
+<link rel="stylesheet" href="estilo.css?v=15">
+</head>
+<body>
+<main id="app"><div class="ini"><h1 class="logo"><i class="dia"></i><span>Atínale<small>al precio</small></span></h1><div id="bots"><p class="cen tip">Conectando…</p></div></div></main>
+<script src="config.js?v=15"></script>
+<script src="datos.js?v=15"></script>
+<script src="juegos.js?v=15"></script>
+<script src="productos.js?v=15"></script>
+<script src="bots.js?v=1"></script>
+<script>
+/* Bots para probar o para completar gente: bot.html?n=4#CÓDIGO mete hasta 4 al lobby de esa partida y contestan solos mientras esta página siga abierta.
+   Cada bot entra con su propia clave anónima, aparte de la de este aparato, así que se puede abrir junto a la tele o junto a quien dirige */
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),igual=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const MAX=4,NOMBRES=['Bot Beto','Bot Lupe','Bot Chayo','Bot Paco'],bots=[];let S,J='',mal='',ocup=false,oyendo=false;
+/* El tiempo lo lleva un trabajador aparte: el navegador frena los relojes de una pestaña que no se está viendo */
+const rel=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])']))),esp={};let kk=0;
+rel.onmessage=e=>{const f=esp[e.data];delete esp[e.data];f?.()};const luego=(f,ms)=>{const k=++kk;esp[k]=f;rel.postMessage([k,Math.max(0,ms)]);return k},pausa=ms=>new Promise(r=>luego(r,ms));
+const F='https://www.gstatic.com/firebasejs/12.7.0/',sdk=Promise.all([import(F+'firebase-app.js'),import(F+'firebase-auth.js'),import(F+'firebase-database.js')]);
+async function conecta(i){
+ const[A,U,D]=await sdk,app=A.initializeApp(window.PRECIO,'bot-'+i),au=U.getAuth(app),db=D.getDatabase(app),r=j=>D.ref(db,'juegos/'+j);let off=0;D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>off=s.val()||0);
+ await au.authStateReady();if(!au.currentUser)await U.signInAnonymously(au);
+ return{uid:au.currentUser.uid,now:()=>Date.now()+off,up:(j,u)=>D.update(r(j),u),oye:(j,cb)=>D.onValue(r(j),s=>cb(s.val()),()=>cb(null))}}
+/* Mete un bot. Si esta página ya lo había metido y se recargó, sigue siendo el mismo */
+async function mete(){
+ if(bots.length>=MAX)return;const b={i:bots.length,x:-1,va:'Entrando…'};bots.push(b);pinta();
+ try{b.c=await conecta(b.i);b.p=b.c.uid;if(!oyendo){oyendo=true;await new Promise(ok=>b.c.oye(J,s=>{S=s;ok();mira()}))}
+  if(!S){mal='No hay una partida con ese código.';bots.pop();return pinta()}
+  if(!S.gente?.[b.p]){if(S.cfg?.cer){mal='La entrada está cerrada. Que la abra quien organiza.';bots.pop();return pinta()}
+   const G0=Q.gente(S),n=NOMBRES.find(n=>!G0.some(x=>igual(x.n)===igual(n)))||'Bot '+(10+azar(90));await b.c.up(J,{['gente/'+b.p]:{n,a:azar(100),u:b.p,t:TS}});for(let k=0;k<40&&!S?.gente?.[b.p];k++)await pausa(100)}
+  b.dentro=true;mira()}
+ catch(e){console.warn(e);b.va='No pudo entrar';pinta()}}
+/* Cada vez que la partida cambia de paso, cada bot decide una vez qué contesta y cuándo */
+function mira(){
+ if(S){const v=Q.j(S);for(const b of bots){if(!b.dentro)continue;if(!S.gente?.[b.p]){b.dentro=false;delete esp[b.k];b.va='Lo sacaron de la partida';continue}
+  if(b.x===v.x)continue;b.x=v.x;delete esp[b.k];b.di='';const en=Q.en(v).indexOf(b.p)<0?-1:v.a.indexOf(b.p);b.va=v.e==='fin'||!v.e?'En el lobby':G.turno(v)===b.p?'Le toca contestar':en>=0?'En el atril '+(en+1):v.fu.some(f=>f.p===b.p)?'Pasó al foro':'En el lobby';
+  if(S.resp?.[b.p]?.x===v.x)continue;const q=Bot.piensa(S,v,b.p);if(q)b.k=luego(()=>contesta(b,v.x,q),q.at-b.c.now())}}
+ pinta()}
+async function contesta(b,x,q){if(!S||Q.j(S).x!==x)return;const r=typeof q.r==='function'?q.r(b.c.now()):q.r;try{await b.c.up(J,{['resp/'+b.p]:{x,v:r,t:TS}});if(b.x===x){b.di=typeof r==='number'&&r>9?'dijo '+pesos(r):'ya contestó';pinta()}}catch(e){console.warn(e)}}
+async function saca(){ocup=true;pinta();for(const b of bots)if(b.dentro){b.dentro=false;delete esp[b.k];b.va='Salió';try{await b.c.up(J,{['gente/'+b.p]:null})}catch(e){}}ocup=false;pinta()}
+function pinta(){
+ const h=S===null?'<p class="mal">Esa partida ya terminó.</p>':`<p class="cen tip">Partida <b>${J}</b>. Los bots contestan solos mientras esta página siga abierta.</p>`;
+ const l=bots.map(b=>{const g=S?.gente?.[b.p];return`<li>${g?monito(g.a??suerte(b.p)):''}<span>${esc(g?.n||'Bot')}<small>${esc(b.va)}${b.di?' · '+b.di:''}</small></span></li>`}).join('');
+ $('bots').innerHTML=!J?`<form id="f" class="ini" style="min-height:0"><label for="cod">Código de la partida</label><input id="cod" class="cod4" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="xl">Meter un bot</button></form>`:`${h}${mal?`<p class="mal" role="alert">${esc(mal)}</p>`:''}<section class="caja"><h2>Bots <small>${bots.length||''}</small></h2><ul class="lis">${l}</ul>${bots.length<MAX&&S?`<button id="otro" ${ocup?'disabled':''}>Agregar otro bot</button>`:''}${bots.some(b=>b.dentro)?`<button id="saca" class="sec" ${ocup?'disabled':''}>Sacar a los bots</button>`:''}</section>`}
+async function empieza(j,n){J=j;mal='';history.replaceState(null,'',location.pathname+location.search+'#'+j);ocup=true;pinta();for(let i=0;i<n&&!mal;i++)await mete();ocup=false;pinta()}
+document.addEventListener('click',e=>{if(ocup)return;if(e.target.id==='otro'){ocup=true;mal='';mete().finally(()=>{ocup=false;pinta()})}if(e.target.id==='saca')saca()});
+document.addEventListener('submit',e=>{e.preventDefault();const c=limpia($('cod').value);if(c.length===4)empieza(c,1)});
+addEventListener('hashchange',()=>location.reload());
+const j=limpia(location.hash.slice(1)),n=Math.min(MAX,Math.max(1,+new URLSearchParams(location.search).get('n')||1));if(j.length===4)empieza(j,n);else pinta();
+}
+</script>
+</body>
+</html>
