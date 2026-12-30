@@ -108,7 +108,7 @@ const Salas=(()=>{
  /* ---- El Gran Paquete ---- */
  const cualP=()=>m.f==='exp'?-1:m.f==='of2'||m.f==='r2'?1:m.f==='cierre'?0:m.f==='fin'?Math.max(0,m.g):0;
  A.paq=()=>`<div class="paq"></div><div class="ofs"></div>`;
- M.paq=()=>{const f=m.f,k=cualP(),L=m.fi.length;pon(q('.paq'),k<0?m.fi.map((p,i)=>gente(p,L>1?(i?120:72):96,80,34)).join(''):[[36.1,86.6,43,50],[96,79.6,50,54],[155.9,86.6,43,50]].map(([x,y,w,h],i)=>{const p=m.pq[k][i];return foto(p,x,y,w,h,'cae'+i)+`<b class="nom3" style="left:${x-24}rem;top:${y+2.4}rem">${esc(p.nombre)}</b>`}).join(''));
+ M.paq=()=>{const f=m.f,k=cualP(),L=m.fi.length;pon(q('.paq'),k<0?m.fi.map((p,i)=>gente(p,L>1?(i?120:72):96,80,34)).join(''):[[36.1,86.6,43,50],[96,79.6,50,54],[155.9,86.6,43,50]].map(([x,y,w,h],i)=>{const p=m.pq[k][i];return foto(p,x,y,w,h,'cae'+i)+`<b class="nom3" style="left:${x}rem;top:${i===1?86.1:87.2}rem">${esc(p.nombre)}</b>`}).join(''));
   if(k>=0&&on.pk!==k+f[0]&&['ve1','of1','of2'].includes(f)){if(on.pk?.[0]!==String(k))suena('foro','entra',.6);on.pk=k+f[0]}
   const rs=f==='of1'||f==='of2'?G.resp(S,v):undefined;if(rs!==undefined)una('li','sello');
   const of=m.du?m.du.slice(0,L).map((p,i)=>{const o=f==='of'+(i+1)&&rs!==undefined?rs:m.of[i],pr=m.prs[i],ve=pr!==undefined&&(f!=='r'+(i+1)||d>1),D=pr-o;return`<div class="${k===i?'act':''} ${f==='fin'?m.g===i?'ga':'pe':''} ${ve&&D<0?'pa':''}"><i class="mo" style="${mo(p)}"></i><p><span>${N(p)}, paquete ${i+1}</span><b>${o!=null?'Dijo '+pesos(o):f==='of'+(i+1)?'Pensando…':''}</b></p>${ve?`<u><small>Cuesta</small>${pesos(pr)}</u>`:''}</div>`}).join(''):'';pon(q('.ofs'),of);cl(q('.ofs'),'ve',of);
