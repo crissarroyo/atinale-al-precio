@@ -16,6 +16,9 @@ function hazSonido(ac){
   cama(n,v){for(const k in suena)if(k!==n||!v){const x=suena[k];delete suena[k];x.no=1;if(x.k){x.k.gain.setTargetAtTime(0,ac.currentTime,.3);x.s.stop(ac.currentTime+1.8)}}if(!n||!v)return;const x=suena[n];if(x){if(x.v!==v){x.v=v;x.k?.gain.setTargetAtTime(v,ac.currentTime,.35)}return}const y=suena[n]={v};trae(n).then(b=>{if(!b||y.no)return;Object.assign(y,nace(b,.0001,mus,DUR[n]));y.k.gain.setTargetAtTime(y.v,ac.currentTime,.5)})},
   tic(f,v=.3){const t=T();nota(f,t,.07,v,f*.7);ruido(t,.025,v*.6,4200)},
   sello(){const t=T();ruido(t,.05,.5,1700);nota(520,t,.1,.3,780)},
+  nota(f,v=.3){const t=T();nota(f,t,.26,v,f*1.005);nota(f*2,t+.01,.12,v*.3)},
+  cae(){const t=T();nota(1500,t,1.15,.32,170);ruido(t+1.1,.3,.5,240)},
+  mal2(){const t=T();nota(196,t,.32,.42,185);nota(185,t+.3,.32,.42,170);nota(165,t+.6,.85,.46,110);ruido(t+.6,.2,.2,300)},
   musica(on){mus.gain.setTargetAtTime(on?1:0,ac.currentTime,.2)},efectos(on){fx.gain.setTargetAtTime(on?1:0,ac.currentTime,.05)},volumen(v){tot.gain.setTargetAtTime(v,ac.currentTime,.03)},
   suenan:()=>Object.keys(suena)};
 }

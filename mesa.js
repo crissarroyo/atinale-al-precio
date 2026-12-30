@@ -1,0 +1,62 @@
+/* Los juegos del foro en el celular: lo que ve quien juega, quien dirige y quienes miran.
+   h trae lo que necesita de app.js: el juego, quién soy, si dirijo, el teclado y cómo mandar una respuesta */
+const Mesa=(()=>{
+ let el={k:''};   // lo que se va escogiendo antes de mandarlo
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),bo=(x,t,c='',no)=>`<button class="${c}" data-m="${x}" ${no?'disabled':''}>${t}</button>`;
+ const tarj=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=${window.VERF}" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
+ const reloj=(m,now)=>{const s=Math.max(0,Math.ceil((m.hasta-now)/1000));return`<div class="crono ${s<=10?'ya':''}">${s}</div>`};
+ /* Controles para contestar. p: por quién se contesta */
+ function control(h,p,mia){
+  const{S,v,d,now,N}=h,m=v.m,q=G.pide(v,d),r=G.resp(S,v),k=v.x+'|'+p,Tu=(a,b)=>mia?a:b;if(el.k!==k)el={k};
+  if(q==='num'){const it=v.e==='paq'?null:m.it?.[m.i],rapido=m.k==='tiempo',u=rapido&&m.hi.at(-1);
+   const arr=rapido?`${reloj(m,now)}${tarj(it)}${u?`<p class="pista ${u[1]>0?'mas':'men'}">${pesos(u[0])}<b>${u[1]>0?'Cuesta más':'Cuesta menos'}</b></p>`:m.bien?'<p class="pista mas"><b>¡Le atinaste! Ahora este</b></p>':''}`:it?`<p class="dice">Artículo ${m.i+1} de 3. ${m.i?`Van ${m.pos} de 25 pasos`:'Tienes 25 pasos'}</p>${tarj(it)}`:v.e==='paq'?`<p class="dice">${Tu('Tu paquete','El paquete de '+N(p))}: ¿cuánto suman los tres?</p>${lista(m.pq[m.f==='of1'?0:1])}`:'';
+   return{c:arr,t:rapido&&r!==undefined?'<p class="tip cen">Un segundo…</p>':h.teclado(p,mia,r)}}
+  if(q==='dos'){if(r!==undefined)return{c:`<p class="dice">Listo. ¿A cuántos les ${Tu('atinaste','atinó')}?</p>`};el.s??=[];const falta=[0,1,2,3].filter(i=>el.s[i]===undefined).length;
+   return{c:`<p class="dice">Toca el precio bueno de cada uno</p>${m.it.map((p2,i)=>`<div class="par"><img src="${p2.foto}?v=${window.VERF}" alt=""><b>${esc(p2.nombre)}</b><div>${m.op[i].map((x,j)=>bo(`dos.${i}.${j}`,pesos(x),el.s[i]===j?'on':'')).join('')}</div></div>`).join('')}`,a:bo('mdos',falta?`Te ${falta>1?'faltan':'falta'} ${falta}`:'Mandar los cuatro','xl',falta)}}
+  if(q==='col'){if(r!==undefined)return{c:'<p class="dice">Ahí va la ficha</p>'};return{c:`<p class="dice">${Tu('Te','Le')} ${m.fi>1?`quedan ${m.fi} fichas`:'queda 1 ficha'}. ¿Desde dónde ${Tu('la sueltas','la suelta')}?</p><div class="cols">${Array.from({length:9},(_,i)=>bo('col.'+(i+1),i+1,el.c===i+1?'on':'')).join('')}</div>`,a:bo('mcol',el.c?`¡Soltar en ${el.c}!`:'Escoge un lugar','xl',!el.c)}}
+  if(q==='orden'){el.o??=[...m.as];const o=el.o;return{c:`${reloj(m,now)}<p class="dice">${m.ac===null?'Toca dos precios para cambiarlos de lugar':`<b>${m.ac}</b> ${m.ac===1?'está bien':'están bien'}. Cambia otros`}</p><div class="cua4">${m.it.map((p2,i)=>`<div><img src="${p2.foto}?v=${window.VERF}" alt=""><b>${esc(p2.nombre)}</b>${bo('cam.'+i,pesos(m.et[o[i]]),el.p===i?'on':'')}</div>`).join('')}</div>`,a:bo('mor',r!==undefined?'Un segundo…':'¡Jalar la palanca!','xl',r!==undefined)}}
+  if(q==='alto'){if(r!==undefined)return{c:'<p class="dice">¡Alto!</p>'};const va=now>=m.ini;return{c:`<p class="dice">${Tu('Mira','Que mire')} la tele. Para la ventana cuando crea${Tu('s','')} que el precio está adentro.</p>${tarj(m.pz)}`,a:bo('alto',va?'¡ALTO!':'Prepárate…','alto',!va)}}
+  if(q==='fruta')return{c:`<p class="dice">${r?`${Tu('Escogiste','Escogió')} ${r==='m'?'el melón':'la sandía'}`:'¿Cuál es el precio bueno?'}</p>${tarj(m.pz)}`,a:`<div class="fru">${[['m','Melón'],['s','Sandía']].map(([z,t])=>bo('res.'+z,`<small>${t}</small>${pesos(m.op[z])}`,z+(r===z?' on':''))).join('')}</div>`};
+  if(q==='gira')return{c:`<p class="turno ya"><small>${m.des?'Desempate':G.tot100(m.ti[p])?`${Tu('Llevas','Lleva')} ${G.tot100(m.ti[p])}`:'La ruleta'}</small><b>${Tu('¡Te toca girar!','Gira '+N(p))}</b></p>`,a:r===undefined?bo('gira','¡Girar la rueda!','alto'):'<p class="tip">Ahí va…</p>'};
+  if(q==='otra')return{c:`<p class="turno"><small>${Tu('Llevas','Lleva')}</small><b>${G.tot100(m.ti[p])}</b></p>`,a:r!==undefined?'<p class="tip">Un segundo…</p>':bo('rnum.1','Girar otra vez','xl')+bo('rnum.0',Tu('Me quedo así','Se queda así'),'sec xl')};
+  if(q==='pasa')return{c:`<p class="dice">${Tu('Tú escoges','Escoge '+N(p))}. El otro paquete no se ve hasta el final.</p>${lista(m.pq[0])}`,a:r!==undefined?'<p class="tip">Un segundo…</p>':bo('res.j',Tu('Juego este paquete','Juega este paquete'),'xl')+bo('res.p',Tu('Lo paso y juego el otro','Lo pasa y juega el otro'),'sec xl')};
+  return{}}
+ const lista=L=>`<div class="tres">${L.map(p=>`<div><img src="${p.foto}?v=${window.VERF}" alt=""><b>${esc(p.nombre)}</b></div>`).join('')}</div>`;
+ /* Lo que toca un dedo mientras escoge. Devuelve la respuesta cuando ya está completa */
+ function toca(id,h){
+  const[k,a,b]=id.split('.'),m=h.v.m;
+  if(k==='dos'){el.s??=[];el.s[+a]=+b;return}if(k==='col'){el.c=+a;return}
+  if(k==='cam'){const i=+a;if(el.p===undefined)el.p=i;else{if(el.p!==i)[el.o[el.p],el.o[i]]=[el.o[i],el.o[el.p]];el.p=undefined}return}
+  if(k==='mdos')return[0,1,2,3].map(i=>el.s[i]).join('');if(k==='mcol')return el.c;if(k==='mor'){el.p=undefined;return el.o.join('')}
+  if(k==='alto')return Math.round(Math.min(1,Math.max(0,(h.now-m.ini)/m.dur/1000))*1000);
+  if(k==='res')return a;if(k==='rnum')return+a;if(k==='gira')return 1}
+ /* Un renglón que cuenta en qué va, para quien mira y para quien dirige */
+ function cuenta(h){
+  const{S,v,d,N,Y}=h,m=v.m,f=m.f,g=p=>p===Y?'tú':N(p);
+  if(v.e==='rul'){if(f==='exp')return'<p class="dice">Ahora sigue la ruleta</p>';const p=m.ord[m.i];if(f==='fin')return`<p class="turno ya"><small>Va al Gran Paquete</small><b>${m.w===Y?'¡Tú!':N(m.w)}</b></p>`;return`<p class="dice">${f==='gira'?(d<JT.gira?'Está girando la rueda…':`${N(p)} lleva <b>${G.tot100(m.ti[p])}</b>`):`Le toca a <b>${N(p)}</b>`}</p>`}
+  if(v.e==='paq'){if(f==='exp')return`<p class="dice">${m.fi.map(p=>`<b>${N(p)}</b>`).join(' y ')} ${m.fi.length>1?'juegan':'juega'} por el Gran Paquete</p>`;
+   if(f==='fin')return m.w?`<p class="turno ya"><small>${m.doble?'¡Los dos paquetes!':'Ganó el Gran Paquete'}</small><b>${m.w===Y?'¡Tú!':N(m.w)}</b></p><p class="dice">Se lleva <b>${pesos(m.va)}</b></p>`:'<p class="dice">Nadie se lleva el Gran Paquete</p>';
+   if(m.du)return m.du.slice(0,m.fi.length).map((p,i)=>`<p class="dice">${N(p)}: ${m.of[i]!=null?`dijo <b>${pesos(m.of[i])}</b>`:'paquete '+(i+1)}${m.prs[i]!==undefined?`, cuesta <b>${pesos(m.prs[i])}</b>`:''}</p>`).join('');return''}
+  const p=m.p;if(f==='pres')return`<p class="dice"><b>${N(p)}</b> juega por</p>${tarj(m.pz)}`;if(f==='exp')return`<p class="turno ya"><small>${p===Y?'¡Te toca!':'Juega '+N(p)}</small><b>${JN[m.k]}</b></p><p class="tip cen">${JR[m.k]}</p>`;
+  if(f==='fin')return`<p class="turno ${m.g?'ya':''}"><small>${JN[m.k]}</small><b>${m.va?(p===Y?'¡Ganaste ':N(p)+' ganó ')+pesos(m.va)+(p===Y?'!':''):p===Y?'Esta vez no':N(p)+' no ganó'}</b></p>${m.pzp?`<p class="dice">El premio cuesta <b>${pesos(m.pzp)}</b></p>`:''}`;
+  if(f==='sube'&&m.k==='montana')return`<p class="dice">${p===Y?'Dijiste':N(p)+' dijo'} <b>${pesos(m.of[m.i])}</b>${d>G.sube(m)-.6?`. Cuesta <b>${pesos(m.prs[m.i])}</b>`:'<br>A ver hasta dónde sube…'}</p>${d>G.sube(m)-.6?`<p class="dice">${m.cae?'¡Se cayó!':`Va en el paso <b>${m.pos}</b> de 25`}</p>`:''}`;
+  if(f==='fichas')return`<p class="dice">${d>JT.tablero*4+.6?`${p===Y?'Tienes':'Tiene'} <b>${m.fi} ${m.fi>1?'fichas':'ficha'}</b>`:'Revisando los precios…'}</p>`;
+  if(f==='tira')return`<p class="dice">${m.cae&&d<5.4?'Va cayendo…':`Lleva <b>${pesos(m.gan)}</b>`}</p>`;if(f==='alto')return'<p class="dice">¿Quedó adentro el precio?</p>';
+  return`<p class="dice">Está jugando <b>${N(p)}</b></p>${m.k==='tiempo'||m.k==='reloj'?reloj(m,h.now):''}`}
+ /* Todo lo que se pinta. Devuelve c (arriba), t (teclado), a (botones) y o (lo demás) */
+ function pinta(h){
+  const{S,v,A,Y,P,now,d,por}=h,m=v.m,p=G.turno(v),q=G.pide(v,d);let c='',t='',a='',o='';
+  const mia=p===Y&&!!q&&(!h.solo||A),sin=p&&!S.gente?.[p]?.u,yo=A&&p&&!mia&&!!q&&(sin||h.org&&por===p);
+  if(mia||yo){const x=control(h,p,mia);c=x.c||'';t=x.t||'';a=x.a||''}else c=cuenta(h);
+  if(A){const b=G.boton(S,v,now),r=p?G.resp(S,v):undefined;
+   if(!mia&&!yo&&p&&q){const it=m.k==='montana'||m.k==='tiempo'?m.it[m.i]:m.pz,pr=it&&P?.find(z=>z.id===it.id)?.precio;
+    if(it)c+=tarj(it,pr?`<small>Solo tú lo ves: cuesta <b>${pesos(pr)}</b></small>`:'');if(r!==undefined&&q==='num')c+=`<p class="dice">Dijo <b>${pesos(r)}</b></p>`;else c+=`<p class="tip cen">${h.N(p)} contesta en su celular.</p>`;
+    if(h.org)o+=`<button class="lig" data-por="${p}">Contestar por ${h.N(p)}</button>`}
+   else if(yo&&!sin)o+='<button class="lig" data-por="">Que conteste en su celular</button>';
+   if(m.f==='exp'&&!c.includes(JR[v.e==='j'?m.k:v.e]))c+=`<p class="tip cen">${JR[v.e==='j'?m.k:v.e]}</p>`;
+   if(b&&!(b.no&&b.e&&(mia||yo)&&q!=='num'))a=(q==='num'||!a?'':a)+h.B('m',b.t,'xl',b.no)}
+  return{c,t,a,o}}
+ /* Lo que ha ganado cada quien */
+ const premios=(v,N,mono)=>{const T=Object.entries(v.tot).sort((a,b)=>b[1]-a[1]);return T.length?`<section class="caja"><h2>Lo que llevan ganado</h2><ul class="res">${T.map(([p,n])=>`<li>${mono(p)}<span>${N(p)}</span><b>${pesos(n)}</b></li>`).join('')}</ul></section>`:''};
+ return{pinta,toca,premios}
+})();

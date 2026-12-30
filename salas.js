@@ -1,0 +1,128 @@
+/* Los escenarios de los juegos, la ruleta y el Gran Paquete en la tele. Cada uno es una imagen hecha en 3D (taller/juegos.py)
+   y encima se mueven fotos, precios, monitos, la ficha y la rueda. Medidas: 1rem = 10 puntos de 1920 x 1080 */
+const Salas=(()=>{
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),V=(document.currentScript.src.match(/v=(\d+)/)||[])[1]||'0';
+ const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),suave=x=>{x=lim(x);return x*x*(3-2*x)};
+ let r=null,fo,ca,te,S=null,v=null,m=null,d=0,now=0,suena=()=>{},esta='',T0=null,ce=0,nace=0,llave='',on={};
+ const q=s=>ca.querySelector(s),pon=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h}},cl=(e,k,x)=>e&&e.classList.toggle(k,!!x),tr=(e,x)=>{if(e&&e._t!==x){e._t=x;e.style.transform=x}},tx=(e,t)=>{if(e&&e._x!==t){e._x=t;e.textContent=t}};
+ const una=(k,...s)=>{k=v.x+k;if(on[k])return false;on[k]=1;if(s.length)suena(...s);return true};
+ const N=p=>esc(Q.nom(S,v,p)),mo=p=>{const a=Q.mono(S,v,p);return`background-position:${a%10/9*100}% ${(a/10|0)/9*100}%`};
+ /* Persona parada con los pies en (x,y). h: alto en rem */
+ const gente=(p,x,y,h,c='',n=1)=>`<div class="gte ${c}" style="left:${x}rem;top:${y}rem"><i class="so" style="width:${h*.7}rem;margin-left:${-h*.35}rem"></i><i class="mo" style="width:${h*2/3}rem;height:${h}rem;margin-left:${-h/3}rem;${mo(p)}"></i>${n?`<b>${N(p)}</b>`:''}</div>`;
+ /* Foto de un artículo apoyada en (x,y); los chicos se ven un poco más chicos */
+ const foto=(p,x,y,w,h,c='')=>{const k=Math.min(1,.55+.45*Math.sqrt(p.cm/85));w*=k;h*=k;return`<div class="art ${c}" style="left:${x-w/2}rem;top:${y-h}rem;width:${w}rem;height:${h}rem"><img src="${p.foto}?v=${V}" alt=""></div>`};
+ const caja=(x,y,w,h,c,t='')=>`<div class="${c}" style="left:${x}rem;top:${y}rem;width:${w}rem;height:${h}rem">${t}</div>`;
+ const mini=(p,c='')=>`<div class="mini ${c}"><img src="${p.foto}?v=${V}" alt=""><div><b>${esc(p.nombre)}</b><span></span></div></div>`;
+ const tem=()=>Math.max(0,Math.ceil((m.hasta-now)/1000));
+
+ const A={},M={};   // A: cómo se arma cada sala; M: qué se mueve en cada cuadro
+ /* ---- La Montaña Siniestra ---- */
+ const esca=k=>[22+5*k,82.6-2.12*k];
+ A.montana=()=>`<div class="pas3">${m.it.map((p,i)=>`<div class="c3" data-i="${i}"><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}</b><u></u></div>`).join('')}</div><div class="pzo"><small>Juega por</small><img src="${m.pz.foto}?v=${V}" alt=""><b>${esc(m.pz.nombre)}</b></div><div class="dic"></div>${gente(m.p,0,0,17,'tre',0)}`;
+ M.montana=()=>{
+  const f=m.f,n=f==='sube'?m.pos-m.de:0,u=f==='sube'?lim((d-.7)/JT.paso,0,n):0,fin=f==='sube'&&d>.7+n*JT.paso+.35;let k=f==='sube'?m.de+u:m.f==='fin'?m.pos:m.pos||0,g=0;const e=Math.floor(k+.001);
+  if(f==='sube'&&u>0&&u<n){const z=Math.floor(u);if(una('p'+z))suena('nota',[523,659,784,659][(m.de+z)%4]*Math.pow(1.012,m.de+z),.2)}
+  let[x,y]=esca(Math.min(k,25));if(f==='sube'&&u<n)y-=2.4*Math.abs(Math.sin(Math.PI*(u%1)));
+  const c=m.cae&&(f==='sube'&&k>25||f==='fin');if(c){const t=f==='fin'?9:Math.max(0,d-.7-(25-m.de)*JT.paso);x+=10*Math.min(1,t*1.6);y+=-9*t+26*t*t;g=t*200;if(una('ca'))suena('cae')}
+  tr(q('.tre'),`translate(${x.toFixed(2)}rem,${Math.min(y,140).toFixed(2)}rem) rotate(${g.toFixed(0)}deg)`);
+  const rs=f==='juega'?G.resp(S,v):undefined;if(rs!==undefined)una('li','sello');
+  ca.querySelectorAll('.c3').forEach((b,i)=>{const ya=i<m.prs.length&&(i<m.i||f!=='sube'||fin),act=f==='juega'&&i===m.i;cl(b,'act',act||f==='sube'&&i===m.i);pon(b.lastElementChild,ya?pesos(m.prs[i]):act?'¿Cuánto cuesta?':'');cl(b,'ya',ya)});
+  if(fin&&!m.cae&&una('fi'))suena('foro','sel',.9);
+  const D=q('.dic');if(f==='juega'){pon(D,rs!==undefined?`Dijo<b>${pesos(rs)}</b>`:`<b class="ch">${N(m.p)}</b>escribe el precio`);cl(D,'ve',d>.4)}else if(f==='sube'){const di=m.of[m.i],pr=m.prs[m.i];pon(D,fin?`Dijo ${pesos(di)}<b>${n===0?'¡Exacto!':n+(n===1?' paso':' pasos')}</b>`:`Dijo<b>${pesos(di)}</b>`);cl(D,'ve',1)}else cl(D,'ve',0)};
+ /* ---- Plinko ---- */
+ const PX=c=>96+9.6*(c-4);
+ A.plinko=()=>`<div class="pl4">${m.it.map((p,i)=>`<div class="p4"><img src="${p.foto}?v=${V}" alt=""><b>${esc(p.nombre)}</b><p><u>${pesos(m.op[i][0])}</u><u>${pesos(m.op[i][1])}</u></p></div>`).join('')}</div><div class="fic"></div><i class="chip"></i><i class="cas"></i><div class="mas"></div>${gente(m.p,167,101,24)}`;
+ M.plinko=()=>{
+  const f=m.f,rs=f==='precios'?G.resp(S,v):undefined,el=f==='precios'?rs:m.el;if(rs!==undefined)una('li','sello');
+  let ok=0;ca.querySelectorAll('.p4').forEach((b,i)=>{const ya=m.ok&&(f!=='fichas'||d>.5+i*JT.tablero);if(ya&&m.ok[i])ok++;[...b.querySelectorAll('u')].forEach((u,j)=>{cl(u,'el',el&&+el[i]===j);cl(u,'si',ya&&m.op[i][j]===m.prs[i]);cl(u,'no',ya&&+el[i]===j&&m.op[i][j]!==m.prs[i])});if(f==='fichas'&&ya&&una('f'+i))suena('foro',m.ok[i]?'sel':'poco',.8)});
+  const tira=f==='tira'||f==='fin',t=f==='tira'?d-.25:99,cae=m.cae,lle=!cae||t>5.35,fi=f==='exp'||f==='precios'?1:f==='fichas'?1+ok:m.fi,ga=lle||!cae?m.gan:m.gan-cae.g;
+  pon(q('.fic'),`<small>${tira?'Fichas que quedan':'Fichas'}</small><p>${Array.from({length:tira?5:fi},(_,i)=>`<i class="${i<fi?'':'va'}"></i>`).join('')}</p>${tira?`<small>Lleva</small><b>${pesos(ga)}</b>`:''}`);
+  const C=q('.chip');cl(q('.pl4'),'fue',tira);
+  if(!tira){tr(C,'translate(96rem,-20rem)');return}
+  let x,y,g=0;
+  if(cae&&t<5.6){const TT=.36;x=cae.c;if(t<0){x=cae.c;y=7}else{let i=Math.floor(t/TT-.9),fr=t/TT-.9-i;const Y=k=>18+5.5*k-3.6;if(i<0){y=7+(Y(0)-7)*lim(t/TT/.9)**2}else{for(let k=0;k<Math.min(i,FILAS);k++)x+=cae.cam[k]==='1'?.5:-.5;
+     if(i<FILAS){const s=cae.cam[i]==='1'?.5:-.5,y1=i===FILAS-1?84:Y(i+1);x+=s*(.15*fr+.85*suave(fr));y=Y(i)+(y1-Y(i))*fr*fr-2.2*Math.sin(Math.PI*Math.min(1,fr*1.3))*(fr<.77?1:0);if(una('g'+i))suena('tic',900+i*46,.26)}else{x=cae.b;y=84}}g=(x-cae.c)*140}}
+  else if(cae&&(t<7||m.fi<1)){x=cae.b;y=84;g=(x-cae.c)*140}
+  else{x=4+3.4*Math.sin(t*1.1);y=7+.5*Math.sin(t*5)}
+  tr(C,`translate(${PX(x).toFixed(2)}rem,${y.toFixed(2)}rem) rotate(${g.toFixed(0)}deg)`);
+  const K=q('.cas'),W=q('.mas'),bri=cae&&t>5.1&&(t<8||m.fi<1);cl(K,'ve',bri);cl(W,'ve',bri);if(bri){tr(K,`translate(${PX(cae.b)-4.1}rem,86rem)`);pon(W,cae.g?'+'+pesos(cae.g):'Nada');if(f==='tira'&&una('ll'))suena('foro',cae.g>=10000?'final':cae.g>=500?'bien':cae.g?'sel':'mal',.85)}};
+ /* ---- El Tiempo Es Oro ---- */
+ A.tiempo=()=>`<div class="ag"></div><b class="seg">60</b><div class="fle ar"><b>MÁS</b></div><div class="fle ab"><b>MENOS</b></div><div class="so2" style="left:98rem;top:81.5rem"></div>${m.it.map((p,i)=>foto(p,116,83.6,42,58,'t'+i)).join('')}<div class="dij"></div><div class="dosm">${m.it.map(p=>mini(p)).join('')}</div>${gente(m.p,86,98,17)}`;
+ M.tiempo=()=>{
+  const f=m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,60):f==='fin'?(m.que||0)/1000:60,n=Math.ceil(s-.02);tr(q('.ag'),`rotate(${((60-s)*6).toFixed(1)}deg)`);tx(q('.seg'),String(Math.min(60,n)));cl(q('.seg'),'ya',n<=10);
+  if(f==='juega'&&n<60&&on.seg!==n){on.seg=n;suena('tic',n<=10?1050:700,n<=10?.34:.16)}
+  const u=m.hi.at(-1),h=f==='juega'&&u;cl(q('.ar'),'ve',h&&u[1]>0);cl(q('.ab'),'ve',h&&u[1]<0);
+  if(h&&una('h'))suena('nota',u[1]>0?660:330,.3);if((m.bien||f==='fin'&&m.g>0&&m.gp.length)&&una('b'))suena('foro','bien',.9);if(f==='fin'&&m.g<2&&una('m'))suena('mal2');
+  const i=f==='fin'?(m.g>1?1:m.g):m.i;cl(q('.t0'),'ve',i<1);cl(q('.t1'),'ve',i>=1);
+  pon(q('.dij'),h?`<small>Dijo</small><b>${pesos(u[0])}</b>`:f==='juega'?`<small>${m.i?'Ahora el segundo':'¿Cuánto cuesta?'}</small><b class="ch">${esc(m.it[m.i].nombre)}</b>`:'');cl(q('.dij'),'ve',f==='juega');
+  ca.querySelectorAll('.mini').forEach((b,k)=>{const g=m.gp[k]!==undefined;cl(b,'ga',g);cl(b,'act',f==='juega'&&k===m.i);tx(b.querySelector('span'),g?pesos(m.gp[k]):f==='fin'?pesos(m.prs[k]):'Premio '+(k+1))})};
+ /* ---- Contra Reloj ---- */
+ const NX=[26,65.3,104.6,143.9];
+ A.reloj=()=>m.it.map((p,i)=>foto(p,NX[i],74.6,29,38)+caja(NX[i]-16,29.6,32,5,'nno',esc(p.nombre))+caja(NX[i]-15,81.4,30,13.4,'pt3','<b></b>')).join('')+`<b class="cro">45</b><div class="cua"></div>${gente(m.p,183,108,15,'',0)}`;
+ M.reloj=()=>{const f=m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,45):f==='fin'?(m.que||0)/1000:45,n=Math.ceil(s-.02);tx(q('.cro'),String(Math.min(45,n)));cl(q('.cro'),'ya',n<=10);
+  if(f==='juega'&&n<45&&on.seg!==n){on.seg=n;suena('tic',n<=10?1050:700,n<=10?.34:.18)}
+  ca.querySelectorAll('.pt3').forEach((b,i)=>{const ex=f==='exp',p=m.et[m.as[i]],bien=f==='fin'&&p===m.prs[i];tx(b.firstElementChild,ex?'$ ?':f==='fin'?pesos(m.prs[i]):pesos(p));cl(b,'si',bien);cl(b,'no',f==='fin'&&!bien)});
+  if(f==='juega'&&m.in&&una('p')){suena('sello');suena('foro','poco',.6)}if(f==='fin'&&una('f'))m.g>3?suena('foro','bien',.9):suena('mal2');
+  const C=q('.cua');pon(C,m.ac===null?'':`<b>${m.ac}</b>${m.ac===1?'está bien':'están bien'}`);cl(C,'ve',m.ac!==null&&f!=='exp');cl(C,'bri',f==='juega'&&m.in&&d<.5)};
+ /* ---- En la Zona Ganadora ---- */
+ const ZY=x=>92-72*(x-m.lo)/m.es,corto=x=>pesos(Math.round(x));
+ A.zona=()=>`<div class="so2" style="left:35rem;top:81.5rem"></div>${foto(m.pz,55,83.6,58,60)}<div class="npz">${esc(m.pz.nombre)}</div>${Array.from({length:6},(_,i)=>`<b class="zn" style="top:${92-14.4*i-2}rem">${corto(m.lo+m.an*i)}</b>`).join('')}<div class="ven"><i></i></div><div class="apu"><b></b></div>${gente(m.p,103,98,22)}`;
+ M.zona=()=>{const f=m.f,rs=f==='sube'?G.resp(S,v):undefined,k=f==='sube'?(rs!==undefined?rs/1000:lim((now-m.ini)/m.dur/1000)):m.ps||0,a=m.lo+k*(m.es-m.an);
+  tr(q('.ven'),`translateY(${(ZY(a+m.an)).toFixed(3)}rem)`);if(f==='sube'&&rs===undefined&&k>0){const z=Math.floor(k*48);if(on.zo!==z){on.zo=z;suena('tic',300+z*16,.2)}}if(rs!==undefined||f==='alto')if(!on['al'+m.p+v.r]){on['al'+m.p+v.r]=1;suena('foro','sel',.9)}
+  cl(q('.ven'),'alto',rs!==undefined||f==='alto'||f==='fin');const P=q('.apu'),ve=f==='fin'&&d>.5;cl(P,'ve',ve);if(ve){tr(P,`translateY(${ZY(m.pzp).toFixed(2)}rem)`);tx(P.firstElementChild,pesos(m.pzp));if(una('f'))m.g?suena('foro','bien',.9):suena('mal2')}cl(q('.ven'),'si',ve&&m.g);cl(q('.ven'),'no',ve&&!m.g)};
+ /* ---- Con Melón o con Sandía ---- */
+ A.melon=()=>`<div class="so2" style="left:78rem;top:81.5rem"></div>${foto(m.pz,96,83.6,52,58)}<div class="npz" style="left:71rem">${esc(m.pz.nombre)}</div><i class="hal" style="left:30.5rem"></i><i class="hal" style="left:161.5rem"></i><b class="frp" style="left:25.5rem">${pesos(m.op.m)}</b><b class="frp" style="left:166.5rem">${pesos(m.op.s)}</b>${gente(m.p,57,100,22,'mel')}`;
+ M.melon=()=>{const f=m.f,el=f==='elige'?G.resp(S,v):m.el;if(f==='elige'&&el&&una('el'))suena('sello');const ve=f==='fin'&&d>.6,bu=ve?(m.op.m===m.pzp?'m':'s'):'';if(ve&&una('f'))m.g?suena('foro','bien',.9):suena('mal2');
+  [...ca.querySelectorAll('.hal')].forEach((h,i)=>{const z='ms'[i];cl(h,'el',!ve&&el===z);cl(h,'si',bu===z);cl(h,'no',bu&&bu!==z)});[...ca.querySelectorAll('.frp')].forEach((b,i)=>{cl(b,'no',bu&&bu!=='ms'[i]);cl(b,'ve',f!=='exp')});
+  q('.mel').style.left=(el==='m'?52:el==='s'?140:134)+'rem'};
+ /* ---- La Ruleta ---- */
+ A.rul=()=>`<canvas class="rue" width="640" height="800"></canvas><div class="lru"></div><div class="tru"></div>`;
+ function rueda(p){const c=q('.rue');if(!c||c._p===p)return;c._p=p;const g=c.getContext('2d'),W=640,H=800,R=396;g.fillStyle='#07051c';g.fillRect(0,0,W,H);
+  const b=Math.round(p),D=Math.PI/10;for(let i=-5;i<=5;i++){const k=((b+i)%20+20)%20,a=(b+i-p)*D,a1=Math.max(-Math.PI/2,a-D/2),a2=Math.min(Math.PI/2,a+D/2);if(a1>=a2)continue;const y1=H/2+R*Math.sin(a1),y2=H/2+R*Math.sin(a2),n=RUEDA[k],co=Math.cos(a),an=W/2*(.955+.045*co);
+   g.fillStyle=n===100?'#ffb515':n===5||n===15?'#0fb9b4':k%2?'#3a1fa0':'#e8175d';g.fillRect(W/2-an,y1,an*2,y2-y1+1);
+   g.fillStyle='#fffaf0';g.fillRect(W/2-an,y2-3*co,an*2,Math.max(1,5*co));
+   if(co>.12){g.save();g.translate(W/2,H/2+R*Math.sin(a));g.scale(1,co);g.fillStyle=n===100?'#1d1456':'#fff';g.font=`900 ${n===100?112:104}px Montserrat`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,6);g.restore()}
+   const s=1-co;if(s>.004){g.fillStyle=`rgba(5,3,25,${Math.min(.93,s*1.25)})`;g.fillRect(W/2-an-1,y1-1,an*2+2,y2-y1+3)}}
+  const z=g.createLinearGradient(0,H/2-150,0,H/2+90);z.addColorStop(0,'rgba(255,255,255,0)');z.addColorStop(.45,'rgba(255,255,255,.16)');z.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=z;g.fillRect(8,H/2-150,W-16,240)}
+ M.rul=()=>{const f=m.f,T=JT.gira-.5;let p=m.idx;if(f==='gira'){const tot=m.vu*20+((m.de-m.idx)%20+20)%20,u=lim((d-.25)/T),e=u<.08?u*u*6.1:0,s=1-Math.pow(1-u,3.1);p=m.de-tot*s;const z=Math.floor(p+.5);if(on.ru!==z){on.ru=z;if(u>0&&u<1)suena('tic',820,.3)}if(u>=1)p=m.idx}rueda(p);
+  const act=G.turno(v)||(f==='gira'?m.ord[m.i]:''),lle=f!=='gira'||d>JT.gira-.2,val=p2=>{const a=m.ti[p2]||[];return lle||p2!==act?a:a.slice(0,-1)};
+  if(f==='gira'&&lle&&una('ll')){const t=G.tot100(m.ti[act]);suena('foro',t===100?'final':t>100?'mal':'sel',.8)}
+  pon(q('.lru'),`${m.des?'<h3>Desempate</h3>':''}`+m.ord.map(p2=>{const a=val(p2),t=G.tot100(a);return`<div class="${act===p2?'act':''} ${t>100?'pa':''} ${f==='fin'&&m.w===p2?'ga':''}"><i class="mo" style="${mo(p2)}"></i><p><b>${N(p2)}</b><span>${a.length?a.join(' + '):act===p2?'Le toca':'Espera'}</span></p><u>${a.length?(t>100?'Se pasó':t):''}</u></div>`}).join(''));
+  const t=act?G.tot100(val(act)):0,T2=q('.tru');pon(T2,f==='exp'?'':act?`<small>${esc(Q.nom(S,v,act))}</small><b>${t||0}</b><span>${t>100?'¡Se pasó!':t===100?'¡Cien exactos!':f==='otra'?'¿Otra vuelta o se queda?':f==='tira'?'Que gire la rueda':''}</span>`:'');cl(T2,'ve',act);cl(T2,'pa',t>100)};
+ /* ---- El Gran Paquete ---- */
+ const cualP=()=>m.f==='exp'?-1:m.f==='of2'||m.f==='r2'?1:m.f==='cierre'?0:m.f==='fin'?Math.max(0,m.g):0;
+ A.paq=()=>`<div class="paq"></div><div class="ofs"></div>`;
+ M.paq=()=>{const f=m.f,k=cualP(),L=m.fi.length;pon(q('.paq'),k<0?m.fi.map((p,i)=>gente(p,L>1?(i?120:72):96,80,34)).join(''):[[36.1,86.6,43,50],[96,79.6,50,54],[155.9,86.6,43,50]].map(([x,y,w,h],i)=>{const p=m.pq[k][i];return foto(p,x,y,w,h,'cae'+i)+`<b class="nom3" style="left:${x-21}rem;top:${y+3.4}rem">${esc(p.nombre)}</b>`}).join(''));
+  if(k>=0&&on.pk!==k+f[0]&&['ve1','of1','of2'].includes(f)){if(on.pk?.[0]!==String(k))suena('foro','entra',.6);on.pk=k+f[0]}
+  const rs=f==='of1'||f==='of2'?G.resp(S,v):undefined;if(rs!==undefined)una('li','sello');
+  const of=m.du?m.du.slice(0,L).map((p,i)=>{const o=f==='of'+(i+1)&&rs!==undefined?rs:m.of[i],pr=m.prs[i],ve=pr!==undefined&&(f!=='r'+(i+1)||d>1),D=pr-o;return`<div class="${k===i?'act':''} ${f==='fin'?m.g===i?'ga':'pe':''} ${ve&&D<0?'pa':''}"><i class="mo" style="${mo(p)}"></i><p><span>${N(p)}, paquete ${i+1}</span><b>${o!=null?'Dijo '+pesos(o):f==='of'+(i+1)?'Pensando…':''}</b></p>${ve?`<u><small>Cuesta</small>${pesos(pr)}</u>`:''}</div>`}).join(''):'';pon(q('.ofs'),of);cl(q('.ofs'),'ve',of);
+  if((f==='r1'||f==='r2')&&d>1&&una('r')){const D=m.prs[f==='r1'?0:1]-m.of[f==='r1'?0:1];D<0?suena('mal2'):suena('foro','bien',.8)}};
+
+ /* Qué sala toca según el paso */
+ const cual=v=>v.e==='j'?(v.m.f==='pres'?'':v.m.k):v.e==='rul'||v.e==='paq'?v.e:'';
+ const IMG={montana:1,plinko:1,tiempo:1,reloj:1,zona:1,melon:1,rul:'ruleta',paq:'paquete'},url=k=>`foro/sala-${IMG[k]===1?k:IMG[k]}.webp?v=${V}`,trae={},carga=u=>trae[u]??=Object.assign(new Image(),{src:u});
+ const listo=k=>!k||carga(url(k)).complete;
+ function inicia(e,s){r=e;suena=s;r.innerHTML='<div class="fo"></div><div class="ca"></div><div class="regla"></div><div class="tel i"></div><div class="tel d"></div>';fo=r.querySelector('.fo');ca=r.querySelector('.ca');te=r.querySelectorAll('.tel');carga(`foro/sala-telon.webp?v=${V}`)}
+ function arma(k){esta=k;llave='';ca.innerHTML='';ca.className='ca '+k;fo.style.backgroundImage=k?`url(${url(k)})`:'none'}
+ /* Letrero grande de cada momento: [texto, clase] */
+ function letrero(){const f=m.f,p=m.p,g=N(p);
+  if(v.e==='rul'){if(f==='fin'&&d>.3)return[`${m.solo?'Todos se pasaron. ':''}Va al Gran Paquete<b>¡${N(m.w)}!</b>`,'gana'];if(f==='gira'&&d>JT.gira-.1&&G.tot100(m.ti[m.ord[m.i]])===100&&!m.des)return['Se lleva mil pesos<b>¡Cien!</b>','gana'];return null}
+  if(v.e==='paq'){if(f==='ve1'&&d>.8)return[`Primer paquete<b class="m">${N(m.fi[0])}, ¿lo juegas o lo pasas?</b>`,'baja'];if(f==='fin'&&d>.4)return m.w?[`${m.doble?'¡Los dos paquetes! ':'Se lleva '+pesos(m.va)}<b>¡Ganó ${N(m.w)}!</b>`,'gana']:[`${m.fi.length>1?'Los dos se pasaron':m.of[0]>m.prs[0]?'Se pasó':'Quedó lejos del precio'}<b>Nadie se lo lleva</b>`,'mal'];return null}
+  if(f!=='fin')return null;const t=m.k==='zona'||m.k==='melon'?1.6:.5;if(d<t)return null;
+  if(m.k==='plinko')return m.g?[`Plinko<b>¡${g} ganó ${pesos(m.va)}!</b>`,'gana']:['Plinko<b>Esta vez, nada</b>','mal'];
+  if(m.k==='tiempo')return m.g?[`${m.g>1?'¡Los dos premios! ':'Se lleva '+esc(m.it[0].nombre)}<b>¡Ganó ${pesos(m.va)}!</b>`,'gana']:['Se acabó el tiempo<b>¡Casi!</b>','mal'];
+  if(m.k==='reloj')return m.g>3?[`¡Los cuatro!<b>¡Ganó ${pesos(m.va)}!</b>`,'gana']:m.va?[`Se acabó el tiempo. Tuvo ${m.g} bien<b>Se lleva ${pesos(m.va)}</b>`,'gana']:['Se acabó el tiempo<b>¡Casi!</b>','mal'];
+  return m.g?[`Se lleva ${esc(m.pz.nombre)}<b>¡Ganó ${pesos(m.pzp)}!</b>`,'gana']:[`${m.k==='montana'?'Se cayó de la montaña. El premio costaba':m.k==='zona'?'El precio quedó afuera. Costaba':'El precio era'} ${pesos(m.pzp)}<b>¡Casi!</b>`,'mal']}
+ /* Devuelve si el escenario tapa por completo el foro */
+ function pinta(S_,v_,d_,now_){S=S_;v=v_;m=v.m;d=d_;now=now_;const t=performance.now()/1000,k=cual(v);if(k)carga(url(k));
+  if(!nace){nace=1;arma(k)}
+  if(T0===null&&k!==esta){T0=t;ce=0}
+  if(T0!==null){const u=t-T0;if(k!==esta){if(u>.8&&ce<1)T0=t-.7*ce;else if(u>=.8){if(listo(k))arma(k);T0=t-.8}}const w=t-T0;ce=w<.7?suave(w/.7):w<1||k!==esta?1:1-suave((w-1)/.85);if(w>1.9&&k===esta){T0=null;ce=0}}
+  const tapa=esta!==''||ce>=1;r.classList.toggle('ve',esta!==''||ce>0);
+  te.forEach((e,i)=>{tr(e,`translateX(${((i?1:-1)*(1-ce)*101).toFixed(2)}%)`);const h=ce<=0;if(e._o!==h){e._o=h;e.style.visibility=h?'hidden':''}});
+  fo.style.visibility=ca.style.visibility=esta?'':'hidden';
+  if(esta&&esta===k){const l=k+'|'+(m.p||'')+'|'+v.r+(m.fi||'')+'';if(llave!==l){llave=l;for(const z in on)delete on[z];pon(ca,A[k]())}M[k]()}
+  const R=r.querySelector('.regla'),ex=esta&&esta===k&&m.f==='exp';if(ex)pon(R,`<b>${JN[k]}</b>${JR[k]}`);R.classList.toggle('ve',!!ex&&ce<.3);
+  return tapa}
+ return{inicia,pinta,letrero:()=>m&&esta===cual(v)?letrero():null,cual,carga:()=>Object.keys(IMG).forEach(k=>carga(url(k))),get esta(){return esta},tem}
+})();

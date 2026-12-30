@@ -18,16 +18,18 @@ const Q={
  /* Quién presenta: la persona que aceptó el organizador, mientras siga en el juego. Si no hay, dirige el organizador */
  pres:S=>S?.pres&&S.gente?.[S.pres]?S.pres:'',
  piden:S=>Q.gente(S).filter(x=>x.r==='pres'&&x.p!==S.pres),
- cfg(S){let c={};try{c=JSON.parse(S?.cfg?.s||'{}')||{}}catch(e){}return{r:c.r>=1&&c.r<=12?c.r:RONDAS}},
+ cfg(S){let c={};try{c=JSON.parse(S?.cfg?.s||'{}')||{}}catch(e){}return{r:c.r>=1&&c.r<=3?3:RONDAS}},
  /* El paso en el que va. a: quién está en cada atril; n: nombre y monito de los que han subido; fu: los que ya pasaron al foro */
- j(S){const g=S?.juego,t=g?.s||'';if(t!==_s){_s=t;try{_j=JSON.parse(t)}catch(e){_j=null}}const v=_j||{};return{e:'',r:0,a:[],n:{},o:{},fu:[],u:[],...v,x:g?.x||0,t:g?.t||0}},
+ j(S){const g=S?.juego,t=g?.s||'';if(t!==_s){_s=t;try{_j=JSON.parse(t)}catch(e){_j=null}}const v=_j||{};return{e:'',r:0,a:[],n:{},o:{},fu:[],u:[],tot:{},js:[],rl:[],m:null,...v,x:g?.x||0,t:g?.t||0}},
  nom:(S,v,p)=>S?.gente?.[p]?.n||v.n?.[p]?.[0]||'?',
  mono:(S,v,p)=>S?.gente?.[p]?.a??v.n?.[p]?.[1]??suerte(p),
+ /* Entre una ronda y otra: ya hay ganador del atril, o ya terminó lo que se jugaba en el foro */
+ entre:v=>v.e==='gana'||['j','rul'].includes(v.e)&&v.m?.f==='fin',
  /* Los que ya están en un atril. El que acaba de ganar deja libre el suyo */
  en:v=>v.e==='fin'?[]:v.a.filter(Boolean),
- libre:v=>{const i=Array.from({length:ATRILES},(_,i)=>v.a[i]||null).findIndex(p=>!p||v.e==='gana'&&p===v.w);return i},
+ libre:v=>{const i=Array.from({length:ATRILES},(_,i)=>v.a[i]||null).findIndex(p=>!p||Q.entre(v)&&p===v.w);return i},
  /* A quién se puede subir: los que están en el lobby y no han pasado al foro. Si ya pasaron todos, vuelven a contar */
- lobby(S,v){const P=Q.pres(S),en=new Set(Q.en(v));return Q.gente(S).filter(x=>x.p!==P&&x.r!=='pres'&&!en.has(x.p))},
+ lobby(S,v){const P=Q.pres(S),en=new Set(Q.en(v));if(Q.entre(v)&&en.size<2)en.delete(v.w);return Q.gente(S).filter(x=>x.p!==P&&x.r!=='pres'&&!en.has(x.p))},
  faltan(S,v){const L=Q.lobby(S,v),ya=new Set(v.e==='fin'?[]:v.fu.map(f=>f.p)),F=L.filter(x=>!ya.has(x.p));return F.length?F:L},
  /* Respuestas de este paso, solo de quienes están en un atril */
  resp(S,v){const o={};for(const p of Q.en(v)){const r=S?.resp?.[p];if(r&&r.x===v.x&&Number.isFinite(r.v)&&r.v>=1&&!(v.tope&&r.v>=v.tope))o[p]=[r.v,r.t||0]}return o},
@@ -42,22 +44,25 @@ const Q={
 const W=(S,k,d={})=>{
  const v=Q.j(S),{x,t,...s}=v,pon=(n,f={})=>({'juego/x':x+1,'juego/t':TS,'juego/s':JSON.stringify({...s,...n}),resp:null,...f}),en=Q.en(v);
  if(k==='sube'){ /* sube una sola persona al primer atril libre */
-  if(!['','sube','gana','fin'].includes(v.e))return null;const g=S.gente?.[d.p];if(!g||en.includes(d.p)&&!(v.e==='gana'&&d.p===v.w))return null;
-  const nueva=!v.e||v.e==='fin',b=nueva?{r:1,fu:[],a:[],n:{},g:codigo(8)}:{r:v.e==='gana'?v.r+1:v.r,fu:v.fu,a:v.a,n:v.n},a=Array.from({length:ATRILES},(_,i)=>b.a[i]||null);
-  if(v.e==='gana')a[a.indexOf(v.w)]=null;const i=a.indexOf(null);if(i<0)return null;a[i]=d.p;
+  const E=Q.entre(v);if(!['','sube','fin'].includes(v.e)&&!E)return null;const g=S.gente?.[d.p];if(!g||en.includes(d.p)&&!(E&&d.p===v.w))return null;
+  const nueva=!v.e||v.e==='fin',b=nueva?{r:1,fu:[],a:[],n:{},g:codigo(8),tot:{},js:[],rl:[]}:{r:E?v.r+1:v.r,fu:v.fu,a:v.a,n:v.n},a=Array.from({length:ATRILES},(_,i)=>b.a[i]||null);
+  if(E&&a.includes(v.w))a[a.indexOf(v.w)]=null;const i=a.indexOf(null);if(i<0)return null;a[i]=d.p;
   const n={};for(const p of[...a.filter(Boolean),...b.fu.map(f=>f.p)])n[p]=[Q.nom(S,v,p),Q.mono(S,v,p)];
-  return pon({e:'sube',...b,a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null})}
+  return pon({e:'sube',...b,a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null})}
  if(k==='baja'&&v.e==='sube'){const a=[...v.a];if(!a[d.i])return null;a[d.i]=null;return pon({a,i:null,az:0,lis:null})}
- if(k==='prod'&&['sube','gana'].includes(v.e)){const{id,nombre,det,foto,cm,base,eje}=d.p,a=v.e==='gana'?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:v.e==='gana'?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:[...v.u.filter(q=>q!==id),id].slice(-60),i:null,lis:null})}
+ if(k==='prod'&&(v.e==='sube'||Q.entre(v))){const E=Q.entre(v);const{id,nombre,det,foto,cm,base,eje}=d.p,a=E?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:E?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:[...v.u.filter(q=>q!==id),id].slice(-60),i:null,lis:null,m:null})}
  if(k==='salta'&&v.e==='prod')return pon({e:'sube',p:null,vu:0,tope:null,i:null});
  if(k==='ofre'&&v.e==='prod'){const o=Q.resp(S,v);return Object.keys(o).length?pon({e:'ofre',o}):null}
  if(k==='ver'&&v.e==='ofre'){ /* gana el más cercano sin pasarse; si empatan, quien lo mandó primero */
   const p=d.p;if(p?.id!==v.p.id)return null;const L=Object.entries(v.o).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1]),w=L.find(q=>q[1][0]<=p.precio);
   if(!w)return pon({e:'pasados',min:Math.min(...L.map(q=>q[1][0]))});
   const f={p:w[0],n:Q.nom(S,v,w[0]),v:w[1][0],pr:p.precio,q:p.nombre,r:v.r};
-  return pon({e:'gana',w:w[0],pr:{precio:p.precio,tienda:p.tienda,mes:p.mes},fu:[...v.fu.filter(z=>z.p!==w[0]),f]},{['hist/'+Date.now().toString(36)+codigo(2)]:JSON.stringify({g:v.g,...f}).slice(0,1000)})}
+  return pon({e:'gana',w:w[0],pr:{precio:p.precio,tienda:p.tienda,mes:p.mes},tot:{...v.tot,[w[0]]:(v.tot[w[0]]||0)+p.precio+(w[1][0]===p.precio?1000:0)},fu:[...v.fu.filter(z=>z.p!==w[0]||(z.r<=3)!==(v.r<=3)),f]},{['hist/'+Date.now().toString(36)+codigo(2)]:JSON.stringify({g:v.g,...f}).slice(0,1000)})}
  if(k==='otra'&&v.e==='pasados')return pon({e:'prod',vu:(v.vu||1)+1,tope:v.min,min:null,o:{}});
- if(k==='fin'&&['gana','sube'].includes(v.e))return pon({e:'fin'});
+ /* Lo que se juega en el foro: d.m es como queda; d.tot, lo que lleva ganado cada quien */
+ if(k==='mesa'&&v.e==='gana'||k==='rul'&&v.e==='j'&&Q.entre(v)||k==='paq'&&v.e==='rul'&&Q.entre(v))return d.m?pon({e:k==='mesa'?'j':k,m:d.m,js:k==='mesa'?[...v.js,d.m.k].slice(-12):v.js,p:null,pr:null,o:{},u:[...v.u.filter(q=>!d.usa?.includes(q)),...(d.usa||[])].slice(-140)}):null;
+ if(k==='m'&&v.m&&v.m.f!=='fin'&&d.m)return pon({m:d.m,...(d.tot?{tot:d.tot}:{}),...(d.rl?{rl:d.rl}:{})});
+ if(k==='fin'&&(v.e==='sube'||Q.entre(v)||v.e==='paq'&&v.m?.f==='fin'))return pon({e:'fin',gp:v.e==='paq'?v.m.w:'',m:null});
  if(k==='cero')return{'juego/x':x+1,'juego/t':TS,'juego/s':JSON.stringify({e:'',u:v.u}),resp:null};
  return null};
 

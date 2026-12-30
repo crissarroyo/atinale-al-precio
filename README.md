@@ -39,7 +39,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `qr.js`: dibuja códigos QR.
 - `sonido.js` y `sonidos/`: efectos y música de fondo.
 - `fuentes/`: Montserrat 700 y 900.
-- El lobby y los cuatro atriles, de principio a fin. Faltan los seis juegos del foro, la ruleta y el Gran Paquete: por ahora, a quien gana en los atriles solo se le anota que pasó al foro.
+- El juego completo: lobby, atriles, los seis juegos del foro, las dos ruletas y el Gran Paquete.
 - `tele.html`: la pantalla de la tele. Hace la partida, enseña el QR y dibuja el foro, los atriles y a los participantes. `pantalla.html` es la misma para un Chromecast.
 - `index.html`: los celulares. Se entra como organizador, presentador o participante.
 - `muestra.html`: el foro con un solo producto, para aprobar cómo se ve. Se abre el telón, entra el producto y se revela el precio. No usa la base.
@@ -48,10 +48,12 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 
 - `foro3d.js`: el escenario, el telón, el producto, la etiqueta del precio y los papelitos. Se usa con `creaForo(lienzo)`, luego `pone(producto, imagen)`, `tamano(...)` y `pinta(estado, segundos)` en cada cuadro.
 - `foro/`: las figuras y su luz ya calculada. El aparato no calcula luces, solo las muestra. Los `plano-*.webp` son para los aparatos sin 3D.
-- `productos.js`: la lista de productos. Por ahora trae doce, de Chedraui, con su precio normal de diciembre de 2026.
+- `productos.js`: la lista de productos. Son de Chedraui, con su precio normal de diciembre de 2026.
 - `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
   - `recorta.py` quita el fondo de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
   - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.
+  - `juegos.py` dibuja en Blender los escenarios de los juegos, la ruleta y el Gran Paquete (`foro/sala-*.webp`).
+  - `pagina/salas.html` enseña cada momento de esos escenarios con personas inventadas, para revisarlos sin jugar una partida.
   - `pagina/foro3d.src.js` es el código del escenario antes de empaquetarse (three.js 0.188 y esbuild).
 
 ## El lobby y los atriles
@@ -60,10 +62,26 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `tele.js` maneja la partida, los botones y la transmisión. `escena.js` convierte el estado en cámara, telón, atriles, personas, letreros y sonido.
 - `app.js`: el celular. `productos.js` se carga solo en el aparato que dirige.
 - `monitos.src.js` (en `taller/pagina/`) dibuja a los participantes: 10 colores por 10 caras, según el avatar de 0 a 99. `foro/monitos.webp` trae los mismos cien para los celulares.
-- Los pasos: lobby, `sube` (una persona a la vez al primer atril libre), `prod` (el producto y los precios), `ofre` (se enseñan los precios), `gana` o `pasados`, y `fin`.
+- Los pasos: lobby, `sube` (una persona a la vez al primer atril libre), `prod` (el producto y los precios), `ofre` (se enseñan los precios), `gana` o `pasados`, `j` (el juego del foro), `rul` (la ruleta), `paq` (el Gran Paquete) y `fin`.
 - Si dos personas dicen lo mismo, gana quien lo mandó primero. Si todos se pasan, vuelven a escribir por debajo del precio más bajo que dijeron. Quien pasa al foro deja libre su atril.
 - El organizador o el presentador puede escribir el precio de cualquiera, agregar a quien no trae celular, bajar a alguien de su atril y cambiar el producto.
 - Una sola computadora puede ser la tele y dirigir: botón «Dirigir desde esta computadora».
+
+## Los juegos, la ruleta y el Gran Paquete
+
+- `juegos.js`: las reglas. `G.arma` escoge los artículos de cada juego, `G.boton` dice qué botón le toca a quien dirige, `G.sigue` lo cumple y `G.auto` avanza solo cuando contesta quien juega o se acaba el tiempo. Todo lo que cambia en un juego vive en `m`, dentro de `juego/s`.
+- `mesa.js`: lo que se ve en los celulares durante los juegos. `salas.js` y `salas.css`: lo que se ve en la tele. Cada escenario es una imagen de 1920 x 1080 y encima se mueven fotos, precios, monitos, la ficha y la rueda, así que se ven igual en un aparato sin 3D.
+- El aparato que dirige revisa las respuestas, porque es el único que conoce los precios. Si se cierra a media partida, el juego espera a que regrese.
+- Qué artículo sale depende de su precio: menos de $260 cuenta como súper, de $260 a $4,000 es cosa de la casa y de $2,700 para arriba puede ser premio grande. Primero salen los que no han salido y luego los que salieron hace más tiempo.
+- **La Montaña Siniestra.** Tres artículos del súper. Un peso de diferencia es un paso; aguanta 25.
+- **Plinko.** Una ficha de regalo y hasta cuatro más por atinarle a cuatro precios. Las casillas dan 100, 500, 1,000, 0 y 10,000 al centro.
+- **El Tiempo Es Oro.** Dos premios y 60 segundos.
+- **Contra Reloj.** Cuatro precios revueltos y 45 segundos. Al final se lleva los que quedaron bien.
+- **En la Zona Ganadora.** Una sola oportunidad; la ventana tarda 24 segundos en subir. El celular manda la altura según el reloj de la base, para que la señal lenta no perjudique a nadie.
+- **Con Melón o con Sandía.** Un premio y dos precios.
+- **Ruleta.** Cada tres juegos. Gira primero quien lleva menos ganado. Si empatan, un giro más cada quien. Sumar 100 exactos da $1,000.
+- **Gran Paquete.** Escoge primero quien lleva más ganado. Si la misma persona gana las dos ruletas, entra también quien más lleve. Con un solo finalista, gana si no se pasa y queda a menos de 20%.
+- En Ajustes, la partida completa son seis juegos y la corta son tres con una sola ruleta. Atinarle exacto al precio en el atril da $1,000 más.
 
 ## La base de datos
 
