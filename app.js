@@ -142,7 +142,7 @@ function partida(){
     o+=B('salta','Cambiar de producto','lig')}}
   if(e==='ofre'){c=producto(v.p)+(es>0?'<p class="dice">Enseñando lo que dijeron…</p>':'<p class="dice">¿Quién le atinó?</p>');a=prods?B('ver','Revelar el precio','xl',es>0):'<p class="tip">Cargando los productos…</p>'}
   if(e==='pasados'){c=producto(v.p)+(es>0?'<p class="dice">A ver…</p>':`<p class="dice">¡Todos se pasaron! Cuesta <b>menos de ${pesos(v.min)}</b></p>`);a=B('otra','Que escriban otra vez','xl',es>0)}
-  if(e==='gana'){c=cierre();if(es<=0){if(!prods)a='<p class="tip">Cargando los juegos…</p>';else{const k=elJuego(v);c+=`<section class="caja sigp"><h2>Le toca jugar</h2><p class="dice"><b>${JN[k]}</b></p><p class="tip">${JR[k]}</p><button class="sec" data-ac="otroj2">Cambiar de juego</button></section>`;a=B('mesa','Vamos a jugar','xl')}o=B('fin','Terminar aquí la partida','lig')}o+=pasaron}
+  if(e==='gana'){c=cierre();if(es<=0){if(!prods)a='<p class="tip">Cargando los juegos…</p>';else{const k=elJuego(v);c+=`<section class="caja sigp"><h2>Le toca jugar</h2><p class="dice"><b>${JN[k]}</b></p><p class="tip">${JR[k]}</p><button class="sec" data-ac="otroj2">Cambiar de juego</button></section>`;a=B('mesa','Vamos a jugar','xl')}o=B('fin','Terminar aquí la partida','lig')}if(es<=0)o+=pasaron}
   if(v.m){const r=Mesa.pinta({S,v,A,Y,P:prods,now:now(),d,por,N,B,org:soyOrg(),teclado:(p,mia,y)=>tecla(p,mia,y)});c=r.c;t=r.t;a=r.a;o=r.o;
    if(luego==='rul')a=B('rul','Vamos a la ruleta','xl');if(luego==='paq')a=prods?B('paq','Vamos al Gran Paquete','xl'):'';if(luego==='fin')a=B('fin','Terminar la partida','xl');
    if(luego==='ronda'){a=lib>=0&&F.length?sube(`¿Quién toma el lugar de ${N(v.w)}?`):abre()}

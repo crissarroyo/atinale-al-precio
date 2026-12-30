@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8"><title>Revisar los celulares</title><meta name="robots" content="noindex"><base href="../../">
-<link rel="stylesheet" href="estilo.css?v=14"><style>#mira{display:flex;gap:10px;align-items:flex-start;padding:8px;width:max-content}#mira main{width:390px;margin:0;min-height:0;background:#0006;border-radius:20px}#mira h6{margin:0 0 6px;font-size:13px;opacity:.6}.acc{position:static!important}</style></head><body>
+<link rel="stylesheet" href="estilo.css?v=15"><style>#mira{display:flex;gap:10px;align-items:flex-start;padding:8px;width:max-content}#mira main{width:390px;margin:0;min-height:0;background:#0006;border-radius:20px}#mira h6{margin:0 0 6px;font-size:13px;opacity:.6}.acc{position:static!important}</style></head><body>
 <!-- Página de taller: lo que se ve en los celulares en cada momento. #j es quien juega, #o es quien dirige y #m es quien mira; luego el número del primer momento -->
 <div id="mira"></div>
-<script>window.VERF='14'</script><script src="datos.js?v=14"></script><script src="juegos.js?v=14"></script><script src="productos.js?v=14"></script><script src="mesa.js?v=14"></script><script src="taller/pagina/momentos.js?v=14"></script>
+<script>window.VERF='15'</script><script src="datos.js?v=15"></script><script src="juegos.js?v=15"></script><script src="productos.js?v=15"></script><script src="mesa.js?v=15"></script><script src="taller/pagina/momentos.js?v=15"></script>
 <script>
 const N=p=>S.gente[p]?.n||'',tecl=(p,mia,y)=>y!==undefined?`<div class="tag ya"><small>Mandaste</small><b>${pesos(y)}</b></div>`:`<div class="tag"><small>${mia?'Tu precio':'Precio de '+N(p)}</small><b class="va">$0</b></div><div class="tecl">${[1,2,3,4,5,6,7,8,9,'x',0,'ok'].map(k=>k==='x'?'<button class="bo">⌫</button>':k==='ok'?'<button class="ok">Enviar</button>':`<button>${k}</button>`).join('')}</div>`;
 Object.values(S.gente).forEach((g,i)=>g.u='p'+i);

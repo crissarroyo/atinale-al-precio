@@ -27,7 +27,7 @@ const Q={
  entre:v=>v.e==='gana'||['j','rul'].includes(v.e)&&v.m?.f==='fin',
  /* Los que ya están en un atril. El que acaba de ganar deja libre el suyo */
  en:v=>v.e==='fin'?[]:v.a.filter(Boolean),
- libre:v=>{const i=Array.from({length:ATRILES},(_,i)=>v.a[i]||null).findIndex(p=>!p||Q.entre(v)&&p===v.w);return i},
+ libre:v=>{if(v.e==='fin')return 0;const i=Array.from({length:ATRILES},(_,i)=>v.a[i]||null).findIndex(p=>!p||Q.entre(v)&&p===v.w);return i},
  /* A quién se puede subir: los que están en el lobby y no han pasado al foro. Si ya pasaron todos, vuelven a contar */
  lobby(S,v){const P=Q.pres(S),en=new Set(Q.en(v));if(Q.entre(v)&&en.size<2)en.delete(v.w);return Q.gente(S).filter(x=>x.p!==P&&x.r!=='pres'&&!en.has(x.p))},
  faltan(S,v){const L=Q.lobby(S,v),ya=new Set(v.e==='fin'?[]:v.fu.map(f=>f.p)),F=L.filter(x=>!ya.has(x.p));return F.length?F:L},
