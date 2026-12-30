@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Pliego de vistas</title>
+<style>html,body{margin:0;overflow:hidden;background:#000}.h{position:absolute;left:0;top:0;width:1520px;height:786px;background:#000}.c{position:absolute;overflow:hidden;isolation:isolate;background:#000}.q{position:absolute;inset:0;overflow:hidden;background:#000}.a{background:none}img{position:absolute;display:block;max-width:none}#n{position:absolute;right:0;bottom:0;font:bold 10px monospace;color:#fff;z-index:9999}</style>
+<svg width="0" height="0" style="position:absolute" color-interpolation-filters="sRGB" id="s"></svg>
+<div id="g" aria-hidden="true"></div><div id="n" aria-hidden="true"></div>
+<script>
+/* Fotografía tres vistas de un auto por hoja, al doble de detalle que la serie simple.
+   Arriba: el brillo de las tres (rojo, verde y azul). Abajo: su transparencia. A la derecha, de lado y a la mitad: los dos planos de color.
+   #auto/ancho de la imagen/subir/vistas(1-36)   la hoja cambia cada 3 segundos según el reloj; con un número más se queda en esa hoja */
+const Z=[1120,390],M={y:[.299,.587,.114,0,0],b:[-.168736,-.331264,.5,0,.50196],r:[.5,-.418688,-.081312,0,.50196],a:[0,0,0,1,0]};
+let sv='';for(const k in M)for(let c=0;c<3;c++){const f=[0,1,2].map(i=>i==c?M[k].join(' '):'0 0 0 0 0').join(' ');sv+=`<filter id="${k}${c}" x="0" y="0" width="1" height="1"><feColorMatrix values="${f} 0 0 0 0 1"/></filter>`}
+document.getElementById('s').innerHTML=sv;
+(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),[a,w,y,v,d]=location.hash.slice(1).split('/'),W=+w,n=document.getElementById('n'),g=document.getElementById('g');
+const L=[];v.split(',').forEach(q=>{const[x,z]=q.split('-').map(Number);for(let i=x;i<=(z||x);i++)L.push(i)});let ok=0;
+const dir=i=>F[a].replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{c}',String(i).padStart(3,'0')).replace('{w}',W).replace('{h}',W/2),im={};
+await Promise.all(L.map(i=>new Promise(r=>{const m=new Image();m.referrerPolicy='no-referrer';m.alt='';let k=0;m.onload=()=>{ok++;n.textContent=ok+'/'+L.length;r()};m.onerror=()=>{if(k++<6)setTimeout(()=>{m.src=dir(i)+'&r='+k},800*k);else n.textContent='falta '+i};m.src=dir(i);im[i]=m})));
+const E=[],hojas=[];
+const capa=(c,i,f,e)=>{const q=document.createElement('div'),m=im[i].cloneNode(),h=W*im[i].naturalHeight/im[i].naturalWidth;q.className='q'+(f[0]=='a'?' a':'');q.style.cssText=`filter:url(#${f});mix-blend-mode:plus-lighter`;m.style.cssText=`width:${W*e}px;left:${(Z[0]-W)/2*e}px;top:${((Z[1]-h)/2-(+y||0))*e}px`;q.append(m);c.append(q);E.push(m.decode())};
+for(let k=0;k<L.length;k+=3){const o=document.createElement('div');o.className='h';const t=L.slice(k,k+3);
+ const caja=(x,yy,e,giro,p)=>{const c=document.createElement('div');c.className='c';c.style.cssText=`left:${x}px;top:${yy}px;width:${Z[0]*e}px;height:${Z[1]*e}px`+(giro?`;transform-origin:0 0;transform:translate(${Z[1]*e}px,0) rotate(90deg)`:'');t.forEach((i,j)=>capa(c,i,p+j,e));o.append(c)};
+ caja(0,0,1,0,'y');caja(0,392,1,0,'a');caja(1124,0,.5,1,'b');caja(1322,0,.5,1,'r');g.append(o);hojas.push(o)}
+await Promise.all(E);const H=hojas.length;let h=-1;const va=k=>{if(k==h)return;h=k;hojas.forEach((o,j)=>o.style.zIndex=j==h?2:1);n.textContent=a+' '+h};
+document.title='listo';if(d!=null)va(+d);else{const f=()=>va(Math.floor(Date.now()/3000)%H);f();setInterval(f,50)}})();
+</script></html>
