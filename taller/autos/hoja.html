@@ -7,7 +7,7 @@
 let F;async function pon(){F=F||await(await fetch('fuentes.json?'+Date.now())).json();const [a,v,c,b,w,r]=location.hash.slice(1).split('/'),g=document.getElementById('g');g.innerHTML='';const n=[];
  (v||'').split(',').forEach(s=>{const [x,y]=s.split('-').map(Number);for(let i=x;i<=(y||x);i++)n.push(i)});
  g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.style.gridTemplateRows=`repeat(${Math.ceil(n.length/c)},1fr)`;document.body.style.background='#'+(b||'fff');let f=n.length;document.title='cargando';
- n.forEach(i=>{const d=document.createElement('div'),m=new Image();m.alt='';m.referrerPolicy='no-referrer';m.src=F[a].replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{w}',w).replace('{h}',w/2);d.append(m);
+ n.forEach(i=>{const d=document.createElement('div'),m=new Image();m.alt='';m.referrerPolicy='no-referrer';m.src=F[a].replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{c}',String(i-1).padStart(3,'0')).replace('{w}',w).replace('{h}',w/2);d.append(m);
   const fin=()=>{if(!--f)document.title='listo'};m.onload=fin;m.onerror=()=>{d.insertAdjacentHTML('beforeend','<b>no</b>');fin()};if(r){d.className='r';d.dataset.n=i}g.append(d)})}
 addEventListener('hashchange',pon);pon();
 </script></html>
