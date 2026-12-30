@@ -93,7 +93,7 @@ const elSig=v=>{const L=libres(v);if(!L.length)return null;let p=L.find(q=>q.id=
 const vePantalla=n=>'$'+(n?Number(n).toLocaleString('en-US'):'');
 /* Teclado para escribir un precio. p: de quién es */
 const teclado=(v,p,mia)=>{const n=tec.n;return`<div class="tag"><small>${mia?'Tu precio':'Precio de '+esc(Q.nom(S,v,p))}</small><b class="${n?'':'va'}">${n?vePantalla(n):'$0'}</b></div><div class="tecl" role="group" aria-label="Teclado">${[1,2,3,4,5,6,7,8,9,'x',0,'ok'].map(k=>k==='x'?'<button class="bo" data-k="x" aria-label="Borrar">⌫</button>':k==='ok'?`<button class="ok" data-k="ok" ${!+n||ocup?'disabled':''}>Enviar</button>`:`<button data-k="${k}">${k}</button>`).join('')}</div>`};
-const producto=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=6" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
+const producto=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=7" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
 function partida(){
  const v=Q.j(S),J0=rol==='org',A=mando()&&rol!=='part',e=v.e,x=v.x,P=Q.pres(S),d=v.t?Math.max(0,(now()-v.t)/1000):99,Y=yo(),en=Q.en(v),mio=en.includes(Y),N=p=>esc(Q.nom(S,v,p)),R=e==='prod'?Q.resp(S,v):{},c0=Q.cfg(S);
  if(!$('ju'))app.innerHTML=`${cab()}<div id="ju-p"></div><div id="ju"><div id="ju-r"></div><div id="ju-x"></div><div id="ju-t"></div><div id="ju-a" class="acc"></div><div id="ju-o"></div></div>`;
@@ -125,13 +125,13 @@ function partida(){
    if(e==='fin')a+=B('cero','Regresar todos al lobby','sec')}
   if(e==='sube'){
    if(es>0)c=gira?reel():v.i!=null?dicho():'';
-   else if(lib>=0&&F.length){a=sube(n?`¿Quién sigue? Faltan ${ATRILES-n}`:'¿Quién sube?');if(n>=2)a+=B('prod',`Empezar con ${n}`,'sec',!prods)}
+   else if(lib>=0&&F.length){a=sube(n?`¿Quién sigue? ${ATRILES-n>1?'Faltan':'Falta'} ${ATRILES-n}`:'¿Quién sube?');if(n>=2)a+=B('prod',`Abrir el telón con ${n}`,'sec',!prods)}
    else{if(lib>=0)c='<p class="tip cen">Ya no hay más gente en el lobby.</p>';a=n>1||!F.length&&n?abre():''}
    if(es<=0&&n)o+=`<div class="bajar"><p class="tip">¿Alguien ya no juega? Bájalo de su atril:</p>${v.a.map((p,i)=>p?B('baja.'+i,N(p),'lig'):'').join('')}</div>`}
   if(e==='prod'){const m=en.length,k=lisN(R),sin=en.filter(p=>(soyOrg()||!S.gente?.[p]?.u)&&p!==Y);
    if(tec.o&&!en.includes(tec.o))tec.o='';
    if(d<ini)c=producto(v.p)+'<p class="tip cen">Abriendo el telón…</p>';
-   else if(tec.o){t=escribe(tec.o,false)+'<button class="lig" data-otro="">Listo, regresar</button>'}
+   else if(tec.o){t=escribe(tec.o,false)+'<button class="lig" data-otro="">Regresar</button>'}
    else{c=producto(v.p);if(juego_)t=escribe(Y,true);
     if(sin.length)o=`<section class="caja"><h2>Escribir por alguien</h2><p class="tip">Toca su nombre y pon el precio que te diga.</p><div class="quienes">${sin.map(p=>`<button data-otro="${p}">${monito(Q.mono(S,v,p))}<span>${N(p)}</span>${R[p]?'<small>listo</small>':''}</button>`).join('')}</div></section>`;
     a=B(k<m?'ofrea':'ofre',k<m?`Cerrar, aunque ${m-k===1?'falta 1':'faltan '+(m-k)}`:'Cerrar y enseñar los precios',k<m?'sec':'xl',!k);if(k<m)a=`<p class="dice">${k} de ${m} ya mandaron su precio</p>`+a;
@@ -152,7 +152,7 @@ function partida(){
    else if(e==='fin')c=`<p class="dice">${ya?'¡Pasaste al foro!':'Se terminó la partida'}</p>${monito(yoG().a,'gd salta')}`;
    else c=`${monito(yoG().a,'gd salta')}<p class="dice">¡Listo, <b>${n}</b>! Ya estás en el lobby.</p><p class="tip cen">Van a subir de uno en uno a los 4 atriles. Si te toca, aquí escribes tu precio. No cierres esta página.</p>`;
    if(rol==='part'&&!e)o='<button class="lig" data-hoja="mono">Cambiar mi monito</button>'}
-  if(e==='sube'){c=gira?reel():v.i!=null&&d<tar+4?dicho():mio?`<p class="dice">Estás en el <b>atril ${v.a.indexOf(Y)+1}</b></p><p class="tip cen">En cuanto se abra el telón, aquí escribes tu precio.</p>`:`<p class="dice">${en.length<ATRILES?`Faltan ${ATRILES-en.length} por subir`:'Ya están los cuatro'}</p><p class="tip cen">Tú sigues en el lobby. Puede que te toque en la siguiente ronda.</p>`}
+  if(e==='sube'){c=gira?reel():v.i!=null&&d<tar+4?dicho():mio?`<p class="dice">Estás en el <b>atril ${v.a.indexOf(Y)+1}</b></p><p class="tip cen">En cuanto se abra el telón, aquí escribes tu precio.</p>`:`<p class="dice">${en.length<ATRILES?`${ATRILES-en.length>1?'Faltan':'Falta'} ${ATRILES-en.length} por subir`:'Ya están los cuatro'}</p><p class="tip cen">Tú sigues en el lobby. Puede que te toque en la siguiente ronda.</p>`}
   if(e==='prod'){c=producto(v.p);if(d<ini)c+='<p class="tip cen">Se está abriendo el telón…</p>';else if(mio){t=escribe(Y,true);if(!R[Y])c+=''}else c+=`<p class="dice">${lisN(R)} de ${en.length} ya mandaron su precio</p><p class="tip cen">¿Tú cuánto dirías?</p>`}
   if(e==='ofre')c=producto(v.p)+'<p class="dice">¿Quién le atinó?</p>';
   if(e==='pasados')c=producto(v.p)+(d<TMP.pasados?'<p class="dice">A ver…</p>':`<p class="dice">¡Todos se pasaron! Cuesta <b>menos de ${pesos(v.min)}</b></p>${mio?'<p class="tip cen">Vas a escribir otra vez.</p>':''}`);
