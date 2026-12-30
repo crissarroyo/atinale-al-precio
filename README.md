@@ -39,6 +39,17 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `sonido.js` y `sonidos/`: efectos y música de fondo.
 - `fuentes/`: Montserrat 700 y 900.
 - `index.html`: página provisional; se reemplaza con el juego.
+- `muestra.html`: el foro con un solo producto, para aprobar cómo se ve. Se abre el telón, entra el producto y se revela el precio. No usa la base.
+
+## El foro
+
+- `foro3d.js`: el escenario, el telón, el producto, la etiqueta del precio y los papelitos. Se usa con `creaForo(lienzo)`, luego `pone(producto, imagen)`, `tamano(...)` y `pinta(estado, segundos)` en cada cuadro.
+- `foro/`: las figuras y su luz ya calculada. El aparato no calcula luces, solo las muestra. Los `plano-*.webp` son para los aparatos sin 3D.
+- `productos.js`: la lista de productos. Por ahora trae uno.
+- `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
+  - `recorta.py` quita el fondo de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
+  - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.
+  - `pagina/foro3d.src.js` es el código del escenario antes de empaquetarse (three.js 0.188 y esbuild).
 
 ## La base de datos
 

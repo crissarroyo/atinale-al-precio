@@ -40,8 +40,9 @@ def letra(n,t,m,tam,g=.08,bis=.012,pos=(0,0,0),rz=0,ry=0,esp=1,horno=True):
     cu=bpy.data.curves.new(n,'FONT');cu.body=t;cu.font=f;cu.size=tam;cu.align_x='CENTER';cu.align_y='CENTER';cu.extrude=max(.001,g/2-bis);cu.bevel_depth=bis;cu.bevel_resolution=2;cu.space_character=esp;cu.resolution_u=6
     o=bpy.data.objects.new(n,cu);S.collection.objects.link(o);o.rotation_euler=(pi/2,ry,rz);o.location=pos
     return reg(malla(o),n,m,horno)
-def torno(n,perf,m,seg=96,pos=(0,0,0),horno=True,liso=True):
-    v=[];f=[];k=len(perf)
+TORNOS={}
+def torno(n,perf,m,seg=144,pos=(0,0,0),horno=True,liso=True):
+    v=[];f=[];k=len(perf);TORNOS[n]=perf
     for i in range(seg):
         a=2*pi*i/seg
         for r,z in perf:v.append((r*math.sin(a),-r*math.cos(a),z))
@@ -51,7 +52,7 @@ def torno(n,perf,m,seg=96,pos=(0,0,0),horno=True,liso=True):
     me=bpy.data.meshes.new(n);me.from_pydata(v,[],f);me.validate();o=bpy.data.objects.new(n,me);S.collection.objects.link(o);o.location=pos
     C.view_layer.objects.active=o
     for x in C.selected_objects:x.select_set(False)
-    o.select_set(True);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.remove_doubles(threshold=.0002);bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')
+    o.select_set(True);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.remove_doubles(threshold=.0002);bpy.ops.object.mode_set(mode='OBJECT')
     if liso:bpy.ops.object.shade_smooth_by_angle(angle=.6)
     return reg(o,n,m,horno)
 def circ(r,cx=0,cz=0,n=48):return[(cx+r*math.cos(2*pi*i/n),cz+r*math.sin(2*pi*i/n))for i in range(n)]
@@ -76,11 +77,11 @@ def camino(p,paso,cierra=True):
 
 # --- piso: una diana enorme; la tarima va en el centro
 PY=1.75   # dónde queda el pedestal, un poco adentro del portal
-torno('piso',[(.001,0),(3.9,0),(8,0),(16,0)],mat('piso',rug=.3),seg=96,pos=(0,PY,0))
+torno('piso',[(16,0),(11,0),(8,0),(5.5,0),(3.9,0),(.001,0)],mat('piso',rug=.3),seg=96,pos=(0,PY,0))
 torno('escalon1',[(4.28,0),(4.28,.12),(4.24,.16),(3.5,.16)],mat('oro'),seg=128,pos=(0,PY,0))
 torno('escalon2',[(3.66,.15),(3.66,.28),(3.62,.32),(.001,.32)],mat('blanco'),seg=128,pos=(0,PY,0))
 TZ=.32
-for i,(a,b,c) in enumerate([(3.0,3.3,'rosa'),(2.2,2.6,'turq'),(1.35,1.75,'rosa')]):torno('anillo%d'%i,[(a,TZ+.004),(b,TZ+.004)],mat(c,rug=.3),seg=128,pos=(0,PY,0))
+for i,(a,b,c) in enumerate([(3.0,3.3,'rosa'),(2.2,2.6,'turq'),(1.35,1.75,'rosa')]):torno('anillo%d'%i,[(b,TZ+.004),(a,TZ+.004)],mat(c,rug=.3),seg=128,pos=(0,PY,0))
 # --- pedestal
 torno('pie',[(.80,TZ),(.80,TZ+.05),(.76,TZ+.09),(.66,TZ+.12),(.60,TZ+.20),(.57,TZ+.45),(.60,TZ+.60),(.70,TZ+.68)],mat('rosa',rug=.35),pos=(0,PY,0))
 torno('aro',[(.70,TZ+.66),(.80,TZ+.68),(.83,TZ+.71),(.83,TZ+.84),(.80,TZ+.87),(.74,TZ+.88)],mat('oro',rug=.3),pos=(0,PY,0))
@@ -113,8 +114,8 @@ def cartel():
     placa('letrero1',[red(e(0),.13)],mat('blanco'),g=.12,bis=.025,pos=(0,y,z))
     for i,(r,c) in enumerate([(.30,'rosa'),(.215,'blanco'),(.13,'rosa'),(.06,'oro')]):
         placa('diana%d'%i,[circ(r,-1.42,0)],mat(c),g=.03+.02*i,bis=.006,pos=(0,y-.07-.012*i,z))
-    letra('atinale','ATÍNALE',mat('rosa',rug=.35),.88,g=.17,bis=.022,pos=(.40,y-.11,z+.20),esp=.97)
-    letra('alprecio','AL PRECIO',mat('violeta',rug=.35),.56,g=.13,bis=.016,pos=(.40,y-.10,z-.42),esp=1.03)
+    letra('atinale','ATÍNALE',mat('rosa',rug=.35),.85,g=.17,bis=.022,pos=(.40,y-.11,z+.20),esp=1.035)
+    letra('alprecio','AL PRECIO',mat('violeta',rug=.35),.56,g=.13,bis=.016,pos=(.40,y-.10,z-.42),esp=1.07)
     for i,q in enumerate(camino(red(e(.105),.15),.196)):FOCOS.append((q.x,y+.055,z+q.y,.036,'letrero',i))
 cartel()
 # --- alas: etiquetas con números en relieve
@@ -206,6 +207,7 @@ for s in(1,-1):
     foco('ala%d'%s,(5.5*s,-7,6.5),(4.9*s,-.3,1.9),1500,40,'#fff0dc',.9)
     for i,(x,c) in enumerate([(2.6,'#8a3dff'),(4.6,'#ff2f86'),(6.6,'#ff8a1f'),(8.2,'#ff2f86')]):
         ym=-3.6+9.4*math.cos(math.asin(min(.99,x/9.4)));area('col%d%d'%(s,i),(x*s*.93,ym-1.0,.15),(x*s,ym-.1,5),900,.55,c,ap=1.5)
+area('cenefal',(0,.02,4.28),(0,.40,3.95),42,3.6,'#ffe6dc',tamy=.08)
 S.world=bpy.data.worlds.new('w');S.world.use_nodes=True;S.world.node_tree.nodes['Background'].inputs[0].default_value=(.10,.12,.30,1);S.world.node_tree.nodes['Background'].inputs[1].default_value=.35
 S.render.engine='CYCLES';cy=S.cycles;cy.device='CPU';cy.max_bounces=6;cy.diffuse_bounces=4;cy.sample_clamp_indirect=6;cy.use_denoising=True
 S.view_settings.view_transform='Khronos PBR Neutral'
@@ -222,7 +224,7 @@ if MODO=='previa':
     if abierto:
         for o in TEL:
             for vv in o.data.vertices:
-                s=1 if vv.co.x>0 or o.name=='telon_d' else -1;b=s*(W/2+.1);vv.co.x=b+(vv.co.x-b)*.2;vv.co.y=.66+(vv.co.y-.66)*1.25
+                s=1 if o.name=='telon_d' else -1;b=s*(W/2+.1);vv.co.x=b+(vv.co.x-b)*.2;vv.co.y=.66+(vv.co.y-.66)*1.25
     if FOTO and abierto:
         im=bpy.data.images.load(FOTO);h=1.95;w=h*im.size[0]/im.size[1]
         me=bpy.data.meshes.new('p');me.from_pydata([(-w/2,0,0),(w/2,0,0),(w/2,0,h),(-w/2,0,h)],[],[(0,1,2,3)]);u=me.uv_layers.new()
@@ -250,7 +252,30 @@ if MODO=='hornea':
         o.data.uv_layers.new(name='luz')
     solo(GR);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.0015,scale_to_bounds=False)
-    bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.average_islands_scale();bpy.ops.uv.pack_islands(margin=.0016,rotate=True);bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    # lo redondo se desenrolla a mano: una tira para el costado y un disco para la tapa, sin costuras al frente
+    for o in GR:
+        pf=TORNOS.get(o.name)
+        if not pf or o.name.startswith('anillo'):continue
+        me=o.data;ud=me.uv_layers['luz'].data;rm=max(q[0] for q in pf);ac=[0]
+        for a,b in zip(pf,pf[1:]):ac.append(ac[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
+        def largo(rr,z):
+            return min((abs(q[0]-rr)+abs(q[1]-z),ac[i])for i,q in enumerate(pf))[1]
+        for pl in me.polygons:
+            rs=[math.hypot(*me.vertices[v].co.xy)for v in pl.vertices]
+            tapa=min(rs)<.01;cx=sum((me.vertices[v].co for v in pl.vertices),Vector())/len(pl.vertices);ac0=math.atan2(cx.x,-cx.y)
+            for l in pl.loop_indices:
+                c=me.vertices[me.loops[l].vertex_index].co
+                if tapa:ud[l].uv=(c.x+20,c.y)
+                else:
+                    a=math.atan2(c.x,-c.y);a=a if abs(a-ac0)<pi else a-math.copysign(2*pi,a-ac0);ud[l].uv=(a*rm,largo(math.hypot(c.x,c.y),c.z))
+    solo(GR);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.average_islands_scale();bpy.ops.object.mode_set(mode='OBJECT')
+    # más detalle donde la cámara se acerca
+    for o in GR:
+        k=dict(pie=1.8,aro=2.2,plato=2,atinale=1.7,alprecio=1.7,letrero1=1.7,letrero0=1.4,cenefa=1.3,respaldo=.7,respaldo2=.6,techo=.2,anillo2=1.3).get(o.name,1)
+        if k!=1:
+            for q in o.data.uv_layers['luz'].data:q.uv=(q.uv[0]*k,q.uv[1]*k)
+    solo(GR);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(margin=.0016,rotate=True);bpy.ops.object.mode_set(mode='OBJECT')
     def uvde(n,fn):
         o=bpy.data.objects[n];me=o.data
         while me.uv_layers:me.uv_layers.remove(me.uv_layers[0])
@@ -271,7 +296,7 @@ if MODO=='hornea':
         a=np.empty(tw*th*4,np.float32);im.pixels.foreach_get(a);np.save(f'{SAL}/{n}.npy',a.reshape(th,tw,4)[::-1,:,:3]);print('horneado',n,round(time.time()-t0),'s',flush=True)
     cual=os.environ.get('CUAL','todo,piso,muro,ciclo,telon,mundo,malla').split(',')
     for o in TEL:o.hide_render=True
-    if 'todo' in cual:hornea('todo',GR,2048,2048,72)
+    if 'todo' in cual:hornea('todo',GR,3072,3072,40)
     if 'piso' in cual:hornea('piso',[P],768,768,160)
     if 'muro' in cual:hornea('muro',[MU],512,128,256)
     if 'ciclo' in cual:hornea('ciclo',[CI],384,384,256)
