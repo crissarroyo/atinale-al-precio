@@ -171,7 +171,7 @@ window.FICHAS={
  "viaje-vallarta":"Personas: 2|Días: 4, con 3 noches|Avión: ida y vuelta directo, desde la Ciudad de México|Hotel: Meliá Puerto Vallarta|Comidas y bebidas: todo incluido",
  "viaje-nueva":"Personas: 2|Días: 5, con 4 noches|Avión: ida y vuelta, desde la Ciudad de México|Hospedaje: hotel incluido",
  "viaje-vegas":"Personas: 2|Días: 6, con 5 noches|Avión: ida y vuelta, desde la Ciudad de México|Hospedaje: hotel incluido",
- "viaje-europa":"Personas: 2|Días: 16|Ciudades: Madrid, Barcelona, Niza, Roma, Florencia, Venecia, Zúrich, París y Burdeos|Hospedaje: con desayuno|Guía: en español|Incluye: traslados y excursiones"
+ "viaje-europa":"Personas: 2|Días: 16, con 15 noches|Vuelo: no incluido|Ciudades: Madrid, Barcelona, Niza, Roma, Florencia, Venecia, Zúrich, París y Burdeos|Hospedaje: con desayuno|Guía: en español|Incluye: traslados y excursiones"
 };
 {
 /* lee: todos los datos en pares. corta: los que más ayudan a adivinar, para la tele y las tarjetas */

@@ -143,7 +143,7 @@ const Salas=(()=>{
    else{const u=lim((T-t2)/(t3-t2)),yb=-1.3;y=GY(mio.r)-.55+(yb-GY(mio.r)+.55)*u;x=s*1.05*(1-suave(u*3.2));col=paso%6;z=1.4+.844*(y+.3);if(T<t2+.12)z=GZ(mio.r)+(z-GZ(mio.r))*(T-t2)/.12;if(T>t3){const w=(T-t3)/.62;y=yb-7.4*w*w-1.6*w;x=-.35*w;z=.6*Math.max(0,1-w*4)}else salta=.10*Math.abs(Math.sin(T*15*Math.PI/3))}
    if(T>t1&&T<t3+.5&&on.pa!==paso){on.pa=paso;if(paso%2)suena('tic',150+paso%4*22,.16)}
    if(una('va'))suena('foro','bien',.7);if(T>.15&&una('pu'))suena('foro','gana',.45);ca.querySelectorAll('.p-'+ge.indexOf(P)).forEach(e=>e.style.visibility='hidden');cl(ca,'fies',1)}
-  const[X,Y,a]=GP(x,y,z+salta),h=24*a*GE,K=ca.querySelector('.cor'),W=ca.querySelector('.gc');cl(K,'ve',ya);
+  const[X,Y,a]=GP(x,y,z+salta),h=24*a*GE,K=ca.querySelector('.cor'),W=ca.querySelector('.gc');cl(K,'ve',ya);cl(ca.querySelector('.n-'+ge.indexOf(P)),'fue',T>.6);
   if(ya){tr(K,`translate(${(X-8).toFixed(2)}rem,${(Y-24).toFixed(2)}rem) scale(${(a*GE*sig).toFixed(4)},${(a*GE).toFixed(4)})`);const po=`${col/6*100}% ${ren*100}%`;if(K._p!==po){K._p=po;K.style.backgroundPosition=po}if(y<-1.2&&W.style.clipPath!=='none')W.style.clipPath='none'}
   const fy=Y-h*.62;tr(ca.querySelector('.foco'),`translate(${(X-150).toFixed(2)}rem,${(fy-150).toFixed(2)}rem) scale(${(ya?1.25+Math.max(0,a-1)*1.4:.9).toFixed(3)})`);
   /* la cámara se acerca y acompaña */
@@ -176,7 +176,7 @@ const Salas=(()=>{
  const fotoV=k=>`foro/viajes/${k}.webp?v=${V}`,hojas=p=>[0,1,2].map(i=>`foro/autos/${p.id.slice(5)}-${i}.webp?v=${V}`);
  function prepara(){const L=m.pq.slice(0,m.fi.length).flat().map((p,i)=>[p,Voz.de(p,i%3)]).filter(q=>q[1]);if(!L.length)return;suena('previo',[...Voz.anuncia,'gp-4',...L.map(q=>q[1].a)].map(n=>'gp/'+n));
   for(const[p,z]of L)(p.tipo==='auto'?hojas(p):p.tipo==='viaje'?z.c.map(c=>c[1]).filter(k=>k&&k!=='*').map(fotoV):[]).forEach(carga)}
- let ps=null,pk='',hb=0;
+ let ps=null,pk='',hb=0,pidio=null;
  function presenta(s,z){
   const p=s.p,t=p.tipo||'cosa';
   if(pk!==v.x){pk=v.x;ps.innerHTML=`<div class="pm ${t}"><div class="fs">${t==='auto'?`<div class="cam"><i class="mes"></i><div class="au">${hojas(p).map(u=>`<i style="background-image:url(${u})"></i>`).join('')}</div></div>`:t==='cosa'?`<div class="cam"><img src="${p.foto}?v=${V}" alt=""></div>`:''}</div><div class="gri"></div><div class="dt"></div></div><p class="ti"><i class="hab"><u></u><u></u><u></u></i><span>${m.fi.length>1?`Paquete ${m.pk+1}. `:''}${NUM[s.i]} premio</span><b>${esc(p.nombre)}</b></p><ul class="ch"></ul><div class="tj"><i></i><small>${m.fi.length>1?`Paquete ${m.pk+1}`:'El Gran Paquete'}</small><b>${s.i+1}</b><span>${NUM[s.i]} premio</span></div>`;ps.k=ps.j=null;ps.setAttribute('data-fi',p.id);
@@ -209,6 +209,8 @@ const Salas=(()=>{
   P.classList.toggle('ve',!!ya)}
  /* Devuelve si el escenario tapa por completo el foro */
  function pinta(S_,v_,d_,now_){S=S_;v=v_;m=v.m;d=d_;now=now_;const t=performance.now()/1000,k=cual(v);if(k){carga(url(k));traeF(k)}
+  /* De una vez, las hojas de correr de quienes todavía no pasan */
+  if((!v.e||v.e==='sube'||v.e==='gana')&&v.x!==pidio){pidio=v.x;Q.gente(S).slice(0,30).forEach(q=>carga(`foro/corre/${Q.mono(S,v,q.p)}.webp?v=${V}`))}
   if(!nace){nace=1;arma(k)}
   if(T0===null&&k!==esta){T0=t;ce=0}
   if(T0!==null){const u=t-T0;if(k!==esta){if(u>.8&&ce<1)T0=t-.7*ce;else if(u>=.8){if(listo(k))arma(k);T0=t-.8}}const w=t-T0;ce=w<.74?w/.75:w<1||k!==esta?1:1-suave((w-1)/.8);if(w>1.85&&k===esta){T0=null;ce=0}}
