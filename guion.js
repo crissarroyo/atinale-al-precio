@@ -30,8 +30,8 @@ const Guion=(()=>{
   if(f==='fin'){const s=h.luego==='rul'?'Ya se jugaron tres juegos. ¡Vamos a la ruleta!':mismos?'Regresa a su atril y vamos con otra ronda.':'Ahora sube alguien más a ocupar el atril libre.';return[m.va?`¡${n} ganó ${pesos(m.va)}! ¡Un aplauso!`:`¡Casi, ${n}! Un aplauso.`,s]}
   const it=m.it?.[m.i];return({
    montana:{juega:()=>[`${n}, ¿cuánto cuesta ${esc(it?.nombre)}?`,m.i?`Llevas ${m.pos} escalones de 25.`:'Acuérdate: cada peso de diferencia es un escalón.'],sube:()=>[`Dijo ${pesos(m.of.at(-1))}. ¡A ver hasta dónde sube!`]},
-   plinko:{precios:()=>['Cada artículo trae dos precios. ¿Cuál es el bueno?','La gente puede ayudar.'],fichas:()=>['Vamos a ver cuántas fichas ganó.'],tira:()=>[m.fi?`Te ${m.fi>1?`quedan ${m.fi} fichas`:'queda una ficha'}. ¿Desde dónde la sueltas?`:'¡Se acabaron las fichas!']},
-   tiempo:{juega:()=>[`¿Cuánto cuesta ${esc(it?.nombre)}? ¡Rápido!`,'Lee en voz alta lo que salga: «¡más!» o «¡menos!».']},
+   plinko:{precios:()=>['Cada artículo trae dos precios. ¿Cuál es el bueno?','¡El público puede ayudar!'],fichas:()=>['Vamos a ver cuántas fichas ganó.'],tira:()=>[m.fi?`Te ${m.fi>1?`quedan ${m.fi} fichas`:'queda una ficha'}. ¿Desde dónde la sueltas?`:'¡Se acabaron las fichas!']},
+   tiempo:{juega:()=>[`¿Cuánto cuesta ${esc(it?.nombre)}? ¡Rápido!`,'*Cada vez que conteste, lee fuerte lo que salga: «¡más!» o «¡menos!».']},
    reloj:{juega:()=>['¡Corre! Acomoda los precios y jala la palanca.',m.ac===null?'':`Tiene ${m.ac} bien. ¡Cambia otros!`]},
    zona:{sube:()=>['La ventana va subiendo… ¿Ya? ¿Ya?','¡Tú dices «alto»!'],alto:()=>['¡Alto! ¿Habrá quedado adentro?']},
    melon:{elige:()=>[`¿Cuánto cuesta: ${pesos(m.op?.m)} o ${pesos(m.op?.s)}?`,'¿Con melón o con sandía?']},
@@ -41,7 +41,7 @@ const Guion=(()=>{
  const tj=(p,pr,ex='')=>`<div class="sec1"><img src="${p.foto}?v=${window.VERF}" alt=""><div><span>${esc(p.nombre)}</span><b>${pesos(pr)}</b>${ex}</div></div>`,rg=(p,pr)=>`<li><img src="${p.foto}?v=${window.VERF}" alt=""><span>${esc(p.nombre)}</span><b>${pesos(pr)}</b></li>`;
  function secreto(h,p0){
   const{v,P}=h,m=v.m,pr=q=>P.find(z=>z.id===q.id)?.precio;if(!P)return'';
-  const caja=(t,x)=>`<section class="secr"><p>${t} <i>solo lo ves tú</i></p>${x}</section>`;
+  const ya=v.e==='gana'&&h.d>TMP.gira+1||v.m?.f==='fin',caja=(t,x)=>`<section class="secr"><p>${t}${ya?'':' <i>solo lo ves tú</i>'}</p>${x}</section>`;
   if(p0)return caja('Sigue este producto',tj(p0,p0.precio,'<button class="lig" data-ac="otrop">Cambiar</button>'));
   if(v.p)return caja('El precio',tj(v.p,pr(v.p)));if(!m)return'';
   if(v.e==='paq')return m.f==='exp'?'':caja('Lo que suman',m.pq.slice(0,m.fi.length>1?2:1).map((L,i)=>`<ul class="sec3"><li class="t"><span>Paquete ${i+1}</span><b>${pesos(Math.round(L.reduce((a,q)=>a+pr(q),0)*100)/100)}</b></li>${i===(m.f==='of2'||m.f==='r2'?1:0)?L.map(q=>rg(q,pr(q))).join(''):''}</ul>`).join(''));
