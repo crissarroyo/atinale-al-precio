@@ -8,6 +8,8 @@ const Salas=(()=>{
  /* Un premio se celebra con todo: 1 papelitos, 2 con monedas, 3 premio mayor */
  const fiesta=n=>{suena('foro',['','gana','premio','mayor'][n],1);if(window.Fiesta||typeof Fiesta!=='undefined')Fiesta.tira(n)},nivel=()=>m.pz&&m.pz.tipo?3:2;
  const una=(k,...s)=>{k=v.x+k;if(on[k])return false;on[k]=1;if(s.length)suena(...s);return true};
+ /* Se acabó el tiempo: primero suena la chicharra y después el resultado */
+ const chicha=()=>{if(m.f!=='fin'||(m.que||0)>400)return true;if(d<1.2&&una('ch'))suena('foro','chicharra',.8);return d>1.25};
  const N=p=>esc(Q.nom(S,v,p)),mo=p=>{const a=Q.mono(S,v,p);return`background-position:${a%10/9*100}% ${(a/10|0)/9*100}%`};
  /* Persona parada con los pies en (x,y). h: alto en rem */
  const gente=(p,x,y,h,c='',n=1)=>`<div class="gte ${c}" style="left:${x}rem;top:${y}rem"><i class="so" style="width:${h*.7}rem;margin-left:${-h*.35}rem"></i><i class="mo" style="width:${h*2/3}rem;height:${h}rem;margin-left:${-h/3}rem;${mo(p)}"></i>${n?`<b>${N(p)}</b>`:''}</div>`;
@@ -25,7 +27,7 @@ const Salas=(()=>{
   const f=m.f,n=f==='sube'?m.pos-m.de:0,u=f==='sube'?lim((d-.7)/JT.paso,0,n):0,fin=f==='sube'&&d>.7+n*JT.paso+.35;let k=f==='sube'?m.de+u:m.f==='fin'?m.pos:m.pos||0,g=0;const e=Math.floor(k+.001);
   if(f==='sube'&&u>0&&u<n){const z=Math.floor(u);if(una('p'+z))suena('nota',[523,659,784,659][(m.de+z)%4]*Math.pow(1.012,m.de+z),.2)}
   let[x,y]=esca(Math.min(k,25));if(f==='sube'&&u<n)y-=2.4*Math.abs(Math.sin(Math.PI*(u%1)));
-  const c=m.cae&&(f==='sube'&&k>25||f==='fin');if(c){const t=f==='fin'?9:Math.max(0,d-.7-(25-m.de)*JT.paso);x+=10*Math.min(1,t*1.6);y+=-9*t+26*t*t;g=t*200;if(una('ca'))suena('cae');if(f==='fin'&&una('pi'))suena('foro','pierde',.8)}
+  const c=m.cae&&(f==='sube'&&k>25||f==='fin');if(c){const t=f==='fin'?9:Math.max(0,d-.7-(25-m.de)*JT.paso);x+=10*Math.min(1,t*1.6);y+=-9*t+26*t*t;g=t*200;if(una('ca'))suena('foro','caida',.8);if(f==='fin'&&una('pi'))suena('foro','pierde',.8)}
   tr(q('.tre'),`translate(${x.toFixed(2)}rem,${Math.min(y,140).toFixed(2)}rem) rotate(${g.toFixed(0)}deg)`);
   const rs=f==='juega'?G.resp(S,v):undefined;if(rs!==undefined)una('li','sello');
   ca.querySelectorAll('.c3').forEach((b,i)=>{const ya=i<m.prs.length&&(i<m.i||f!=='sube'||fin),act=f==='juega'&&i===m.i;cl(b,'act',act||f==='sube'&&i===m.i);pon(b.lastElementChild,ya?pesos(m.prs[i]):act?'¿Cuánto cuesta?':'');cl(b,'ya',ya)});
@@ -43,7 +45,7 @@ const Salas=(()=>{
   if(!tira){tr(C,'translate(96rem,-20rem)');return}
   let x,y,g=0;
   if(cae&&t<5.6){const TT=.36;x=cae.c;if(t<0){x=cae.c;y=7}else{let i=Math.floor(t/TT-.9),fr=t/TT-.9-i;const Y=k=>18+5.5*k-3.6;if(i<0){y=7+(Y(0)-7)*lim(t/TT/.9)**2}else{for(let k=0;k<Math.min(i,FILAS);k++)x+=cae.cam[k]==='1'?.5:-.5;
-     if(i<FILAS){const s=cae.cam[i]==='1'?.5:-.5,y1=i===FILAS-1?84:Y(i+1);x+=s*(.15*fr+.85*suave(fr));y=Y(i)+(y1-Y(i))*fr*fr-2.2*Math.sin(Math.PI*Math.min(1,fr*1.3))*(fr<.77?1:0);if(una('g'+i))suena('tic',900+i*46,.26)}else{x=cae.b;y=84}}g=(x-cae.c)*140}}
+     if(i<FILAS){const s=cae.cam[i]==='1'?.5:-.5,y1=i===FILAS-1?84:Y(i+1);x+=s*(.15*fr+.85*suave(fr));y=Y(i)+(y1-Y(i))*fr*fr-2.2*Math.sin(Math.PI*Math.min(1,fr*1.3))*(fr<.77?1:0);if(una('g'+i))suena('foro','ficha',.5,0,.9+i*.025)}else{x=cae.b;y=84}}g=(x-cae.c)*140}}
   else if(cae&&(t<7||m.fi<1)){x=cae.b;y=84;g=(x-cae.c)*140}
   else{x=4+3.4*Math.sin(t*1.1);y=7+.5*Math.sin(t*5)}
   tr(C,`translate(${PX(x).toFixed(2)}rem,${y.toFixed(2)}rem) rotate(${g.toFixed(0)}deg)`);
@@ -54,7 +56,7 @@ const Salas=(()=>{
   const f=m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,60):f==='fin'?(m.que||0)/1000:60,n=Math.ceil(s-.02);tr(q('.ag'),`rotate(${((60-s)*6).toFixed(1)}deg)`);tx(q('.seg'),String(Math.min(60,n)));cl(q('.seg'),'ya',n<=10);
   if(f==='juega'&&n<60&&on.seg!==n){on.seg=n;suena('tic',n<=10?1050:700,n<=10?.34:.16)}
   const u=m.hi.at(-1),h=f==='juega'&&u;cl(q('.ar'),'ve',h&&u[1]>0);cl(q('.ab'),'ve',h&&u[1]<0);
-  if(h&&una('h'))suena('nota',u[1]>0?660:330,.3);if((m.bien||f==='fin'&&m.g>0&&m.gp.length)&&una('b'))m.gp.length>1?fiesta(2):fiesta(1);if(f==='fin'&&!m.g&&una('m'))suena('foro','pierde',.8);
+  if(h&&una('h'))suena('nota',u[1]>0?660:330,.3);const ya=chicha();if((m.bien||f==='fin'&&ya&&m.g>0&&m.gp.length)&&una('b'))m.gp.length>1?fiesta(2):fiesta(1);if(f==='fin'&&ya&&!m.g&&una('m'))suena('foro','pierde',.8);
   const i=f==='fin'?(m.g>1?1:m.g):m.i;cl(q('.t0'),'ve',i<1);cl(q('.t1'),'ve',i>=1);
   pon(q('.dij'),h?`<small>Dijo</small><b>${pesos(u[0])}</b>`:f==='juega'?`<small>${m.i?'Ahora el segundo':'¿Cuánto cuesta?'}</small><b class="ch">${esc(m.it[m.i].nombre)}</b>`:'');cl(q('.dij'),'ve',f==='juega');
   ca.querySelectorAll('.mini').forEach((b,k)=>{const g=m.gp[k]!==undefined;cl(b,'ga',g);cl(b,'act',f==='juega'&&k===m.i);tx(b.querySelector('span'),g?pesos(m.gp[k]):f==='fin'?pesos(m.prs[k]):'Premio '+(k+1))})};
@@ -64,7 +66,7 @@ const Salas=(()=>{
  M.reloj=()=>{const f=m.f,s=f==='juega'?lim((m.hasta-now)/1000,0,45):f==='fin'?(m.que||0)/1000:45,n=Math.ceil(s-.02);tx(q('.cro'),String(Math.min(45,n)));cl(q('.cro'),'ya',n<=10);
   if(f==='juega'&&n<45&&on.seg!==n){on.seg=n;suena('tic',n<=10?1050:700,n<=10?.34:.18)}
   ca.querySelectorAll('.pt3').forEach((b,i)=>{const ex=f==='exp',p=m.et[m.as[i]],bien=f==='fin'&&p===m.prs[i];tx(b.firstElementChild,ex?'$ ?':f==='fin'?pesos(m.prs[i]):pesos(p));cl(b,'si',bien);cl(b,'no',f==='fin'&&!bien)});
-  if(f==='juega'&&m.in&&una('p')){suena('sello');suena('foro','poco',.6)}if(f==='fin'&&una('f'))m.g>3?fiesta(2):m.va?fiesta(1):suena('foro','pierde',.8);
+  if(f==='juega'&&m.in&&una('p')){suena('sello');suena('foro','poco',.6)}if(f==='fin'&&chicha()&&una('f'))m.g>3?fiesta(2):m.va?fiesta(1):suena('foro','pierde',.8);
   const C=q('.cua');pon(C,m.ac===null?'':`<b>${m.ac}</b>${m.ac===1?'está bien':'están bien'}`);cl(C,'ve',m.ac!==null&&f!=='exp');cl(C,'bri',f==='juega'&&m.in&&d<.5)};
  /* ---- En la Zona Ganadora ---- */
  const ZY=x=>92-72*(x-m.lo)/m.es,corto=x=>pesos(Math.round(x));
@@ -74,7 +76,7 @@ const Salas=(()=>{
   cl(q('.ven'),'alto',rs!==undefined||f==='alto'||f==='fin');const P=q('.apu'),ve=f==='fin'&&d>.5;cl(P,'ve',ve);if(ve){tr(P,`translateY(${ZY(m.pzp).toFixed(2)}rem)`);tx(P.firstElementChild,pesos(m.pzp));if(una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8)}cl(q('.ven'),'si',ve&&m.g);cl(q('.ven'),'no',ve&&!m.g)};
  /* ---- Con Melón o con Sandía ---- */
  A.melon=()=>`<div class="so2" style="left:78rem;top:81.5rem"></div>${foto(m.pz,96,83.6,52,58)}<div class="npz" style="left:71rem">${esc(m.pz.nombre)}</div><div class="preg"><b>¿Cuál es el precio de verdad?</b>El otro es inventado</div><i class="hal" style="left:30.5rem"></i><i class="hal" style="left:161.5rem"></i><b class="frp" style="left:25.5rem">${pesos(m.op.m)}</b><b class="frp" style="left:166.5rem">${pesos(m.op.s)}</b>${gente(m.p,57,100,22,'mel')}`;
- M.melon=()=>{const f=m.f,el=f==='elige'?G.resp(S,v):m.el;cl(q('.preg'),'ve',f==='elige');if(f==='elige'&&el&&una('el'))suena('sello');const ve=f==='fin'&&d>.6,bu=ve?(m.op.m===m.pzp?'m':'s'):'';if(ve&&una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8);
+ M.melon=()=>{const f=m.f,el=f==='elige'?G.resp(S,v):m.el;cl(q('.preg'),'ve',f==='elige');if(f==='elige'&&el&&una('el'))suena('sello');const ve=f==='fin'&&d>.6,bu=ve?(m.op.m===m.pzp?'m':'s'):'';if(ve&&una('fr'))suena('foro','fruta',1);if(ve&&d>1&&una('f'))m.g?fiesta(nivel()):suena('foro','pierde',.8);
   [...ca.querySelectorAll('.hal')].forEach((h,i)=>{const z='ms'[i];cl(h,'el',!ve&&el===z);cl(h,'si',bu===z);cl(h,'no',bu&&bu!==z)});[...ca.querySelectorAll('.frp')].forEach((b,i)=>{cl(b,'no',bu&&bu!=='ms'[i]);cl(b,'ve',f!=='exp')});
   q('.mel').style.left=(el==='m'?52:el==='s'?140:134)+'rem'};
  /* ---- El Hoyo Ganador ---- s: qué tan arriba de la rampa (0 a 1); u: a qué tanto del centro */
@@ -86,9 +88,9 @@ const Salas=(()=>{
   const li=f==='exp'||f==='ordena'?0:f==='revisa'?Math.min(m.li,rev):m.li,s0=LINEA[li],R=q('.ray'),[,ry,ra]=GF(s0);cl(R,'ve',m.li&&f!=='exp'&&f!=='ordena');tr(R,`translate(${(96-27.5*ra).toFixed(1)}rem,${(ry-.5).toFixed(1)}rem) scaleX(${ra.toFixed(3)})`);
   let s=s0+.012,u=0,e=1,g=0;const F_=q('.fla'),ap=f==='tira'&&rs===undefined;cl(F_,'ve',ap);
   if(ap){const[x,y,a]=GF(s);tr(F_,`translate(${x}rem,${y-2*a}rem) rotate(${(G.apunta(v,now)*34).toFixed(1)}deg) scale(${a.toFixed(3)})`)}
-  if(f==='rueda'||f==='fin'){const t=f==='fin'?9:Math.max(0,d-.12),T=1.55,k=lim(t/T),q_=1-(1-k)*(1-k),ex=Math.abs(m.u)-TINO[m.li],uf=m.den?0:Math.sign(m.u)*(.62+Math.min(1.7,ex*3.1)),fin=m.den?.86:.97;if(f==='rueda'&&una('to'+m.ti))suena('tic',420,.5);
+  if(f==='rueda'||f==='fin'){const t=f==='fin'?9:Math.max(0,d-.12),T=1.55,k=lim(t/T),q_=1-(1-k)*(1-k),ex=Math.abs(m.u)-TINO[m.li],uf=m.den?0:Math.sign(m.u)*(.62+Math.min(1.7,ex*3.1)),fin=m.den?.86:.97;if(f==='rueda'&&una('to'+m.ti))suena('foro','golpe',1);
    s=s+(fin-s)*q_;u=(m.den?Math.sin(q_*Math.PI)*m.u*.55:uf*Math.pow(q_,1.5));g=q_*1400;if(m.den&&k>=1){e=Math.max(0,1-(t-T)/.22);s+=.004*(1-e)}
-   if(f==='rueda'&&t>T&&una('ca'+m.ti))m.den?fiesta(3):suena('mal2')}if(f==='fin'&&!m.g&&una('pi'))suena('foro','pierde',.8)
+   if(f==='rueda'&&t>T&&una('ca'+m.ti))m.den?suena('foro','hoyo',1):suena('mal2');if(f==='rueda'&&m.den&&t>T+.4&&una('cb'+m.ti))fiesta(3)}if(f==='fin'&&!m.g&&una('pi'))suena('foro','pierde',.8)
   const[x,y,a]=GF(s,u),B=q('.bol');tr(B,`translate(${x.toFixed(2)}rem,${(y-2.1*a+(1-e)*2).toFixed(2)}rem) scale(${(a*e).toFixed(3)}) rotate(${g.toFixed(0)}deg)`);tr(q('.bso'),`translate(${(x+.6).toFixed(2)}rem,${(y-.3).toFixed(2)}rem) scale(${(a*e).toFixed(3)})`);
   const D=q('.gol'),h=f==='revisa'&&rev>tope?`<b>${m.li}</b>${m.li===1?'seguido':'seguidos'}`:f==='tira'?`Tiro<b>${m.ti+1} de 2</b>`:f==='rueda'&&d>1.8&&!m.den&&m.ti<2?'¡Casi!<b>Queda un tiro</b>':'';if(h)pon(D,h);cl(D,'ve',h)};
  /* ---- La Ruleta ---- */
@@ -100,7 +102,7 @@ const Salas=(()=>{
    if(co>.12){g.save();g.translate(W/2,H/2+R*Math.sin(a));g.scale(1,co);g.fillStyle=n===100?'#1d1456':'#fff';g.font=`900 ${n===100?96:88}px Montserrat`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,0,5);g.restore()}
    const s=1-co;if(s>.004){g.fillStyle=`rgba(5,3,25,${Math.min(.93,s*1.25)})`;g.fillRect(W/2-an-1,y1-1,an*2+2,y2-y1+3)}}
   const z=g.createLinearGradient(0,H/2-122,0,H/2+74);z.addColorStop(0,'rgba(255,255,255,0)');z.addColorStop(.45,'rgba(255,255,255,.16)');z.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=z;g.fillRect(8,H/2-122,W-16,196)}
- M.rul=()=>{const f=m.f,T=JT.gira-.5;let p=m.idx;if(f==='gira'){const tot=m.vu*20+((m.de-m.idx)%20+20)%20,u=lim((d-.25)/T),e=u<.08?u*u*6.1:0,s=1-Math.pow(1-u,3.1);p=m.de-tot*s;const z=Math.floor(p+.5);if(on.ru!==z){on.ru=z;if(u>0&&u<1)suena('tic',820,.3)}if(u>=1)p=m.idx}rueda(p);
+ M.rul=()=>{const f=m.f,T=JT.gira-.5;let p=m.idx;if(f==='gira'){const tot=m.vu*20+((m.de-m.idx)%20+20)%20,u=lim((d-.25)/T),e=u<.08?u*u*6.1:0,s=1-Math.pow(1-u,3.1);p=m.de-tot*s;const z=Math.floor(p+.5);if(on.ru!==z){on.ru=z;if(u>0&&u<1)suena('foro','aleta',.45)}if(u>=1)p=m.idx}rueda(p);
   const act=G.turno(v)||(f==='gira'?m.ord[m.i]:''),lle=f!=='gira'||d>JT.gira-.2,val=p2=>{const a=m.ti[p2]||[];return lle||p2!==act?a:a.slice(0,-1)};
   if(f==='gira'&&lle&&una('ll')){const t=G.tot100(m.ti[act]);t===100?fiesta(2):suena('foro',t>100?'mal':'sel',.8)}if(f==='fin'&&d>.3&&una('gw'))fiesta(1)
   pon(q('.lru'),`${m.des?'<h3>Desempate</h3>':''}`+m.ord.map(p2=>{const a=val(p2),t=G.tot100(a);return`<div class="${act===p2?'act':''} ${t>100?'pa':''} ${f==='fin'&&m.w===p2?'ga':''}"><i class="mo" style="${mo(p2)}"></i><p><b>${N(p2)}</b><span>${a.length?a.join(' + '):act===p2?'Le toca':'Espera'}</span></p><u>${a.length?(t>100?'Se pasó':t):''}</u></div>`}).join(''));
@@ -148,6 +150,8 @@ const Salas=(()=>{
   fo.style.visibility=ca.style.visibility=lu.style.visibility=esta?'':'hidden';if(esta)foquitos(t,m&&m.f==='fin'&&(m.g||m.w)&&d<7);
   if(esta&&esta===k){const l=k+'|'+(m.p||'')+'|'+v.r+(Array.isArray(m.fi)?m.fi:'');if(llave!==l){llave=l;for(const z in on)delete on[z];pon(ca,A[k]())}M[k]()}
   const R=r.querySelector('.regla'),ex=esta&&esta===k&&m.f==='exp';if(ex)pon(R,`<b>${JN[k]}</b>${JR[k]}`);R.classList.toggle('ve',!!ex&&ce<.3);
+  /* El locutor dice el nombre del juego cuando aparece su cartel */
+  if(ex&&ce<.3&&d<3.6)una('vo','foro','v-'+k,1);
   return tapa}
  return{inicia,pinta,letrero:()=>m&&esta===cual(v)?letrero():null,cual,carga:()=>{Object.keys(IMG).forEach(k=>{carga(url(k));traeF(k)});carga(`foro/tiempo-luz.webp?v=${V}`)},get esta(){return esta},tem}
 })();
