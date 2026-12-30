@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8"><title>Un celular de muestra</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../../">
-<link rel="stylesheet" href="estilo.css?v=24"></head><body>
+<link rel="stylesheet" href="estilo.css?v=25"></head><body>
 <!-- Página de taller: la página real del celular con una base de mentira. ?u=quién (org dirige, p0 a p5 juegan, x entra) &m=momento &d=segundos &h=hoja &c=lo que se toca (selectores separados por ;) -->
 <main id="app"></main><div id="hoja" hidden></div><div id="aviso" role="status"></div><p id="red" hidden></p>
-<script src="datos.js?v=24"></script><script src="juegos.js?v=24"></script><script src="productos.js?v=24"></script><script src="taller/pagina/momentos.js?v=24"></script>
+<script src="datos.js?v=25"></script><script src="juegos.js?v=25"></script><script src="productos.js?v=25"></script><script src="taller/pagina/momentos.js?v=25"></script>
 <script>
 {const q=new URLSearchParams(location.search),U=q.get('u')||'org',K=q.get('m')||'',T0=1.8e12;let B=null,oye=()=>{};
 const E={ // momentos de antes y después de los juegos
@@ -19,5 +19,5 @@ if(U!=='x')location.hash='ABCD';else{mem.j='';location.hash=''}
 abreBase=async()=>({uid:()=>U,now:()=>T0,online:()=>true,sigue(j,cb){oye=()=>cb(j?JSON.parse(JSON.stringify(B)):null);if(j)setTimeout(oye,1)},lee:async()=>B,update:async(j,u)=>{for(const k in u){const p=k.split('/');let o=B;for(const z of p.slice(0,-1))o=o[z]??={};if(u[k]===null)delete o[p.at(-1)];else o[p.at(-1)]=u[k]}setTimeout(oye,1)}});
 addEventListener('load',()=>setTimeout(async()=>{const L=(q.get('h')?[`[data-hoja="menu"]`,...(q.get('h')==='menu'?[]:[`#hoja [data-hoja="${q.get('h')}"]`])]:[]).concat((q.get('c')||'').split(';').filter(Boolean));for(const s of L){document.querySelector(s)?.click();await new Promise(r=>setTimeout(r,150))}},700))}
 </script>
-<script src="mesa.js?v=24"></script><script src="guion.js?v=24"></script><script src="qr.js?v=24"></script><script src="app.js?v=24"></script>
+<script src="mesa.js?v=25"></script><script src="guion.js?v=25"></script><script src="qr.js?v=25"></script><script src="app.js?v=25"></script>
 </body></html>
