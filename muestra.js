@@ -1,5 +1,5 @@
 /* Muestra del foro con un producto: telón cerrado, producto y precio. No usa la base de datos */
-import{creaForo}from'./foro3d.js?v=16';
+import{creaForo}from'./foro3d.js?v=17';
 const $=i=>document.getElementById(i),P=window.PRODUCTOS[0],q=new URLSearchParams(location.search),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],[an,me]=P.mes.split('-');
 const pesos=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0}),s01=x=>{x=Math.min(1,Math.max(0,x));return x*x*x*(x*(x*6-15)+10)};
@@ -7,8 +7,8 @@ let F,paso=0,t0=0,t1=null,t2=null,S=null,suena=true,gx=0,gy=0,ox=0,oy=0,agarra=n
 const ahora=()=>performance.now()/1000,barra=x=>$('ba').style.transform=`scaleX(${x})`;
 function mide(){const w=innerWidth,h=innerHeight;F.tamano(w,h,Math.min(dpr,Math.sqrt(3.4e6/(w*h))),w<h?Math.min(230,h*.27):0)}
 /* Aparatos sin 3D: las mismas tres tomas, ya dibujadas */
-async function plano(){const c=$('f3'),d=document.createElement('div');d.id='f3';d.className='plano';c.replaceWith(d);const I={};let v='',z=-1,o='h';const pon=()=>{const k=o+z;if(k===v)return;v=k;const i=I[k]??=Object.assign(new Image(),{alt:'',src:`foro/plano-${k}.webp?v=16`});(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>v===k&&d.replaceChildren(i))};
- const t=new Image();t.src='foro/plano-h0.webp?v=16';await t.decode();return{pone(){},calienta(){},tamano(w,h){o=w<h?'v':'h';if(z>=0)pon()},pinta(s){z=s.precio>1?2:s.telon>.5?1:0;pon()}}}
+async function plano(){const c=$('f3'),d=document.createElement('div');d.id='f3';d.className='plano';c.replaceWith(d);const I={};let v='',z=-1,o='h';const pon=()=>{const k=o+z;if(k===v)return;v=k;const i=I[k]??=Object.assign(new Image(),{alt:'',src:`foro/plano-${k}.webp?v=17`});(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>v===k&&d.replaceChildren(i))};
+ const t=new Image();t.src='foro/plano-h0.webp?v=17';await t.decode();return{pone(){},calienta(){},tamano(w,h){o=w<h?'v':'h';if(z>=0)pon()},pinta(s){z=s.precio>1?2:s.telon>.5?1:0;pon()}}}
 /* Sonido: nace con el primer toque, como lo piden los celulares */
 function audio(){if(S)return S.ac.state==='suspended'&&S.ac.resume();const A=window.AudioContext||window.webkitAudioContext;if(!A)return;S=hazSonido(new A());S.volumen(suena?1:0);S.foroTrae()}
 const da=(k,t,en,f)=>{if(t>=en&&!hechos.has(k)){hechos.add(k);if(t<en+1)S&&f()}};
@@ -33,8 +33,8 @@ function cuadro(){
 let ut=0,lentos=0,n=0;function mideFluidez(t){const d=t-ut;ut=t;if(!F.R||d>.3||ahora()-t0<3)return;n++;if(d>.027)lentos++;if(n>=70){if(lentos>38&&dpr>.75){dpr=Math.max(.75,dpr*.8);mide()}n=lentos=0}}
 (async()=>{
  try{
-  barra(.2);const img=new Image();img.src=P.foto+'?v=16';
-  const [f]=await Promise.all([creaForo($('f3'),{ver:'16',sencillo:Math.min(innerWidth,innerHeight)<500}).catch(e=>{console.warn('sin 3D:',e?.message||e);return plano()}).then(f=>(barra(.7),f)),img.decode(),...['700','900'].map(w=>document.fonts.load(w+' 40px Montserrat','$¿'))]);
+  barra(.2);const img=new Image();img.src=P.foto+'?v=17';
+  const [f]=await Promise.all([creaForo($('f3'),{ver:'17',sencillo:Math.min(innerWidth,innerHeight)<500}).catch(e=>{console.warn('sin 3D:',e?.message||e);return plano()}).then(f=>(barra(.7),f)),img.decode(),...['700','900'].map(w=>document.fonts.load(w+' 40px Montserrat','$¿'))]);
   F=f;dpr=Math.min(2,devicePixelRatio||1);F.pone({...P,precio:pesos(P.precio),tienda:'en '+P.tienda,mes:MES[me-1]+' de '+an},img);$('f-n').textContent=P.nombre;$('f-d').textContent=P.det;mide();
   F.pinta({luz:1,telon:1,cerca:1,etiqueta:5,precio:3,brillo:.5},0);await F.calienta();barra(1);
   t0=ahora();const v=q.get('ver');if(v){t0-=9;t1=ahora()-9;paso=1;if(v==='precio'){t2=ahora()-9;paso=2}if(v==='foro'){t1=null;paso=0}}

@@ -15,7 +15,7 @@ const JR={
 const RUEDA=[100,15,80,35,60,20,40,75,55,95,50,85,30,65,10,45,70,25,90,5],CASILLAS=[100,500,1000,0,10000,0,1000,500,100],FILAS=12;
 const JT={abre:2.3,paso:.42,tablero:1.1,cae:6.4,gira:7.4,rev:2.2,auto:6.4,fila:.95,rueda:2.7};
 /* El Hoyo Ganador: qué tan cerca se tira según los aciertos seguidos y qué tan derecho hay que pegarle */
-const LINEA=[.02,.10,.23,.36,.49,.62],TINO=[.11,.16,.22,.29,.38,.49];
+const LINEA=[.02,.10,.23,.36,.49,.62],TINO=[.08,.12,.17,.24,.33,.45];
 const G=(()=>{
  const alea=()=>azar(1e6)/1e6,revuelve=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  const sinP=q=>{const o={};for(const k of['id','nombre','det','foto','cm','base','eje','tipo','m3'])if(q[k]!==undefined)o[k]=q[k];return o};

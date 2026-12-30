@@ -126,7 +126,7 @@ const Salas=(()=>{
   if(m.k==='plinko')return m.g?[`Plinko<b>¡${g} ganó ${pesos(m.va)}!</b>`,'gana']:['Plinko<b>Esta vez, nada</b>','mal'];
   if(m.k==='tiempo')return m.g?[`${m.g>1?'¡Los dos premios! ':'Se lleva '+esc(m.it[0].nombre)}<b>¡Ganó ${pesos(m.va)}!</b>`,'gana']:['Se acabó el tiempo<b>¡Casi!</b>','mal'];
   if(m.k==='reloj')return m.g>3?[`¡Los cuatro!<b>¡Ganó ${pesos(m.va)}!</b>`,'gana']:m.va?[`Se acabó el tiempo. Tuvo ${m.g} bien<b>Se lleva ${pesos(m.va)}</b>`,'gana']:['Se acabó el tiempo<b>¡Casi!</b>','mal'];
-  return m.g?[`Se lleva ${esc(m.pz.nombre)}<b>¡Ganó ${pesos(m.pzp)}!</b>`,'gana']:[`${m.k==='montana'?'Se cayó de la montaña. El premio costaba':m.k==='zona'?'El precio quedó afuera. Costaba':m.k==='golf'?'La bolita no entró. El auto costaba':'El precio era'} ${pesos(m.pzp)}<b>¡Casi!</b>`,'mal']}
+  return m.g?[`${{auto:'¡Se lleva el auto!',viaje:'¡Se va de viaje!'}[m.pz.tipo]||'Se lleva '+esc(m.pz.nombre)}<b>¡Ganó ${pesos(m.pzp)}!</b>`,'gana']:[`${m.k==='montana'?'Se cayó de la montaña. El premio costaba':m.k==='zona'?'El precio quedó afuera. Costaba':m.k==='golf'?'La bolita no entró. El auto costaba':'El precio era'} ${pesos(m.pzp)}<b>¡Casi!</b>`,'mal']}
  /* Devuelve si el escenario tapa por completo el foro */
  function pinta(S_,v_,d_,now_){S=S_;v=v_;m=v.m;d=d_;now=now_;const t=performance.now()/1000,k=cual(v);if(k)carga(url(k));
   if(!nace){nace=1;arma(k)}
