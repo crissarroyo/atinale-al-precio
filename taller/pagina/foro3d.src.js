@@ -142,7 +142,7 @@ export function creaPlano(caja,{base='foro/',ver='1'}={}){
  const toma=n=>IM[n]??=Object.assign(new Image(),{alt:'',src:`${base}tele-${n}.webp?v=${ver}`}),mide=(e,a,b,w,h)=>{e.style.left=Math.min(a[0],b[0])+'px';e.style.top=Math.min(a[1],b[1])+'px';e.style.width=Math.abs(b[0]-a[0])+'px';e.style.height=Math.abs(b[1]-a[1])+'px'};
  return{XA,ZA,plano:1,donde,calienta(){},pantalla:(i,o)=>pantalla(pant[i],o),pone(o,img){P={...o,r:img.width/img.height};pr.src=img.src},
   tamano(w,h){Q.ancho=w;Q.alto=h},
-  pinta(s){const cl=s.cerca>.5?s.a||'cerca':s.de||'general',ab=s.telon>.5?1:0,n=cl+(cl==='lobby'||cl==='sube'?0:ab);if(n!==z){z=n;const i=toma(n);i.decode().then(()=>z===n&&fondo.replaceChildren(i),()=>{delete IM[n];setTimeout(()=>{if(z===n)z=''},1500)})}
+  pinta(s){const cl=s.cerca>.5?s.a||'cerca':s.de||'general',ab=s.telon>.5?1:0,n=cl+(cl==='lobby'||cl==='sube'?'':ab);if(n!==z){z=n;const i=toma(n);i.decode().then(()=>z===n&&fondo.replaceChildren(i),()=>{delete IM[n];setTimeout(()=>{if(z===n)z=''},1500)})}
    camara(cl===(s.a||'cerca')?1:0,0,0,0,s.de,s.a,cl==='lobby'?s.lado:0);
    pr.hidden=!(ab&&P);if(!pr.hidden){let h=alturaDe(P.cm),w=h*P.r;if(w>2.1){h*=2.1/w;w=2.1}const x=-((P.eje??.5)-.5)*w;mide(pr,donde(x-w/2,1.24+h,-1.55),donde(x+w/2,1.24,-1.55))}
    et.hidden=!(ab&&s.etiqueta>0);if(!et.hidden){const y=s.alza||0;mide(et,donde(.72,3.43+y,-.4),donde(2.34,1.81+y,-.4));const v=s.precio>1;et.className='pl-e'+(v?' ve':'');et.textContent=v?P.precio:'?';et.style.fontSize=parseFloat(et.style.width)*(v?.25:.6)+'px'}
