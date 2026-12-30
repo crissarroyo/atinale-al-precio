@@ -93,7 +93,7 @@ const elSig=v=>{const L=libres(v);if(!L.length)return null;let p=L.find(q=>q.id=
 const vePantalla=n=>'$'+(n?Number(n).toLocaleString('en-US'):'');
 /* Teclado para escribir un precio. p: de quién es */
 const teclado=(v,p,mia)=>{const n=tec.n;return`<div class="tag"><small>${mia?'Tu precio':'Precio de '+esc(Q.nom(S,v,p))}</small><b class="${n?'':'va'}">${n?vePantalla(n):'$0'}</b></div><div class="tecl" role="group" aria-label="Teclado">${[1,2,3,4,5,6,7,8,9,'x',0,'ok'].map(k=>k==='x'?'<button class="bo" data-k="x" aria-label="Borrar">⌫</button>':k==='ok'?`<button class="ok" data-k="ok" ${!+n||ocup?'disabled':''}>Enviar</button>`:`<button data-k="${k}">${k}</button>`).join('')}</div>`};
-const producto=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=7" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
+const producto=(p,ex='')=>`<div class="prod"><img src="${p.foto}?v=8" alt=""><div><b>${esc(p.nombre)}</b><span>${esc(p.det)}</span>${ex}</div></div>`;
 function partida(){
  const v=Q.j(S),J0=rol==='org',A=mando()&&rol!=='part',e=v.e,x=v.x,P=Q.pres(S),d=v.t?Math.max(0,(now()-v.t)/1000):99,Y=yo(),en=Q.en(v),mio=en.includes(Y),N=p=>esc(Q.nom(S,v,p)),R=e==='prod'?Q.resp(S,v):{},c0=Q.cfg(S);
  if(!$('ju'))app.innerHTML=`${cab()}<div id="ju-p"></div><div id="ju"><div id="ju-r"></div><div id="ju-x"></div><div id="ju-t"></div><div id="ju-a" class="acc"></div><div id="ju-o"></div></div>`;
@@ -110,7 +110,7 @@ function partida(){
  let c='',t='',a='',o='';
  const pasaron=v.fu.length?`<section class="caja"><h2>Ya pasaron al foro</h2><ul class="res">${v.fu.map(f=>`<li>${monito(Q.mono(S,v,f.p))}<span>${N(f.p)}<small>${esc(f.q||'')}</small></span><b>${pesos(f.v)}</b></li>`).join('')}</ul></section>`:'';
  const reel=()=>{const r=Q.reel(v.lis,v.a[v.i],d);return`<p class="turno"><small>¿Quién sube?</small><b>${N(r.p)}</b></p>`},dicho=()=>{const p=v.a[v.i];return d<tar?`<p class="turno"><small>Sube al atril</small><b>${N(p)}</b></p>`:p===Y&&!A?`<p class="turno ya"><small>¡Te toca!</small><b>Pasa al atril ${v.i+1}</b></p>`:`<p class="dice"><b>${N(p)}</b> sube al atril ${v.i+1}</p>`};
- const escribe=(p,mia)=>{const k=x+'|'+p,y=R[p];if(tec.k!==k)tec={o:tec.o,k,n:'',ed:false,p};return y&&!tec.ed?`<div class="tag ya"><small>${mia?'Mandaste':N(p)+' dijo'}</small><b>${pesos(y[0])}</b></div><button class="sec" data-ac="edita">Cambiar el precio</button>`:`${v.tope?`<p class="dice">Todos se pasaron. Tiene que ser <b>menos de ${pesos(v.tope)}</b></p>`:''}${teclado(v,p,mia)}`};
+ const escribe=(p,mia)=>{const k=x+'|'+p,y=R[p];if(tec.k!==k)tec={o:tec.o,k,n:'',ed:false,p};return y&&!tec.ed?`<div class="tag ya"><small>${mia?'Mandaste':N(p)+' dijo'}</small><b>${pesos(y[0])}</b></div><button class="sec" data-ac="edita">Cambiar el precio</button>`:`${v.tope?`<p class="dice">Tiene que ser <b>menos de ${pesos(v.tope)}</b></p>`:''}${teclado(v,p,mia)}`};
  const cierre=()=>{const w=N(v.w),yop=v.w===Y,q=v.o[v.w][0],pr=v.pr.precio;return d<TMP.gira+.9?`<p class="dice">El precio es…</p>`:`<div class="tag pre"><small>${esc(v.pr.tienda)}, ${fecha(v.pr.mes)}</small><b>${pesos(pr)}</b></div>${d<TMP.gana-1?'':`<p class="turno ya"><small>${q===pr?'¡Precio exacto!':yop?`Dijiste ${pesos(q)}`:`Dijo ${pesos(q)}`}</small><b>${yop?'¡Pasas al foro!':w+' pasa al foro'}</b></p>`}`};
  if(A){
   const prods=precios(),juego_=mio&&P!==Y,F=Q.faltan(S,v),lib=Q.libre(v),n=e==='gana'?en.filter(p=>p!==v.w).length:en.length;
