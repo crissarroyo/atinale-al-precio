@@ -1,14 +1,18 @@
 <!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Serie de vistas</title>
-<style>html,body{margin:0;overflow:hidden}#g{position:absolute;inset:0}#g div{position:absolute;overflow:hidden}#g img{position:absolute;display:block}#n{position:absolute;right:0;bottom:0;font:bold 14px monospace;color:#000;background:#fff;padding:1px 3px}</style>
+<style>html,body{margin:0;overflow:hidden;background:#000}#g{position:absolute;inset:0}#g>div{position:absolute;inset:0;background:#000}#g>div>div{position:absolute;overflow:hidden;isolation:isolate;background:#000}#g img{position:absolute;display:block;max-width:none}#n{position:absolute;right:0;bottom:0;font:bold 12px monospace;color:#fff;z-index:9999}</style>
+<svg width="0" height="0" style="position:absolute" color-interpolation-filters="sRGB"><filter id="f0" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1"/></filter><filter id="f1" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 1"/></filter><filter id="f2" x="0" y="0" width="1" height="1"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1"/></filter></svg>
 <div id="g" aria-hidden="true"></div><div id="n" aria-hidden="true"></div>
 <script>
-/* Pasa las vistas de un auto por hojas, para fotografiarlas a tamaño real.
-   #auto/ancho/columnas/filas/fondo/total/segundos/subir/desde   fondo: uno o varios con guion, como 000-fff; subir: cuántos pixeles se recorre la imagen hacia arriba; segundos 0 = hoja fija */
-(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),[a,w,c,f,b,t,s,y,d]=location.hash.slice(1).split('/'),W=+w,C=+c,R=+f,T=+t,g=document.getElementById('g'),n=document.getElementById('n');
-document.body.style.background='#fff';const im=[];let ok=0;
-for(let i=1;i<=T;i++){const m=new Image();m.alt='';m.referrerPolicy='no-referrer';const u=F[a].replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{c}',String(i).padStart(3,'0')).replace('{w}',W).replace('{h}',W/2);
- let r=0;m.onload=()=>{ok++;n.textContent=ok+'/'+T;if(ok==T)va()};m.onerror=()=>{if(r++<4)setTimeout(()=>{m.src=u+'&r='+r},900*r);else{n.textContent='falta '+i}};m.src=u;im.push(m)}
-let h=+(d||0);const H=Math.ceil(T/(C*R));let z=0;const B=b.split('-');
-function pinta(){g.innerHTML='';const tw=1920/C,th=992/R;for(let k=0;k<C*R;k++){const m=im[h*C*R+k];if(!m)break;const q=document.createElement('div');q.style.cssText=`left:${k%C*tw}px;top:${Math.floor(k/C)*th}px;width:${tw}px;height:${th}px`;const mh=W*m.naturalHeight/m.naturalWidth;m.style.cssText=`width:${W}px;left:${Math.round((tw-W)/2)}px;top:${Math.round((th-mh)/2-(+y||0))}px`;q.append(m);g.append(q)}document.body.style.background='#'+B[z];n.textContent=a+' '+h+' '+B[z]}
-function va(){pinta();document.title='listo';if(+s)setInterval(()=>{z=(z+1)%B.length;if(!z)h=(h+1)%H;pinta()},s*1000)}})();
+/* Pasa las vistas de un auto por hojas para fotografiarlas a tamaño real y con su transparencia exacta.
+   De cada tres vistas salen tres cuadros sobre negro y un cuarto con las tres transparencias en rojo, verde y azul.
+   #auto/ancho/columnas/filas/vistas(1-36)/segundos/subir/hoja   segundos 0 = hoja fija */
+(async()=>{const F=await(await fetch('fuentes.json?'+Date.now())).json(),[a,w,c,f,v,s,y,d]=location.hash.slice(1).split('/'),W=+w,C=+c,R=+f,g=document.getElementById('g'),n=document.getElementById('n');
+const L=[];v.split(',').forEach(q=>{const[x,z]=q.split('-').map(Number);for(let i=x;i<=(z||x);i++)L.push(i)});
+let ok=0;const dir=i=>F[a].replace('{n}',String(i).padStart(2,'0')).replace('{i}',i).replace('{c}',String(i).padStart(3,'0')).replace('{w}',W).replace('{h}',W/2);
+const im={};await Promise.all(L.map(i=>new Promise(r=>{const m=new Image();m.referrerPolicy='no-referrer';m.alt='';let k=0;m.onload=()=>{ok++;n.textContent=ok+'/'+L.length;r()};m.onerror=()=>{if(k++<5)setTimeout(()=>{m.src=dir(i)+'&r='+k},800*k);else n.textContent='falta '+i};m.src=dir(i);im[i]=m})));
+const q=[];for(let i=0;i<L.length;i+=3){const t=L.slice(i,i+3);t.forEach(x=>q.push([x]));q.push(t.map((x,k)=>[x,k]))}
+const tw=innerWidth/C,th=innerHeight/R,H=Math.ceil(q.length/(C*R)),hojas=[],E=[];
+const pon=(b,i,k)=>{const m=im[i].cloneNode(),mh=W*im[i].naturalHeight/im[i].naturalWidth;m.style.cssText=`width:${W}px;left:${Math.round((tw-W)/2)}px;top:${Math.round((th-mh)/2-(+y||0))}px`+(k==null?'':`;filter:url(#f${k});mix-blend-mode:plus-lighter`);b.append(m);E.push(m.decode())};
+for(let h=0;h<H;h++){const o=document.createElement('div');for(let k=0;k<C*R;k++){const t=q[h*C*R+k];if(!t)break;const b=document.createElement('div');b.style.cssText=`left:${k%C*tw}px;top:${Math.floor(k/C)*th}px;width:${tw}px;height:${th}px`;t.length==1&&typeof t[0]=='number'?pon(b,t[0]):t.forEach(([x,z])=>pon(b,x,z));o.append(b)}g.append(o);hojas.push(o)}
+await Promise.all(E);let h=+(d||0);const va=()=>{hojas.forEach((o,k)=>o.style.zIndex=k==h?2:1);n.textContent=a+' '+h};va();document.title='listo';if(+s)setInterval(()=>{h=(h+1)%H;va()},s*1000)})();
 </script></html>
