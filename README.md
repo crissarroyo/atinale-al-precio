@@ -54,6 +54,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
   - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.
   - `juegos.py` dibuja en Blender los escenarios de los juegos, la ruleta y el Gran Paquete (`foro/sala-*.webp`).
   - `pagina/salas.html` enseña cada momento de esos escenarios con personas inventadas, para revisarlos sin jugar una partida.
+  - `pagina/celulares.html` hace lo mismo con lo que se ve en los celulares.
   - `pagina/foro3d.src.js` es el código del escenario antes de empaquetarse (three.js 0.188 y esbuild).
 
 ## El lobby y los atriles
