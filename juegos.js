@@ -13,7 +13,7 @@ const JR={
  rul:'Una o dos vueltas para acercarse a 100 sin pasarse. Si sumas 100 exactos, te llevas mil pesos.',
  paq:'Cada finalista le pone precio a un paquete. Gana quien se acerque más sin pasarse. Si fallas por mil pesos o menos, te llevas los dos.'};
 const RUEDA=[100,15,80,35,60,20,40,75,55,95,50,85,30,65,10,45,70,25,90,5],CASILLAS=[100,500,1000,0,10000,0,1000,500,100],FILAS=12;
-const JT={abre:2.3,paso:.42,tablero:1.1,cae:6.4,gira:7.4,rev:2.2,auto:7.6,fila:.95,rueda:2.7};
+const JT={abre:2.3,paso:.42,tablero:1.1,cae:6.4,gira:7.4,rev:2.2,auto:8.2,fila:.95,rueda:2.7};
 /* El Hoyo Ganador: qué tan cerca se tira según los aciertos seguidos y qué tan derecho hay que pegarle */
 const LINEA=[.02,.10,.23,.36,.49,.62],TINO=[.08,.12,.17,.24,.33,.45];
 const G=(()=>{
