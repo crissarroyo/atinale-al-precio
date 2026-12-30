@@ -32,7 +32,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - Cada uno lleva su tamaño aproximado, para que un refrigerador no salga igual de grande que una botella.
 - Los viajes no se recortan: van en la pantalla grande del foro. En vez de fotos llevan postales propias, hechas en 3D. El precio publicado es por persona; en el juego van dos.
 - Los autos son modelos 3D de diseño propio, sin marca. Su precio es el de lista de un auto real de esa categoría, y la presentación dice cuál.
-- Las fotos de Chedraui ya vienen con fondo blanco. En una prueba, una foto recortada en WebP con transparencia pesó 25 KB; la orilla sale un poco mordida y hay que afinarla.
+- Las fotos de Chedraui ya vienen con fondo blanco. Se toman a 1096 píxeles y se recortan reconociendo el objeto, no por color; las que el programa no entiende se corrigen a mano.
 - La tele y quien presenta cargan los precios. El celular de los participantes no, para que nadie los vea antes.
 - Cada cierto tiempo se revisan los precios en la misma tienda. Las fotos se quedan y los cambios se aprueban antes de publicarse.
 
@@ -58,7 +58,8 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `productos.js`: la lista de productos. Son 100: 88 de Chedraui con su precio normal de diciembre de 2026, cinco autos y siete viajes. `liga` dice de dónde salió cada precio.
 - `foro/auto-*.bin.gz`: los autos en 3D. Cada uno se baja solo cuando va a salir. En un aparato sin 3D sale su foto.
 - `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
-  - `recorta.py` quita el fondo de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
+  - `recorta.py` quitaba el fondo (método anterior) de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
+  - `recorte/` es el recorte actual de las 88 fotos: `seg.py` reconoce el objeto, `arregla.py` guarda las correcciones a mano, `final.py` afina la orilla, `hoja.py` las enseña en fondo oscuro, rojo y claro, y `exporta.py` las deja listas con su apoyo en el pedestal.
   - `fotos.py` agranda y enfoca las fotos ya recortadas, y empareja su luz.
   - `logo.py` dibuja el logo: el signo de pesos con volumen, el letrero (`foro/logo.webp`), el ícono y las monedas que giran.
   - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.

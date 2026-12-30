@@ -2,6 +2,8 @@
    Un juego es un renglón de la base: juegos/CÓDIGO. Las reglas (database.rules.json) revisan otra vez quién puede hacer cada cosa.
    juego/s guarda el estado completo en texto; juego/x avanza de uno en uno, así que un toque repetido nunca cumple dos pasos */
 const pesos=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0});
+/* Lo que ya salió se queda guardado en el aparato de quien dirige: así la siguiente noche empieza con artículos que no se han visto */
+const vio=u=>{u=u.slice(-140);LS.set('vistos',u);return u};
 /* Segundos desde que se confirma un paso. La tele y los celulares usan los mismos */
 const TMP={sorteo:3.7,llama:.9,sube:1.5,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2,cierra:1};
 const ATRILES=4,RONDAS=6,LARGO=18,VIDA=3*864e5,TOPE=9999999;
@@ -55,9 +57,9 @@ const W=(S,k,d={})=>{
   const nueva=!v.e||v.e==='fin',b=nueva?{r:1,fu:[],a:[],n:{},g:codigo(8),tot:{},js:[],rl:[]}:{r:E?v.r+1:v.r,fu:v.fu,a:v.a,n:v.n},a=Array.from({length:ATRILES},(_,i)=>b.a[i]||null);
   if(E&&a.includes(v.w))a[a.indexOf(v.w)]=null;const i=a.indexOf(null);if(i<0)return null;a[i]=d.p;
   const n={};for(const p of[...a.filter(Boolean),...b.fu.map(f=>f.p)])n[p]=[Q.nom(S,v,p),Q.mono(S,v,p)];
-  return pon({e:'sube',...b,a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null})}
+  return pon({e:'sube',...b,...(nueva&&!v.u.length?{u:LS.get('vistos')||[]}:{}),a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null})}
  if(k==='baja'&&v.e==='sube'){const a=[...v.a];if(!a[d.i])return null;a[d.i]=null;return pon({a,i:null,az:0,lis:null})}
- if(k==='prod'&&(v.e==='sube'||Q.entre(v))){const E=Q.entre(v);const{id,nombre,det,foto,cm,base,eje}=d.p,a=E&&!Q.mismos(S,v)?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:E?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:[...v.u.filter(q=>q!==id),id].slice(-60),i:null,lis:null,m:null})}
+ if(k==='prod'&&(v.e==='sube'||Q.entre(v))){const E=Q.entre(v);const{id,nombre,det,foto,cm,base,eje}=d.p,a=E&&!Q.mismos(S,v)?v.a.map(p=>p===v.w?null:p):v.a;if(!a.filter(Boolean).length)return null;return pon({e:'prod',a,r:E?v.r+1:v.r,p:{id,nombre,det,foto,cm,base,eje},vu:1,tope:null,min:null,o:{},w:null,pr:null,u:vio([...v.u.filter(q=>q!==id),id]),i:null,lis:null,m:null})}
  if(k==='salta'&&v.e==='prod')return pon({e:'sube',p:null,vu:0,tope:null,i:null});
  if(k==='ofre'&&v.e==='prod'){const o=Q.resp(S,v);return Object.keys(o).length?pon({e:'ofre',o}):null}
  if(k==='ver'&&v.e==='ofre'){ /* gana el más cercano sin pasarse; si empatan, quien lo mandó primero */
@@ -67,7 +69,7 @@ const W=(S,k,d={})=>{
   return pon({e:'gana',w:w[0],pr:{precio:p.precio,tienda:p.tienda,mes:p.mes},tot:{...v.tot,[w[0]]:(v.tot[w[0]]||0)+p.precio+(w[1][0]===p.precio?1000:0)},fu:[...v.fu.filter(z=>z.p!==w[0]||(z.r<=3)!==(v.r<=3)),f]},{['hist/'+Date.now().toString(36)+codigo(2)]:JSON.stringify({g:v.g,...f}).slice(0,1000)})}
  if(k==='otra'&&v.e==='pasados')return pon({e:'prod',vu:(v.vu||1)+1,tope:v.min,min:null,o:{}});
  /* Lo que se juega en el foro: d.m es como queda; d.tot, lo que lleva ganado cada quien */
- if(k==='mesa'&&v.e==='gana'||k==='rul'&&v.e==='j'&&Q.entre(v)||k==='paq'&&v.e==='rul'&&Q.entre(v))return d.m?pon({e:k==='mesa'?'j':k,m:d.m,js:k==='mesa'?[...v.js,d.m.k].slice(-12):v.js,p:null,pr:null,o:{},u:[...v.u.filter(q=>!d.usa?.includes(q)),...(d.usa||[])].slice(-140)}):null;
+ if(k==='mesa'&&v.e==='gana'||k==='rul'&&v.e==='j'&&Q.entre(v)||k==='paq'&&v.e==='rul'&&Q.entre(v))return d.m?pon({e:k==='mesa'?'j':k,m:d.m,js:k==='mesa'?[...v.js,d.m.k].slice(-12):v.js,p:null,pr:null,o:{},u:vio([...v.u.filter(q=>!d.usa?.includes(q)),...(d.usa||[])])}):null;
  if(k==='m'&&v.m&&v.m.f!=='fin'&&d.m)return pon({m:d.m,...(d.tot?{tot:d.tot}:{}),...(d.rl?{rl:d.rl}:{})});
  if(k==='fin'&&(v.e==='sube'||Q.entre(v)||v.e==='paq'&&v.m?.f==='fin'))return pon({e:'fin',gp:v.e==='paq'?v.m.w:'',m:null});
  if(k==='cero')return{'juego/x':x+1,'juego/t':TS,'juego/s':JSON.stringify({e:'',u:v.u}),resp:null};
