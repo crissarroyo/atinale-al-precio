@@ -50,7 +50,7 @@ const G=(()=>{
   if(k==='reloj'){for(let t=0;t<40;t++){L=uno(q=>q.precio>=300&&q.precio<16000,4);if(!L)return null;const o=L.map(q=>q.precio).sort((a,c)=>a-c);if(o.every((x,i)=>!i||x>o[i-1]*1.12)||t>25){let as;do as=revuelve([0,1,2,3]);while(as.every((e,i)=>o[e]===L[i].precio));return{...b,it:L.map(sinP),et:revuelve(o),as,ac:null,in:0}}
     u=[...u,L[azar(4)].id]}return null}
   if(k==='zona'){z=azar(4)===0&&uno(auto_)||uno(q=>q.precio>=1500&&!auto_(q));if(!z)return null;const pr=z[0].precio,an=bonito(pr*.13),es=an*5,m=an/10,lo=Math.max(m,Math.round((pr-es*(.42+.42*alea()))/m)*m);return{...b,f:'pres',pz:sinP(z[0]),lo,es,an,dur:24}}
-  if(k==='golf'){z=uno(auto_);if(!z)return null;for(let t=0,X=u;t<40;t++){L=escoge(P,X,5,super_);if(L.length<5)return null;const o=L.map(q=>q.precio).sort((a,c)=>a-c);if(o.every((x,i)=>!i||x>o[i-1]*1.09)||t>30&&new Set(o).size===5)return{...b,f:'pres',pz:sinP(z[0]),it:L.map(sinP),li:0,ti:0};X=[...X,L[azar(5)].id]}return null}
+  if(k==='golf'){z=uno(auto_);if(!z)return null;for(let t=0,X=u;t<40;t++){L=escoge(P,X,5,super_);if(L.length<5)return null;const o=L.map(q=>q.precio).sort((a,c)=>a-c);if(o.every((x,i)=>!i||x>o[i-1]*1.09)||t>30&&new Set(o).size===5){while(L.every((p,i)=>p.precio===o[i]))L=revuelve(L);return{...b,f:'pres',pz:sinP(z[0]),it:L.map(sinP),li:0,ti:0}};X=[...X,L[azar(5)].id]}return null}
   if(k==='melon'){z=premio();if(!z)return null;const o=revuelve([z[0].precio,falso(z[0].precio)]);return{...b,f:'pres',pz:sinP(z[0]),op:{m:o[0],s:o[1]}}}
   return null}
  const usa=m=>[...(m.it||[]),m.pz,...(m.pq||[]).flat()].filter(Boolean).map(q=>q.id);
