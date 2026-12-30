@@ -13,7 +13,7 @@ const Escena=(()=>{
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
  /* Lo que se ve en la mesa de juegos: solo el premio sale en el foro; lo demás, en su propio escenario */
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=25'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=26'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
  const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.12:-.4),[3.0,4.05,2.1][r]??3,r]};

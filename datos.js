@@ -79,7 +79,7 @@ const LS=guarda(()=>localStorage,'atinale-'),SS=guarda(()=>sessionStorage,'atina
 /* Base de datos (Firebase Realtime Database). Se entra sin cuenta: cada aparato recibe su propia clave anónima */
 async function abreBase(conf){
  const v='https://www.gstatic.com/firebasejs/12.7.0/',[A,U,D]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js'),import(v+'firebase-database.js')]);
- const app=A.initializeApp(conf),au=U.getAuth(app),db=D.getDatabase(app),r=j=>D.ref(db,'juegos/'+j);let off=0,net=false,deja=null,vez=0;
+ const app=A.initializeApp(conf,window.OTRO),au=U.getAuth(app),db=D.getDatabase(app),r=j=>D.ref(db,'juegos/'+j);let off=0,net=false,deja=null,vez=0;
  D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>off=s.val()||0);D.onValue(D.ref(db,'.info/connected'),s=>net=!!s.val());
  await au.authStateReady();if(!au.currentUser)await U.signInAnonymously(au);
  return{uid:()=>au.currentUser?.uid,now:()=>Date.now()+off,online:()=>net,
