@@ -49,6 +49,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `index.html`: los celulares. Se entra a jugar o a dirigir.
 - `bot.html?n=4#CÓDIGO`: mete de 1 a 4 bots al lobby de una partida, para probar sin gente o para completar los atriles. Contestan solos en todos los juegos mientras esa página siga abierta. `bots.js` es lo que piensan: parten del precio de la tienda y le ponen un error al azar.
 - `premios.html`: la presentación de cada auto y cada viaje, para verlas sin jugar. No usa la base.
+- `sonidos.html`: los anuncios y los efectos, para oírlos uno por uno. No usa la base.
 
 ## El foro
 
