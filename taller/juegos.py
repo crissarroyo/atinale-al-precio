@@ -200,6 +200,47 @@ def paquete():
     for x,z,r,c in((-6.1,2.05,2.35,'turq'),(0,2.75,2.45,'rosa'),(6.1,2.05,2.35,'naranja')):pedestal(x,z,r,c,y=.4)
     letrero('EL GRAN PAQUETE',0,9.75,8.6,1.2,.92,'rosa')
 
+def golf():
+    """Rampa de mini golf: s va de 0 (enfrente) a 1 (atrás) y u es el ancho. En la página: y=-.6+5.4*s, z=1.35+3.7*s"""
+    fondo('#12a150','#0fb9b4')
+    P=lambda u,s:(u,-.6+5.4*s,1.35+3.7*s)
+    def capa(n,m,U,S0,S1,al=.012,g=.0,k=1):   # franja pegada a la rampa
+        v=[];f=[];K=24
+        for i in range(K+1):
+            t=S0+(S1-S0)*i/K
+            for u in U:x,y,z=P(u,t);v.append((x,y-al*.6,z+al))
+        for i in range(K):f.append((2*i,2*i+1,2*i+3,2*i+2))
+        me=bpy.data.meshes.new(n);me.from_pydata(v,[],f);o=bpy.data.objects.new(n,me);S.collection.objects.link(o);return reg(o,n,m)
+    W=2.75
+    pa=mat('pasto',col='#22b04e',rug=.95);t=pa.node_tree;b=t.nodes['Principled BSDF'];n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=60;u=t.nodes.new('ShaderNodeBump');u.inputs['Strength'].default_value=.5;t.links.new(n.outputs[0],u.inputs['Height']);t.links.new(u.outputs[0],b.inputs['Normal'])
+    # cuerpo de la rampa
+    v=[];f=[(0,1,3,2),(0,2,6,4),(1,5,7,3),(0,4,5,1)]
+    for q in(0,1):
+        for u in(-W-.32,W+.32):x,y,z=P(u,q);v.append((x,y,z-.02))
+    for q in(0,1):
+        for u in(-W-.32,W+.32):x,y,z=P(u,q);v.append((x,y,1.0))
+    v=[v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7]];me=bpy.data.meshes.new('ra');me.from_pydata(v,[],f);o=bpy.data.objects.new('ra',me);S.collection.objects.link(o);reg(o,'ra',mat('violeta',rug=.4))
+    for i in range(12):capa('c%d'%i,pa if i%2 else mat('pasto2',col='#2fc45f',rug=.95),(-W,W),i/12,(i+1)/12,.004)
+    for i,s in enumerate((.10,.23,.36,.49,.62)):capa('l%d'%i,mat('blanco',rug=.5),(-W,W),s-.008,s+.008,.02)
+    # barandal redondo y bolitas
+    for sg in(-1,1):
+        A,B=Vector(P(sg*(W+.17),-.02)),Vector(P(sg*(W+.17),1.02));cu=bpy.data.curves.new('ba','CURVE');cu.dimensions='3D';cu.bevel_depth=.19;cu.bevel_resolution=6;cu.use_fill_caps=True;q=cu.splines.new('POLY');q.points.add(1);q.points[0].co=(*A,1);q.points[1].co=(*B,1);o=bpy.data.objects.new('ba',cu);S.collection.objects.link(o);reg(malla(o),'ba%d'%sg,mat('blanco',rug=.3))
+        for i in range(15):p=A+(B-A)*(i+.5)/15;FOCOS.append((p.x,p.y-.10,p.z+.17,.06,'ba',i))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.34,segments=32,ring_count=16,location=A);reg(C.object,'bo%d'%sg,mat('rosa',rug=.3));bpy.ops.object.shade_smooth()
+    A,B=P(-W-.17,1.01),P(W+.17,1.01);cu=bpy.data.curves.new('bt','CURVE');cu.dimensions='3D';cu.bevel_depth=.19;q=cu.splines.new('POLY');q.points.add(1);q.points[0].co=(*A,1);q.points[1].co=(*B,1);o=bpy.data.objects.new('bt',cu);S.collection.objects.link(o);reg(malla(o),'bt',mat('blanco',rug=.3))
+    x,y,z=P(0,0);placa('fr',[caja(0,1.12,2*W+.72,.56,.1)],mat('rosa',rug=.35),g=.16,bis=.04,pos=(0,-.68,0));bul(caja(0,1.12,2*W+.5,.34,.1),.32,-.80,.05,'fr')
+    # hoyo y bandera
+    x,y,z=P(0,.86);an=math.atan2(3.7,5.4)
+    for r,c,al in((.46,'blanco',.012),(.37,'negro',.022)):bpy.ops.mesh.primitive_circle_add(vertices=64,radius=r,fill_type='NGON',location=(x,y-al*.6,z+al),rotation=(an,0,0));reg(C.object,'h'+c,mat(c,rug=.7))
+    bpy.ops.mesh.primitive_cylinder_add(radius=.05,depth=2.3,location=(x,y+.12,z+1.15));reg(C.object,'asta',mat('blanco',rug=.3))
+    placa('ban',[red([(.04,0),(1.35,-.42),(.04,-.86)],.05)],mat('rosa',rug=.45),g=.05,bis=.015,pos=(x,y+.12,z+2.28))
+    # tablero para los cinco artículos y tarima del premio
+    placa('t0',[caja(-2.85,8.72,12.9,3.4,.4)],mat('tinta'),g=.3,bis=.06,pos=(0,.4,0));placa('t1',[caja(-2.85,8.72,12.5,3.0,.3)],mat('noche2',col='#2a1a86',rug=.6),g=.1,bis=.03,pos=(0,.22,0));bul(caja(-2.85,8.72,12.7,3.2,.35),.36,.14,.05,'ta')
+    pedestal(6.55,3.05,2.35,'naranja',y=.6)
+    placa('n0',[caja(6.75,9.55,5.4,1.9,.35)],mat('tinta'),g=.22,bis=.05,pos=(0,-.2,0));placa('n1',[caja(6.75,9.55,5.0,1.5,.25)],mat('blanco'),g=.16,bis=.035,pos=(0,-.35,0))
+    for i,(s,dz) in enumerate((('EL HOYO',.34),('GANADOR',-.36))):letra('nn%d'%i,s,mat('l_'+('verde','rosa')[i],col=('#0d8a44',COL['rosa'])[i],rug=.7),.74,g=.18,bis=.02,pos=(6.75,-.5,9.55+dz),esp=1.03)
+    bul(caja(6.75,9.55,5.2,1.7,.3),.3,-.32,.05,'nb')
+
 def telon():
     nx,nz=700,10;v=[];f=[]
     for i in range(nx+1):

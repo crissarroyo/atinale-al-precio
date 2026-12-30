@@ -10,12 +10,12 @@ Juego de adivinar precios para jugar en grupo y en persona: una pantalla para la
 
 1. **Lobby.** En la tele sale un código QR para entrar a la partida. Es el único QR: no va el del Wi-Fi. Cada quien escribe su nombre y espera ahí.
 2. **Atriles.** Puede entrar mucha gente al lobby, y de ahí suben de una en una, por sorteo o escogidas, hasta completar 4. Aparece un producto y cada una anota en su celular cuánto cree que cuesta. Pasa al foro quien se acerque más sin pasarse. Si las cuatro se pasan, vuelven a anotar.
-3. **Juego de precios.** Quien ganó juega en el foro uno de los seis juegos, al azar. Mientras, otra persona del lobby toma su atril.
+3. **Juego de precios.** Quien ganó juega en el foro uno de los siete juegos, al azar. El del auto sale seguro en las primeras tres rondas. Mientras, otra persona del lobby toma su atril.
 4. **Ruleta.** Después de tres rondas, los tres que pasaron al foro giran una o dos veces para acercarse a 100 sin pasarse. Gana uno.
 5. Se repiten otras tres rondas y otra ruleta.
-6. **Gran Paquete.** Los dos ganadores de la ruleta le ponen precio a un paquete de tres premios cada quien. Gana quien se acerque más sin pasarse. Con $100 de error o menos se lleva también el paquete del otro.
+6. **Gran Paquete.** Los dos ganadores de la ruleta le ponen precio a un paquete de tres premios cada quien. Gana quien se acerque más sin pasarse. Con $1,000 de error o menos se lleva también el paquete del otro.
 
-Los seis juegos: La Montaña Siniestra, Plinko, El Tiempo Es Oro, Contra Reloj, En la Zona Ganadora y Con Melón o con Sandía.
+Los siete juegos: La Montaña Siniestra, Plinko, El Tiempo Es Oro, Contra Reloj, En la Zona Ganadora, Con Melón o con Sandía y El Hoyo Ganador.
 
 **Con celular o con alguien que presente solo.** Con celular, cada quien anota su precio. Si alguien presenta solo, los demás le dicen el precio en voz alta y él los escribe. También se puede mezclar: el presentador agrega a quien no trae celular y anota por esa persona.
 
@@ -26,7 +26,8 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - Unos 100 para empezar, que dan para 3 o 4 partidas sin repetir: 52 de súper, 24 de casa y electrónica, y 24 premios grandes. Cada partida usa 6 en los atriles, unos 15 en los juegos y 6 en el Gran Paquete.
 - Cada uno lleva foto, nombre, presentación, precio, tienda y mes. El precio es el normal, no el de oferta. Al revelarlo salen también la tienda y el mes.
 - Cada uno lleva su tamaño aproximado, para que un refrigerador no salga igual de grande que una botella.
-- Los viajes no se recortan: van como foto en la pantalla grande del foro.
+- Los viajes no se recortan: van en la pantalla grande del foro. En vez de fotos llevan postales propias, hechas en 3D. El precio publicado es por persona; en el juego van dos.
+- Los autos son modelos 3D de diseño propio, sin marca. Su precio es el de lista de un auto real de esa categoría, y la presentación dice cuál.
 - Las fotos de Chedraui ya vienen con fondo blanco. En una prueba, una foto recortada en WebP con transparencia pesó 25 KB; la orilla sale un poco mordida y hay que afinarla.
 - La tele y quien presenta cargan los precios. El celular de los participantes no, para que nadie los vea antes.
 - Cada cierto tiempo se revisan los precios en la misma tienda. Las fotos se quedan y los cambios se aprueban antes de publicarse.
@@ -39,7 +40,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `qr.js`: dibuja códigos QR.
 - `sonido.js` y `sonidos/`: efectos y música de fondo.
 - `fuentes/`: Montserrat 700 y 900.
-- El juego completo: lobby, atriles, los seis juegos del foro, las dos ruletas y el Gran Paquete.
+- El juego completo: lobby, atriles, los siete juegos del foro, las dos ruletas y el Gran Paquete.
 - `tele.html`: la pantalla de la tele. Hace la partida, enseña el QR y dibuja el foro, los atriles y a los participantes. `pantalla.html` es la misma para un Chromecast.
 - `index.html`: los celulares. Se entra como organizador, presentador o participante.
 - `bot.html?n=4#CÓDIGO`: mete de 1 a 4 bots al lobby de una partida, para probar sin gente o para completar los atriles. Contestan solos en todos los juegos mientras esa página siga abierta. `bots.js` es lo que piensan: parten del precio de la tienda y le ponen un error al azar.
@@ -49,11 +50,14 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 
 - `foro3d.js`: el escenario, el telón, el producto, la etiqueta del precio y los papelitos. Se usa con `creaForo(lienzo)`, luego `pone(producto, imagen)`, `tamano(...)` y `pinta(estado, segundos)` en cada cuadro.
 - `foro/`: las figuras y su luz ya calculada. El aparato no calcula luces, solo las muestra. Los `plano-*.webp` son para los aparatos sin 3D.
-- `productos.js`: la lista de productos. Son 88, de Chedraui, con su precio normal de diciembre de 2026.
+- `productos.js`: la lista de productos. Son 100: 88 de Chedraui con su precio normal de diciembre de 2026, cinco autos y siete viajes. `liga` dice de dónde salió cada precio.
+- `foro/auto-*.bin.gz`: los autos en 3D. Cada uno se baja solo cuando va a salir. En un aparato sin 3D sale su foto.
 - `taller/`: con qué se hizo. Solo se usa si cambia el foro o entra un producto nuevo; la página no lo carga.
   - `recorta.py` quita el fondo de una foto y afina la orilla. En `taller/productos/` va lo que se marcó a mano, como las partes de vidrio.
   - `foro.py` arma el foro en Blender y calcula su luz; `luz.py` y `mundo.py` la pasan a imágenes ligeras.
   - `juegos.py` dibuja en Blender los escenarios de los juegos, la ruleta y el Gran Paquete (`foro/sala-*.webp`).
+  - `autos/` esculpe los autos: `modelos.py` los describe, `esculpe.py` los forma, `exporta.py` los aligera para la página y `foto.py` hace su foto. `viajes.py` dibuja las postales.
+  - `pagina/autos.src.js` es la presentación de autos y viajes en el foro.
   - `pagina/salas.html` enseña cada momento de esos escenarios con personas inventadas, para revisarlos sin jugar una partida.
   - `pagina/celulares.html` hace lo mismo con lo que se ve en los celulares.
   - `pagina/foro3d.src.js` es el código del escenario antes de empaquetarse (three.js 0.188 y esbuild).
@@ -74,10 +78,11 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `juegos.js`: las reglas. `G.arma` escoge los artículos de cada juego, `G.boton` dice qué botón le toca a quien dirige, `G.sigue` lo cumple y `G.auto` avanza solo cuando contesta quien juega o se acaba el tiempo. Todo lo que cambia en un juego vive en `m`, dentro de `juego/s`.
 - `mesa.js`: lo que se ve en los celulares durante los juegos. `salas.js` y `salas.css`: lo que se ve en la tele. Cada escenario es una imagen de 1920 x 1080 y encima se mueven fotos, precios, monitos, la ficha y la rueda, así que se ven igual en un aparato sin 3D.
 - El aparato que dirige revisa las respuestas, porque es el único que conoce los precios. Si se cierra a media partida, el juego espera a que regrese.
-- Qué artículo sale depende de su precio: menos de $260 cuenta como súper, de $260 a $4,000 es cosa de la casa y de $2,700 para arriba puede ser premio grande. Primero salen los que no han salido y luego los que salieron hace más tiempo.
+- Qué artículo sale depende de su precio: menos de $260 cuenta como súper, de $260 a $4,000 es cosa de la casa y de $2,700 para arriba puede ser premio grande. Un auto sale siempre en El Hoyo Ganador, uno en cada paquete y de vez en cuando en los otros juegos con premio grande. Primero salen los que no han salido y luego los que salieron hace más tiempo.
 - **La Montaña Siniestra.** Tres artículos del súper. Un peso de diferencia es un paso; aguanta 25.
 - **Plinko.** Una ficha de regalo y hasta cuatro más por atinarle a cuatro precios. Las casillas dan 100, 500, 1,000, 0 y 10,000 al centro.
 - **El Tiempo Es Oro.** Dos premios y 60 segundos.
+- **El Hoyo Ganador.** Se ordenan cinco artículos del súper, del más barato al más caro. Los aciertos seguidos acercan la bolita, y hay dos tiros para meterla y ganar el auto. `LINEA` y `TINO` dicen desde dónde se tira y qué tan derecho hay que pegarle.
 - **Contra Reloj.** Cuatro precios revueltos y 45 segundos. Al final se lleva los que quedaron bien.
 - **En la Zona Ganadora.** Una sola oportunidad; la ventana tarda 24 segundos en subir. El celular manda la altura según el reloj de la base, para que la señal lenta no perjudique a nadie.
 - **Con Melón o con Sandía.** Un premio y dos precios.

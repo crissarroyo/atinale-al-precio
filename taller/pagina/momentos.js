@@ -4,6 +4,8 @@ const base=(e,m,x={})=>({e,m,r:3,a:['p0','p1','p2','p3'],n:{},fu:[{p:'p0',r:1},{
 const pr=q=>P.find(p=>p.id===q.id).precio;
 /* Avanza el juego contestando r[momento] hasta llegar al momento f */
 function hasta(v,f,R){for(let i=0;i<60&&v.m.f!==f;i++){v.t=0;const q=G.pide(v,99),c=R[v.m.f],r=typeof c==='function'?c(v.m):c;S.resp=q&&r!==undefined?{[G.turno(v)]:{x:v.x,v:r}}:{};const u=G.auto(S,v,P,99000)||G.sigue(S,v,P,99000);if(!u)break;v={...v,...u,x:v.x+1}}S.resp={};return v}
+/* Casi todo en orden: cambia los dos últimos */
+const orden=m=>{const o=[0,1,2,3,4].sort((a,b)=>pr(m.it[a])-pr(m.it[b]));[o[3],o[4]]=[o[4],o[3]];return o.join('')};
 const D={d:.5},M={
  'montana juega':()=>[hasta(base('j',G.arma('montana','p3',P,[])),'juega',{}),9],
  'montana sube':()=>[hasta(base('j',G.arma('montana','p3',P,[])),'sube',{juega:m=>pr(m.it[0])+9}),3.2],
@@ -20,6 +22,11 @@ const D={d:.5},M={
  'zona fin':()=>[hasta(base('j',G.arma('zona','p5',P,[])),'fin',{sube:500}),3],
  'melon elige':()=>[hasta(base('j',G.arma('melon','p0',P,[])),'elige',{}),3],
  'melon fin':()=>[hasta(base('j',G.arma('melon','p0',P,[])),'fin',{elige:'m'}),3],
+ 'golf ordena':()=>[hasta(base('j',G.arma('golf','p2',P,[])),'ordena',{}),3],
+ 'golf revisa':()=>[hasta(base('j',G.arma('golf','p2',P,[])),'revisa',{ordena:orden}),6],
+ 'golf tira':()=>[hasta(base('j',G.arma('golf','p2',P,[])),'tira',{ordena:orden}),2.3],
+ 'golf rueda':()=>[hasta(base('j',G.arma('golf','p2',P,[])),'rueda',{ordena:orden,tira:900}),1.1],
+ 'golf fin':()=>[hasta(base('j',G.arma('golf','p2',P,[])),'fin',{ordena:orden,tira:50}),3],
  'exp':()=>[base('j',G.arma('reloj','p4',P,[])),3],
  'rul gira':()=>[base('rul',{...G.armaRuleta(base('rul')),f:'gira',de:0,idx:7,vu:2,ti:{p0:[75]},i:0}),6.2],
  'rul otra':()=>[base('rul',{...G.armaRuleta(base('rul')),f:'otra',idx:7,i:1,ti:{p0:[75],p3:[40]}}),3],

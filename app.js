@@ -92,7 +92,8 @@ const libres=v=>G.atril(window.PRODUCTOS||[],v.u);
 /* Para los atriles salen cosas de la casa; los premios grandes se guardan para el foro */
 const elSig=v=>{const L=libres(v);if(!L.length)return null;let p=L.find(q=>q.id===sig);if(!p){p=L[azar(L.length)];sig=p.id}return p};
 /* El juego que sigue en el foro: también al azar, sin repetir */
-const elJuego=v=>{const q=G.quedan(v);if(!q.includes(sigJ))sigJ=q[azar(q.length)];return sigJ};
+/* Al azar, pero el del auto seguro sale en las primeras tres rondas */
+const elJuego=v=>{const q=G.quedan(v);if(!q.includes(sigJ)||elJuego.r!==v.r)sigJ=v.r===3&&q.includes('golf')?'golf':q[azar(q.length)];elJuego.r=v.r;return sigJ};
 const vePantalla=n=>'$'+(n?Number(n).toLocaleString('en-US'):'');
 /* Teclado para escribir un precio. p: de quién es */
 const teclado=(v,p,mia)=>{const n=tec.n;return`<div class="tag"><small>${mia?'Tu precio':'Precio de '+esc(Q.nom(S,v,p))}</small><b class="${n?'':'va'}">${n?vePantalla(n):'$0'}</b></div><div class="tecl" role="group" aria-label="Teclado">${[1,2,3,4,5,6,7,8,9,'x',0,'ok'].map(k=>k==='x'?'<button class="bo" data-k="x" aria-label="Borrar">⌫</button>':k==='ok'?`<button class="ok" data-k="ok" ${!+n||ocup?'disabled':''}>Enviar</button>`:`<button data-k="${k}">${k}</button>`).join('')}</div>`};
