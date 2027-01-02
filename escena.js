@@ -13,7 +13,7 @@ const Escena=(()=>{
  /* Un sonido o golpe que pasa una sola vez en su segundo */
  const da=(k,d,en,...s)=>{if(d>=en&&!hechos.has(k)){hechos.add(k);if(d<en+1)suena(...s)}};
  /* Lo que se ve en la mesa de juegos: solo el premio sale en el foro; lo demás, en su propio escenario */
- const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=53'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
+ const foto=p=>{if(!p||puesto===p.foto+p.precio)return;if(p.tipo==='auto'&&!F.hayAuto(p.m3)){if(foto.b!==p.m3){foto.b=p.m3;F.traeAuto(p.m3).catch(()=>{setTimeout(()=>foto.b='',1500)})}return}const i=img[p.foto]??=Object.assign(new Image(),{src:p.foto+'?v=54'});if(!i.complete||!i.naturalWidth){i.onload=()=>{puesto=''};return}puesto=p.foto+p.precio;F.pone({...p,precio:p.precio?pesos(p.precio):'$ ? ? ?',tienda:p.tienda?'en '+p.tienda:'',mes:fecha(p.mes)},i)};
 
  /* Lugares: frente al telón mientras entran, de espaldas como público mientras se llama, a los lados cuando sale el producto */
  const fila=(i,n)=>{const c=8,r=i/c|0,q=Math.min(c,n-r*c);return[(i%c-(q-1)/2)*1.05+(r%2?.2:-.2),[3.0,4.05,2.1][r]??3,r]};
@@ -41,7 +41,7 @@ const Escena=(()=>{
   const vi=new Set(),out=[];
   for(const o of L){vi.add(o.p);let q=gente.get(o.p);
    if(o.fijo){gente.set(o.p,{x:o.x,y:o.y,z:o.z,g:o.g,e:o.e,v:0,ph:suerte(o.p),meta:1,mx:o.x,mz:o.z});out.push({k:o.p,a:o.a,x:o.x,y:o.y,z:o.z,e:o.e,giro:o.g,ap:0,la:0,n:o.n,fase:o.fase,pier:o.pier,braz:o.braz});continue}
-   if(!q){q={x:o.x,y:o.y+(o.lejos||!on||dt===0?0:3.4),z:o.z,g:o.g,e:o.e,v:0,ph:suerte(o.p)};gente.set(o.p,q);if(!o.lejos&&on&&!v.e)suena('foro','poco',.5)}
+   if(!q){q={x:o.x,y:o.y+(o.lejos||!on||dt===0?0:3.4),z:o.z,g:o.g,e:o.e,v:0,ph:suerte(o.p)};gente.set(o.p,q);if(!o.lejos&&on&&!v.e)suena('foro','llega',.5)}
    if(q.meta!==undefined&&(q.mx!==o.x||q.mz!==o.z)&&o.arco&&q.y<9&&Math.hypot(o.x-q.x,o.z-q.z)>1.2)q.arco={t:0,x:q.x,y:q.y,z:q.z,e:q.e,g:q.g,h:o.arco};q.meta=1;q.mx=o.x;q.mz=o.z;
    let ap=0,la=0,y=0;
    if(q.arco){const c=q.arco;c.t=Math.min(1,c.t+dt/1.15);const k=c.t<.14?0:(c.t-.14)/.86,s=k*k*(3-2*k);ap=c.t<.14?.24*Math.sin(c.t/.14*Math.PI):0;q.x=mez(c.x,o.x,s);q.z=mez(c.z,o.z,s);q.y=mez(c.y,o.y,s)+c.h*4*k*(1-k);q.e=mez(c.e,o.e,s);q.g=mez(c.g,o.g,s);if(c.t>=1){q.arco=null;q.cae=0;suena('foro','sel',.7)}}

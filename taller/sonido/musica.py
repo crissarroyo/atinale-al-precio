@@ -214,10 +214,14 @@ def pierde():   # trombón que baja, sin crueldad
     for z,d,k in[(0,.45,62),(.6,.45,61),(1.2,.45,60),(1.8,1.7,58)]:p.n('tro',z,d,k,.9);p.n('fag',z,d,k-12,.85)
     for i in range(8):p.n('tro',2.0+i*.17,.1,58-(i%2),.5)
     p.n('piz',3.6,.3,46,.9);bat(p,3.6,'bom',.7);return p,4.6
+def llega():   # alguien entra al lobby: cuatro notas que suben y un toque de metales. Solo usa notas que van con las dos músicas de la sala
+    p=Pista(150,5);p.ins('glk',9,.8,.62);p.ins('vib',11,1.,.4);p.ins('piz',45,.9,.5);p.ins('trp',56,.5,.58);p.ins('met',61,.5,.45);p.ins('bat','bat',.55,.5)
+    for i,k in enumerate([74,79,81,86]):p.n('vib',i*.22,.5,k,.9);p.n('glk',i*.22,.5,k+12,.75);p.n('piz',i*.22,.2,k-12,.8)
+    p.ac_('met',.88,.5,[67,74,79],.85);p.n('trp',.88,.5,86,.85);p.n('glk',1.1,.9,103,.6);bat(p,.88,'splash',.5);bat(p,.88,'pand',.7);return p,2.2
 if __name__=='__main__':
     np.random.seed(1);T={'sala':lambda:sala(),'sala2':lambda:sala(4,-3,116,'ACBABCAA'),'atriles':atriles,'juego':juego,'ruleta':ruleta,'paquete':final}
-    for n in CUAL or [*T,'premio','mayor','gana','corte','pierde']:
+    for n in CUAL or [*T,'premio','mayor','gana','corte','pierde','llega']:
         if n in T:p,L=T[n]();guarda(n,maestro(con_eco(p.graba(L),True,seg=.9,mez=.13),-17),True)
         elif n=='corte':guarda(n,maestro(corte(),-19),False)
         else:
-            p,L={'premio':premio,'mayor':lambda:premio(True),'gana':gana,'pierde':pierde}[n]();x=con_eco(p.graba(L,False,1.),False,seg=1.5,mez=.2);k=int(.9*SR);x[-k:]*=np.linspace(1,0,k)[:,None]**1.5;guarda(n,maestro(x,-14),False,128)
+            p,L={'premio':premio,'mayor':lambda:premio(True),'gana':gana,'pierde':pierde,'llega':llega}[n]();x=con_eco(p.graba(L,False,1.),False,seg=.7 if n=='llega' else 1.5,mez=.12 if n=='llega' else .2);x=x[:int(1.5*SR)] if n=='llega' else x;k=int((.6 if n=='llega' else .9)*SR);x[-k:]*=np.linspace(1,0,k)[:,None]**1.5;guarda(n,maestro(x,-14),False,128)
