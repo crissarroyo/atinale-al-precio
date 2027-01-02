@@ -11,9 +11,11 @@ Juego de adivinar precios para jugar en grupo y en persona: una pantalla para la
 1. **Lobby.** En la tele primero sale quién va a dirigir y, en cuanto alguien toma el control, el QR para que entren los demás. Cada quien escribe su nombre, escoge personaje y espera ahí.
 2. **Atriles.** Puede entrar mucha gente al lobby, y de ahí suben de una en una, por sorteo o escogidas, hasta completar 4. Si son menos de 4 personas, juegan las que haya. Aparece un producto y cada una anota en su celular cuánto cree que cuesta. Pasa al foro quien se acerque más sin pasarse. Si las cuatro se pasan, vuelven a anotar.
 3. **Juego de precios.** Quien ganó juega en el foro uno de los siete juegos, al azar. El del auto sale seguro en las primeras tres rondas. Cuando termina, otra persona del lobby toma su atril; si no queda nadie esperando, sigue la misma. Así los atriles siempre están llenos.
-4. **Ruleta.** Después de tres rondas, los tres que pasaron al foro giran una o dos veces para acercarse a 100 sin pasarse. Gana uno.
+4. **Ruleta.** Después de tres rondas, los tres que pasaron al foro giran una o dos veces para acercarse a 100 sin pasarse. Cada quien acomoda la rueda en su celular y la lanza con el dedo: mientras más fuerte, más vueltas da. Gana uno.
 5. Se repiten otras tres rondas y otra ruleta.
 6. **Gran Paquete.** Los dos ganadores de la ruleta le ponen precio a un paquete de tres premios cada quien. Gana quien se acerque más sin pasarse. Con $1,000 de error o menos se lleva también el paquete del otro.
+
+**Bonos por atinarle al peso** (`BONO` en `datos.js`): $10,000 en el atril, $100,000 por sumar 100 exactos en la ruleta y $100,000 en el Gran Paquete. Se suman a lo ganado y salen aparte en la lista. Los centavos no cuentan.
 
 Los siete juegos: La Montaña Siniestra, Plinko, El Tiempo Es Oro, Contra Reloj, En la Zona Ganadora, Con Melón o con Sandía y El Hoyo Ganador.
 
@@ -81,6 +83,7 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - `fiesta.js`: papelitos y monedas. Nivel 1 para un premio chico, 2 para uno grande y 3 para el mayor.
 - `monitos.src.js` (en `taller/pagina/`) dibuja a los participantes: 10 personajes por 10 colores de playera, según el avatar de 0 a 99. `foro/monitos.webp` trae los mismos cien para los celulares.
 - Los pasos: lobby, `sube` (una persona a la vez al primer atril libre), `prod` (el producto y los precios), `ofre` (se enseñan los precios), `gana` o `pasados`, `j` (el juego del foro), `rul` (la ruleta), `paq` (el Gran Paquete) y `fin`.
+- Una de cada doce veces que alguien baja a su atril se tropieza en la escalera (`tz`) y sigue su camino.
 - Si dos personas dicen lo mismo, gana quien lo mandó primero. Si todos se pasan, vuelven a escribir por debajo del precio más bajo que dijeron. Quien pasa al foro deja libre su atril, y `Q.faltan` dice quién puede ocuparlo.
 - Quien dirige puede escribir el precio de cualquiera, agregar a quien no trae celular, bajar a alguien de su atril y cambiar el producto.
 - La clave: la tele hace la partida y se queda como organizador. Quien quiere dirigir escribe `#1234` como nombre en su lugar de `gente`; la tele lo compara con su clave, borra ese renglón y, si coincide, le pasa `org`. Nadie más puede tomarlo, porque las reglas solo dejan cambiar `org` a quien ya lo tiene. `cfg/s` lleva `aqui: 1` cuando se dirige desde la computadora de la tele.
@@ -100,8 +103,8 @@ Van como foto real sin fondo sobre un foro 3D. El foro, los atriles, el telón y
 - **Contra Reloj.** Cuatro precios revueltos y 45 segundos. Al final se lleva los que quedaron bien.
 - **En la Zona Ganadora.** Una sola oportunidad; la ventana tarda 24 segundos en subir. El celular manda la altura según el reloj de la base, para que la señal lenta no perjudique a nadie.
 - **Con Melón o con Sandía.** Un premio y dos precios.
-- **Ruleta.** Cada tres juegos. Gira primero quien lleva menos ganado. Si empatan, un giro más cada quien. Sumar 100 exactos da $1,000.
-- **Gran Paquete.** Escoge primero quien lleva más ganado. Si la misma persona gana las dos ruletas, entra también quien más lleve. Con un solo finalista, gana si no se pasa y queda a menos de 20%.
+- **Ruleta.** Cada tres juegos. Gira primero quien lleva menos ganado. Si empatan, un giro más cada quien. Sumar 100 exactos da $100,000. La respuesta es `p12.3` mientras se acomoda y `g12.3,25` al soltarla (desde dónde y con qué fuerza); `G.giro` dice cómo se ve la rueda en cada instante y `rueda.js` la dibuja y la mueve con el dedo.
+- **Gran Paquete.** Lo que trae cambia de una partida a otra y no se repite la última combinación: auto con dos artículos, viaje con dos artículos, auto y viaje, dos viajes o tres artículos. Los dos paquetes traen siempre lo mismo. Escoge primero quien lleva más ganado. Si la misma persona gana las dos ruletas, entra también quien más lleve. Con un solo finalista, gana si no se pasa y queda a menos de 20%.
 - Quien dirige ve en chiquito la pantalla de quien está jugando (`celu` en `mesa.js`) y las de los cuatro atriles.
 - La partida completa son seis juegos y la corta son tres con una sola ruleta. Atinarle exacto al precio en el atril da $1,000 más.
 

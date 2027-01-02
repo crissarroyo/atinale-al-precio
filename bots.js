@@ -19,7 +19,7 @@ const Bot=(()=>{
    if(v.tope)r=Math.min(r,redondo(v.tope*entre(.7,.94)),Math.ceil(v.tope)-1);const ini=v.vu>1?TMP.otra:TMP.abre;return{r:Math.max(1,r),at:en(ini+3,ini+9)}}
   if(G.turno(v)!==p)return null;const m=v.m,f=m.f;
   if(v.e==='rul'){
-   if(f==='tira')return{r:1,at:en(1.5,3.2)};
+   if(f==='tira')return{r:`g${m.idx},${entre(13,36).toFixed(1)}`,at:en(1.5,3.2)};
    const T=G.tot100(m.ti[p]),B=Math.max(0,...m.ord.slice(0,m.i).map(q=>G.tot100(m.ti[q])).filter(x=>x<=100));return{r:T<B||T<=55||T<70&&uno()<.5?1:0,at:en(1.8,3.6)}}
   if(v.e==='paq'){
    if(f==='ve1')return{r:uno()<.6?'j':'p',at:en(3.5,6)};

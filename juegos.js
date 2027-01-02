@@ -10,8 +10,8 @@ const JR={
  zona:'La ventana sube por los precios. Párala cuando creas que el precio quedó adentro. Solo hay una oportunidad.',
  melon:'Un premio y dos precios. ¿Cuál es el bueno, el del melón o el de la sandía?',
  golf:'Ordena cinco artículos, del más barato al más caro. Mientras más seguidos aciertes, más cerca tiras. Tienes dos tiros para meterla y llevarte el auto.',
- rul:'Una o dos vueltas para acercarse a 100 sin pasarse. Si sumas 100 exactos, te llevas mil pesos.',
- paq:'Cada finalista le pone precio a un paquete. Gana quien se acerque más sin pasarse. Si fallas por mil pesos o menos, te llevas los dos.'};
+ rul:'Una o dos vueltas para acercarse a 100 sin pasarse. Si sumas 100 exactos, te llevas '+pesos(BONO.cien)+'.',
+ paq:'Cada finalista le pone precio a un paquete. Gana quien se acerque más sin pasarse. Si fallas por mil pesos o menos, te llevas los dos. Si le atinas al peso, ganas '+pesos(BONO.paq)+' más.'};
 const RUEDA=[100,15,80,35,60,20,40,75,55,95,50,85,30,65,10,45,70,25,90,5],CASILLAS=[100,500,1000,0,10000,0,1000,500,100],FILAS=12;
 const JT={abre:2.3,paso:.42,tablero:1.1,cae:6.4,gira:7.4,rev:2.2,auto:8.2,fila:.95,rueda:2.7};
 /* El Hoyo Ganador: qué tan cerca se tira según los aciertos seguidos y qué tan derecho hay que pegarle */
@@ -62,7 +62,7 @@ const G=(()=>{
  /* Lo que cambia sin que nadie toque un botón: contestó quien juega o se acabó el tiempo */
  function auto(S,v,P,now){
   const m=v.m;if(!m||m.f==='fin')return null;const r=resp(S,v),d=(now-v.t)/1000,pr=id=>de(P,id);
-  if(v.e==='rul')return ruleta(v,r,d);
+  if(v.e==='rul')return ruleta(S,v,r,now);
   if(v.e==='paq'){if(m.f==='ve1'&&(r==='j'||r==='p')&&d>1){const[a,b]=m.fi;return{m:{...m,f:'of1',du:r==='j'?[a,b]:[b,a]}}}return null}
   if(m.k==='plinko'&&m.f==='tira'&&m.fi>0&&r>=1&&r<=9&&(!m.cae||d>JT.cae-.4)){let c=Math.round(r)-1,x=c,cam='';for(let i=0;i<FILAS;i++){let s=azar(2)?.5:-.5;if(x+s<0||x+s>8){if(i%2||x+s<-.5||x+s>8.5)s=-s}x+=s;cam+=s>0?'1':'0'}const g=CASILLAS[x];return{m:{...m,fi:m.fi-1,cae:{c,cam,b:x,g},tir:[...m.tir,g],gan:m.gan+g}}}
   if(m.k==='tiempo'&&m.f==='juega'){const p=pr(m.it[m.i].id),cierra=gp=>({m:{...m,f:'fin',gp,prs:m.it.map(q=>pr(q.id)),g:gp.length,va:gp.reduce((a,b)=>a+b,0),que:Math.max(0,m.hasta-now)},tot:suma(v,m.p,gp.reduce((a,b)=>a+b,0))});
@@ -77,17 +77,30 @@ const G=(()=>{
 
  /* La ruleta: quien lleva menos ganado gira primero */
  const tot100=a=>(a||[]).reduce((x,y)=>x+y,0);
- function tira(m,p){const i=azar(20);return{...m,f:'gira',de:m.idx,idx:i,vu:2+azar(2),ti:{...m.ti,[p]:[...(m.ti[p]||[]),RUEDA[i]]}}}
+ /* La rueda: quien juega la acomoda y la lanza con el dedo. Su respuesta es «p12.3» mientras la mueve (en qué número va)
+    y «g12.3,25» al soltarla: desde dónde y con cuánta fuerza, en números por segundo; negativa si la lanzó hacia arriba */
+ const FMIN=12,md=x=>((x%20)+20)%20,curva=u=>1-Math.pow(1-Math.min(1,Math.max(0,u)),3.1);
+ /* Mientras más fuerte, más vueltas y más tarda: de una a seis */
+ const lanza=w=>{let a=Math.abs(w);if(a>34)a=34+(a-34)*.25;a=Math.min(38,Math.max(FMIN,a));const tot=1.4516*a/(1-.01452*a);return{dir:w<0?-1:1,tot,T:4.5+.045*tot}};
+ const lee=r=>{if(typeof r!=='string')return null;const[a,b]=r.slice(1).split(',').map(Number);return r[0]==='p'&&Number.isFinite(a)?{p:md(a)}:r[0]==='g'&&Number.isFinite(a)&&Number.isFinite(b)?{p:md(a),w:b}:null};
+ function tira(m,p,r,t0){const q=lee(r),pos=q?q.p:m.idx,L=lanza(q?.w??14+alea()*20);
+  /* ni la rueda de verdad cae dos veces igual: se mueve unos números más o menos */
+  let fin=Math.round(pos-L.dir*(L.tot+(alea()-.5)*(2+L.tot*.06)));while(Math.abs(pos-fin)<20)fin-=L.dir;const tt=Math.abs(pos-fin),i=md(fin);
+  return{...m,f:'gira',de:+pos.toFixed(2),idx:i,dir:L.dir,tt:+tt.toFixed(2),vu:Math.floor(tt/20),T:+(4.5+.045*tt).toFixed(2),t0:q?.w!==undefined&&t0||null,ti:{...m.ti,[p]:[...(m.ti[p]||[]),RUEDA[i]]}}}
+ /* Cómo se ve la rueda en este instante, igual en la tele y en los celulares. p: el número de enfrente; va: está girando; lle: ya se detuvo */
+ function giro(S,v,now){const m=v.m;if(m.f==='gira'){const s=(now-(m.t0||v.t))/1000,T=m.T??JT.gira-.5,tot=m.tt??m.vu*20+md(m.de-m.idx),u=s/T;return{p:u>=1?m.idx:m.de-(m.dir||1)*tot*curva(u),va:u<1,lle:s>T+.3,fin:s>T+1.6}}
+  if(m.f==='tira'){const p=m.ord[m.i],z=S?.resp?.[p],q=z&&z.x===v.x&&lee(z.v);if(q){if(q.w===undefined)return{p:q.p,mano:1};const L=lanza(q.w);return{p:q.p-L.dir*L.tot*curva((now-z.t)/1000/L.T),va:true,ya:1}}}
+  return{p:m.idx,lle:true}}
  function sigueR(v,m){const n=m.ord.length,bien=p=>tot100(m.ti[p])<=100,ult=m.i>=n-1;
   if(!ult){if(!m.des&&m.i===n-2&&m.ord.slice(0,n-1).every(p=>!bien(p)))return finR(v,m,m.ord[n-1],1);return{m:{...m,f:'tira',i:m.i+1}}}
   const V=m.ord.filter(p=>m.des||bien(p));if(!V.length)return finR(v,m,m.ord[n-1]);const b=Math.max(...V.map(p=>tot100(m.ti[p]))),E=V.filter(p=>tot100(m.ti[p])===b);
   if(E.length>1)return{m:{...m,f:'tira',des:(m.des||0)+1,ord:E,i:0,ti:{}}};return finR(v,m,E[0])}
  function finR(v,m,w,solo){const o=[...m.todos].filter(p=>p!==w).sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));return{m:{...m,f:'fin',w,solo:solo||0},rl:[...(v.rl||[]),{w,o}]}}
- function ruleta(v,r,d){
-  const m=v.m,p=m.ord[m.i];if(m.f==='tira'&&r===1)return{m:tira(m,p)};
-  if(m.f==='otra'){if(r===1)return{m:tira(m,p)};if(r===0)return sigueR(v,m)}
-  if(m.f==='gira'&&d>JT.gira+1.1){const t=tot100(m.ti[p]),n=m.ti[p].length,ot=m.ord.slice(0,m.i).map(q=>tot100(m.ti[q])).filter(x=>x<=100),mejor=ot.length?Math.max(...ot):0,ult=m.i===m.ord.length-1;
-   const mil=t===100&&!m.des&&!(m.mil||[]).includes(p),w=mil?{...m,mil:[...(m.mil||[]),p]}:m,x=mil?{tot:suma(v,p,1000)}:{};
+ function ruleta(S,v,r,now){
+  const m=v.m,p=m.ord[m.i];if(m.f==='tira'&&(r===1||lee(r)?.w!==undefined))return{m:tira(m,p,r,S.resp?.[p]?.t)};
+  if(m.f==='otra'){if(r===1)return{m:{...m,f:'tira'}};if(r===0)return sigueR(v,m)}
+  if(m.f==='gira'&&giro(S,v,now).fin){const t=tot100(m.ti[p]),n=m.ti[p].length,ot=m.ord.slice(0,m.i).map(q=>tot100(m.ti[q])).filter(x=>x<=100),mejor=ot.length?Math.max(...ot):0,ult=m.i===m.ord.length-1;
+   const mil=t===100&&!m.des&&!(m.mil||[]).includes(p),w=mil?{...m,mil:[...(m.mil||[]),p]}:m,x=mil?{tot:suma(v,p,BONO.cien),bon:Q.bono(v,p,BONO.cien)}:{};
    if(m.des||n>1||t>=100||ult&&m.ord.length>1&&t>mejor)return{...sigueR(mil?{...v,...x}:v,w),...x};
    if(ult&&m.ord.length>1&&t<mejor)return{m:{...m,f:'tira'}};return{m:{...m,f:'otra'}}}
   return null}
@@ -99,7 +112,12 @@ const G=(()=>{
  /* El Gran Paquete: quienes ganaron las dos ruletas. Si es la misma persona, entra quien más lleve ganado */
  function armaPaquete(v,P){
   const R=v.rl||[],c=[...R.map(q=>q.w),...R.flatMap(q=>q.o)],T=[...new Set([...v.fu.map(f=>f.p),...v.a])].filter(p=>p&&v.n?.[p]).sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0)),fi=[...new Set([...(R.length>1?[...R.map(q=>q.w)]:c),...T])].slice(0,2);
-  fi.sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));const AU=escoge(P,v.u,9,p=>auto_(p)&&conVoz(p)).sort((a,b)=>a.precio-b.precio),pa=AU.slice(1).map((q,i)=>[AU[i],q]).filter(([a,b])=>b.precio<a.precio*1.6),/* un auto por paquete, de precios parecidos */L=[...(pa.length?pa[azar(pa.length)]:AU.slice(0,2)),...escoge(P,v.u,2,p=>p.tipo==='viaje'&&conVoz(p))];L.push(...escoge(P,v.u,6-L.length,p=>grande(p)&&!p.tipo&&conVoz(p),L.map(p=>p.id)));if(L.length<6)return null;
+  fi.sort((a,b)=>(v.tot?.[b]||0)-(v.tot?.[a]||0));/* Qué trae cada paquete cambia de una partida a otra; los dos traen lo mismo, para que sea parejo: [autos, viajes, cuántas veces de cada cien] */
+  const TI=[[1,0,30],[0,1,26],[1,1,20],[0,2,12],[0,0,12]],ul=typeof LS!=='undefined'?LS.get('paq'):null,OP=TI.filter((_,i)=>i!==ul);let n=azar(OP.reduce((a,t)=>a+t[2],0)),T_=OP[0];for(const t of OP){if(n<t[2]){T_=t;break}n-=t[2]}if(typeof LS!=='undefined')LS.set('paq',TI.indexOf(T_));
+  /* dos del mismo tipo y de precios parecidos, uno para cada paquete; primero lo que no ha salido */
+  const par=(c,tope,ya)=>{const E=escoge(P,v.u,9,c,ya),pa=E.flatMap((a,i)=>E.slice(0,i).map(b=>[b,a])).filter(([a,b])=>Math.max(a.precio,b.precio)<Math.min(a.precio,b.precio)*tope);return pa.length?pa[azar(Math.min(4,pa.length))]:E.slice(0,2)},L=[];
+  for(let i=0;i<T_[0];i++)L.push(...par(p=>auto_(p)&&conVoz(p),1.6,L.map(p=>p.id)));for(let i=0;i<T_[1];i++)L.push(...par(p=>p.tipo==='viaje'&&conVoz(p),2.1,L.map(p=>p.id)));
+  L.push(...escoge(P,v.u,6-L.length,p=>grande(p)&&!p.tipo&&conVoz(p),L.map(p=>p.id)));if(L.length<6)return null;
   /* reparte para que los dos paquetes valgan parecido */
   let me=null;for(let i=1;i<6;i++)for(let j=i+1;j<6;j++){const A=[0,i,j];if(['auto','viaje'].some(t=>A.filter(q=>L[q].tipo===t).length*2!==L.filter(q=>q.tipo===t).length))continue;const s=A.reduce((a,q)=>a+L[q].precio,0),t=L.reduce((a,q)=>a+q.precio,0),d=Math.abs(t-2*s);if(!me||d<me[0])me=[d,A]}
   const mas=a=>{const ra=p=>p.tipo==='auto'?2:p.tipo==='viaje'?1:0;/* primero el artículo, luego el viaje, y el auto cierra */return[...a].sort((x,y)=>ra(x)-ra(y)||x.precio-y.precio).map(sinP)};
@@ -136,7 +154,7 @@ const G=(()=>{
    if(f==='of1')return con({of:[r,null],...(L>1?{f:'sale',pk:1,vi:0}:{f:'cierre'})});if(f==='of2')return con({of:[m.of[0],r],f:'cierre'});if(f==='cierre')return con({f:'r1',prs:[pp(0)]});
    const D=i=>m.prs[i]-m.of[i];if(f==='r1'&&L>1)return con({f:'r2',prs:[m.prs[0],pp(1)]});
    let i=-1;if(L<2)i=D(0)>=0&&D(0)<=m.prs[0]*.2?0:-1;else{const V=[0,1].filter(k=>D(k)>=0).sort((a,b)=>D(a)-D(b));if(V.length)i=V[0]}
-   const w=i<0?'':m.du[i],doble=i>=0&&L>1&&D(i)<=1000,va=i<0?0:m.prs[i]+(doble?m.prs[1-i]:0);return{m:{...m,f:'fin',w,g:i,doble,va},...(w?{tot:suma(v,w,va)}:{})}}
+   const w=i<0?'':m.du[i],doble=i>=0&&L>1&&D(i)<=1000,va=i<0?0:m.prs[i]+(doble?m.prs[1-i]:0);const ex=i>=0&&Q.exacto(m.of[i],m.prs[i])?BONO.paq:0;return{m:{...m,f:'fin',w,g:i,doble,va,ex},...(w?{tot:suma(v,w,va+ex)}:{}),...(ex?{bon:Q.bono(v,w,ex)}:{})}}
   if(m.k==='montana'){if(f==='juega'){const p=pr(m.it[m.i]),n=Math.round(Math.abs(r-p)),po=m.pos+n;return con({f:'sube',de:m.pos,pos:Math.min(26,po),cae:po>25,of:[...m.of,r],prs:[...m.prs,p]})}
    if(!m.cae&&m.i<2)return con({f:'juega',i:m.i+1});const p=pr(m.pz);return fin(m.cae?0:1,m.cae?0:p,{pzp:p})}
   if(m.k==='plinko'){if(f==='precios'){const prs=m.it.map(pr),ok=prs.map((p,i)=>m.op[i][+r[i]]===p?1:0);return con({f:'fichas',el:r,prs,ok,fi:1+ok.reduce((a,b)=>a+b,0)})}if(f==='fichas')return con({f:'tira',cae:null});return fin(m.gan>0?1:0,m.gan)}
@@ -147,6 +165,6 @@ const G=(()=>{
  /* Qué sigue al terminar lo que se está jugando. rondas: 3 o 6 */
  const luego=(v,rondas)=>v.e==='gana'?'mesa':v.e==='j'&&v.m.f==='fin'?(v.r%3===0?'rul':'ronda'):v.e==='rul'&&v.m.f==='fin'?(v.r>=rondas?'paq':'ronda'):v.e==='paq'&&v.m.f==='fin'?'fin':'';
  const ORDEN=['montana','plinko','tiempo','reloj','zona','melon','golf'],quedan=v=>{const ya=v.js||[],q=ORDEN.filter(k=>!ya.includes(k));return q.length?q:ORDEN.filter(k=>k!==ya.at(-1))};
- return{sale,voz,turno,resp,pide,arma,usa,auto,boton,sigue,luego,quedan,ORDEN,armaRuleta,armaPaquete,sube,atril,tot100,num,revuelve,falso,escoge,apunta};
+ return{giro,lanza,lee,FMIN,sale,voz,turno,resp,pide,arma,usa,auto,boton,sigue,luego,quedan,ORDEN,armaRuleta,armaPaquete,sube,atril,tot100,num,revuelve,falso,escoge,apunta};
 })();
 if(typeof module!=='undefined')module.exports={G,JN,JR,JT,RUEDA,CASILLAS,FILAS,LINEA,TINO};

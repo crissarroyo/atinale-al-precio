@@ -6,7 +6,9 @@ const pesos=v=>'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:v%
 const vio=u=>{u=u.slice(-140);LS.set('vistos',u);return u};
 /* Segundos desde que se confirma un paso. La tele y los celulares usan los mismos */
 /* sorteo y llama: hasta que se sabe quién es; baja: lo que tarda en bajar las gradas; llega: cuándo ya está en su atril; vuelta: la pausa en los atriles entre un juego y otro */
-const TMP={sorteo:4.4,llama:2.1,baja:3.1,llega:5.7,sube:4.9,vuelta:3.2,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2,cierra:1};
+const TMP={sorteo:4.4,llama:2.1,baja:3.1,llega:5.7,sube:4.9,vuelta:3.2,abre:3.4,otra:1.2,ofre:.8,cada:1.25,gira:2.1,vuelve:5.6,gana:7.2,pasados:1.2,cierra:1,tropieza:1.9};
+/* Lo que se gana aparte por atinarle al peso: en el atril, al sumar 100 en la ruleta y en el Gran Paquete */
+const BONO={atril:10000,cien:100000,paq:100000};
 const ATRILES=4,RONDAS=6,LARGO=18,VIDA=3*864e5,TOPE=9999999;
 const azar=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,TS={'.sv':'timestamp'};
 /* Códigos sin vocales, para que no formen palabras */
@@ -26,7 +28,12 @@ const Q={
  pres:S=>S?.pres&&S.gente?.[S.pres]?S.pres:'',
  cfg(S){let c={};try{c=JSON.parse(S?.cfg?.s||'{}')||{}}catch(e){}return{r:c.r>=1&&c.r<=3?3:RONDAS,aqui:!!c.aqui}},
  /* El paso en el que va. a: quién está en cada atril; n: nombre y monito de los que han subido; fu: los que ya pasaron al foro */
- j(S){const g=S?.juego,t=g?.s||'';if(t!==_s){_s=t;try{_j=JSON.parse(t)}catch(e){_j=null}}const v=_j||{};return{e:'',r:0,a:[],n:{},o:{},fu:[],u:[],tot:{},js:[],rl:[],m:null,...v,x:g?.x||0,t:g?.t||0}},
+ j(S){const g=S?.juego,t=g?.s||'';if(t!==_s){_s=t;try{_j=JSON.parse(t)}catch(e){_j=null}}const v=_j||{};return{e:'',r:0,a:[],n:{},o:{},fu:[],u:[],tot:{},bon:{},js:[],rl:[],m:null,...v,x:g?.x||0,t:g?.t||0}},
+ /* Atinarle al peso: los centavos no cuentan, porque en el celular se escriben precios cerrados */
+ exacto:(o,pr)=>Number.isFinite(o)&&Math.floor(pr+1e-6)===o,
+ bono:(v,p,n)=>({...v.bon,[p]:(v.bon?.[p]||0)+n}),
+ /* Segundos de más cuando a quien baja le toca tropezarse */
+ tz:v=>v.e==='sube'&&v.tz?TMP.tropieza:0,
  nom:(S,v,p)=>S?.gente?.[p]?.n||v.n?.[p]?.[0]||'?',
  mono:(S,v,p)=>S?.gente?.[p]?.a??v.n?.[p]?.[1]??suerte(p),
  /* Entre una ronda y otra: ya hay ganador del atril, o ya terminó lo que se jugaba en el foro */
@@ -55,10 +62,10 @@ const W=(S,k,d={})=>{
  const v=Q.j(S),{x,t,...s}=v,pon=(n,f={})=>({'juego/x':x+1,'juego/t':TS,'juego/s':JSON.stringify({...s,...n}),resp:null,...f}),en=Q.en(v);
  if(k==='sube'){ /* sube una sola persona al primer atril libre */
   const E=Q.entre(v);if(!['','sube','fin'].includes(v.e)&&!E)return null;const g=S.gente?.[d.p];if(!g||en.includes(d.p)&&!(E&&d.p===v.w))return null;
-  const nueva=!v.e||v.e==='fin',b=nueva?{r:1,fu:[],a:[],n:{},g:codigo(8),tot:{},js:[],rl:[]}:{r:E?v.r+1:v.r,fu:v.fu,a:v.a,n:v.n},a=Array.from({length:ATRILES},(_,i)=>b.a[i]||null);
+  const nueva=!v.e||v.e==='fin',b=nueva?{r:1,fu:[],a:[],n:{},g:codigo(8),tot:{},bon:{},js:[],rl:[]}:{r:E?v.r+1:v.r,fu:v.fu,a:v.a,n:v.n},a=Array.from({length:ATRILES},(_,i)=>b.a[i]||null);
   if(E&&a.includes(v.w))a[a.indexOf(v.w)]=null;const i=a.indexOf(null);if(i<0)return null;a[i]=d.p;
   const n={};for(const p of[...a.filter(Boolean),...b.fu.map(f=>f.p)])n[p]=[Q.nom(S,v,p),Q.mono(S,v,p)];
-  return pon({e:'sube',...b,...(nueva&&!v.u.length?{u:LS.get('vistos')||[]}:{}),a,n,i,az:d.az?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null,reg:0,...(E?{ult:v.w}:nueva?{ult:null}:{})})}
+  return pon({e:'sube',...b,...(nueva&&!v.u.length?{u:LS.get('vistos')||[]}:{}),a,n,i,az:d.az?1:0,tz:azar(12)===0?1:0,lis:d.az?Q.faltan(S,{...v,a}).map(q=>q.p).concat(d.p).slice(-24):null,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null,reg:0,...(E?{ult:v.w}:nueva?{ult:null}:{})})}
  /* Entre un juego y otro todos regresan a los atriles: quien jugó deja libre el suyo, y solo si no hay nadie más regresa a él */
  if(k==='regresa'&&Q.entre(v)){const mi=Q.mismos(S,v),a=v.a.map(p=>p===v.w&&!mi?null:p);return pon({e:'sube',a,r:v.r+1,i:null,az:0,lis:null,reg:mi?2:1,ult:v.w,p:null,o:{},w:null,pr:null,vu:0,tope:null,min:null,m:null})}
  if(k==='baja'&&v.e==='sube'){const a=[...v.a];if(!a[d.i])return null;a[d.i]=null;return pon({a,i:null,az:0,lis:null,reg:0})}
@@ -68,12 +75,12 @@ const W=(S,k,d={})=>{
  if(k==='ver'&&v.e==='ofre'){ /* gana el más cercano sin pasarse; si empatan, quien lo mandó primero */
   const p=d.p;if(p?.id!==v.p.id)return null;const L=Object.entries(v.o).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1]),w=L.find(q=>q[1][0]<=p.precio);
   if(!w)return pon({e:'pasados',min:Math.min(...L.map(q=>q[1][0]))});
-  const f={p:w[0],n:Q.nom(S,v,w[0]),v:w[1][0],pr:p.precio,q:p.nombre,r:v.r};
-  return pon({e:'gana',w:w[0],pr:{precio:p.precio,tienda:p.tienda,mes:p.mes},tot:{...v.tot,[w[0]]:(v.tot[w[0]]||0)+p.precio+(w[1][0]===p.precio?1000:0)},fu:[...v.fu.filter(z=>z.p!==w[0]||(z.r<=3)!==(v.r<=3)),f]},{['hist/'+Date.now().toString(36)+codigo(2)]:JSON.stringify({g:v.g,...f}).slice(0,1000)})}
+  const f={p:w[0],n:Q.nom(S,v,w[0]),v:w[1][0],pr:p.precio,q:p.nombre,r:v.r},ex=Q.exacto(w[1][0],p.precio)?BONO.atril:0;
+  return pon({e:'gana',w:w[0],pr:{precio:p.precio,tienda:p.tienda,mes:p.mes},tot:{...v.tot,[w[0]]:(v.tot[w[0]]||0)+p.precio+ex},...(ex?{bon:Q.bono(v,w[0],ex)}:{}),fu:[...v.fu.filter(z=>z.p!==w[0]||(z.r<=3)!==(v.r<=3)),f]},{['hist/'+Date.now().toString(36)+codigo(2)]:JSON.stringify({g:v.g,...f}).slice(0,1000)})}
  if(k==='otra'&&v.e==='pasados')return pon({e:'prod',vu:(v.vu||1)+1,tope:v.min,min:null,o:{}});
  /* Lo que se juega en el foro: d.m es como queda; d.tot, lo que lleva ganado cada quien */
  if(k==='mesa'&&v.e==='gana'||k==='rul'&&v.e==='j'&&Q.entre(v)||k==='paq'&&v.e==='rul'&&Q.entre(v))return d.m?pon({e:k==='mesa'?'j':k,m:d.m,js:k==='mesa'?[...v.js,d.m.k].slice(-12):v.js,p:null,pr:null,o:{},u:vio([...v.u.filter(q=>!d.usa?.includes(q)),...(d.usa||[])])}):null;
- if(k==='m'&&v.m&&v.m.f!=='fin'&&d.m)return pon({m:d.m,...(d.tot?{tot:d.tot}:{}),...(d.rl?{rl:d.rl}:{})});
+ if(k==='m'&&v.m&&v.m.f!=='fin'&&d.m)return pon({m:d.m,...(d.tot?{tot:d.tot}:{}),...(d.bon?{bon:d.bon}:{}),...(d.rl?{rl:d.rl}:{})});
  if(k==='fin'&&(v.e==='sube'||Q.entre(v)||v.e==='paq'&&v.m?.f==='fin'))return pon({e:'fin',gp:v.e==='paq'?v.m.w:'',m:null});
  if(k==='cero')return{'juego/x':x+1,'juego/t':TS,'juego/s':JSON.stringify({e:'',u:v.u}),resp:null};
  return null};
@@ -103,4 +110,4 @@ function trazoQR(texto){const q=qrcode(0,'M');q.addData(texto);q.make();const n=
 const svgQR=(q,t)=>`<svg viewBox="-3 -3 ${q.n+6} ${q.n+6}" role="img" aria-label="${t}" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${q.n+6}" height="${q.n+6}" fill="#fff"/><path fill="#1d1456" d="${q.d}"/></svg>`;
 const LIGA=j=>new URL('./',location.href).href+'#'+j;
 const monito=(a,c='')=>`<i class="mono ${c}" style="background-position:${a%10/9*100}% ${(a/10|0)/9*100}%"></i>`;
-if(typeof module!=='undefined')module.exports={Q,W,TMP,pesos,azar,suerte,revisaLlaves};
+if(typeof module!=='undefined')module.exports={Q,W,TMP,BONO,pesos,azar,suerte,revisaLlaves};
